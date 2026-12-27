@@ -1,6 +1,18 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.2",
+  "d": "27 décembre 2026",
+  "t": "Ton moteur tourne sur le banc",
+  "n": [
+   "Au laboratoire, ton moteur est posé sur un vrai banc, branché à un frein, et il tourne pendant tout l'essai.",
+   "On voit l'intérieur : pistons, bielles, vilebrequin et explosions. Un bouton remet les carters.",
+   "L'échappement fume, le tuyau rougit et crache une flamme quand on coupe les gaz. Fumée bleue si le piston est usé ou en deux temps, noire en diesel.",
+   "Le régime, le couple et la puissance s'affichent en direct, et la courbe se trace pendant la montée en régime.",
+   "On entend le moteur monter en régime."
+  ]
+ },
+ {
   "v": "1.1",
   "d": "27 décembre 2026",
   "t": "Pneus et cadres visibles",
