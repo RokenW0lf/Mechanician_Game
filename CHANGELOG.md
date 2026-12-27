@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.2.1 : Conduite plus stable
+
+*27 décembre 2026*
+
+- Corrigé : le véhicule semblait reculer par à-coups quand l'image prenait du retard, surtout vite et sous la neige.
+- La caméra tient maintenant au véhicule sur la route, en course et dans la vallée.
+- Quand le téléphone peine, la conduite ne passe plus au ralenti.
+
 ## 1.2 : Ton moteur tourne sur le banc
 
 *27 décembre 2026*

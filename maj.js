@@ -1,6 +1,16 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.2.1",
+  "d": "27 décembre 2026",
+  "t": "Conduite plus stable",
+  "n": [
+   "Corrigé : le véhicule semblait reculer par à-coups quand l'image prenait du retard, surtout vite et sous la neige.",
+   "La caméra tient maintenant au véhicule sur la route, en course et dans la vallée.",
+   "Quand le téléphone peine, la conduite ne passe plus au ralenti."
+  ]
+ },
+ {
   "v": "1.2",
   "d": "27 décembre 2026",
   "t": "Ton moteur tourne sur le banc",
