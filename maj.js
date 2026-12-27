@@ -1,0 +1,28 @@
+/* ce que contient chaque version, la plus récente d'abord */
+const MAJ = [
+ {
+  "v": "1.1",
+  "d": "27 décembre 2026",
+  "t": "Pneus et cadres visibles",
+  "n": [
+   "Pneus : la largeur se voit vraiment, et lisse, route et crampons ont chacun leur dessin.",
+   "Une bande de couleur sur le flanc dit la dureté : rouge tendre, jaune moyenne, blanche dure.",
+   "Cadres du vélo, de la mobylette et de la moto : tubes soudés en acier, longerons percés en aluminium, coque tressée en composite.",
+   "L'épaisseur du cadre se voit sur les tubes.",
+   "Corrigé : la caméra perdait un véhicule neuf si on ouvrait ses réglages pendant son arrivée, et l'accueil cachait la voiture.",
+   "Les nouveautés s'affichent à chaque mise à jour. Tu les retrouves dans Bureau, Réglages."
+  ]
+ },
+ {
+  "v": "1.0",
+  "d": "27 décembre 2026",
+  "t": "Première version à installer",
+  "n": [
+   "Écran de chargement : le moteur monte en régime et fume.",
+   "Nouveau logo : la voiture de course.",
+   "Les véhicules se rangent à même le sol et se déplacent au doigt.",
+   "Le soleil passe par toutes les fenêtres.",
+   "On visite le terrain et l'entrepôt avant de les acheter."
+  ]
+ }
+];
