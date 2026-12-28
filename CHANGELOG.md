@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 1.10 : Un vrai bureau
+
+*28 décembre 2026*
+
+- Le bureau est devenu une pièce : touche-le dans le garage pour y entrer
+- Tableau noir : la recherche, avec tes découvertes cochées à la craie
+- Panneau de liège : les défis en post-it, et les grands projets
+- Carte au mur : les marchés et l'export, avec les lieux que tu as visités
+- Étagère : ta collection d'anciens, en miniatures
+- Téléphone : il sonne quand une vente aux enchères commence
+- Fauteuil et journal, dossiers sur le bureau, boîtier électrique pour les réglages
+- Certains meubles arrivent quand ils servent, et les murs se refont avec ceux du garage
+
 ## 1.9.1 : Appli installée : l'image va jusqu'en haut de l'écran
 
 *28 décembre 2026*
