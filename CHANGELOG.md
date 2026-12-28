@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.4 : Usine : plusieurs modèles, maintenance, transferts
+
+*28 décembre 2026*
+
+- Jusqu'à quatre modèles dans le même atelier, même de genres différents. Chaque pièce porte la couleur de son modèle.
+- Une machine partagée change d'outil entre deux modèles et perd 5 secondes. Réservée à un seul, elle ne s'arrête jamais, mais il en faut plus.
+- Nouveau métier : la maintenance. L'ouvrier va à la machine la plus fatiguée, l'arrête et la remet en état. Tu règles s'il intervient tôt ou tard.
+- Quais entre ateliers : matières, composants et véhicules finis, avec le choix de la destination.
+- Nouveau trieur : il envoie sur le côté le modèle ou la pièce que tu choisis.
+- Les ouvriers se tiennent au sol, plus debout sur les tapis.
+
 ## 1.3 : Usine : machines déplacées, convoyeurs raccordés
 
 *28 décembre 2026*
