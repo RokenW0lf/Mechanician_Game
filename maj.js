@@ -1,6 +1,18 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.19",
+  "d": "28 décembre 2026",
+  "t": "La valise de diagnostic sert enfin à quelque chose",
+  "n": [
+   "Elle ne parlait que sur les véhicules des clients. Elle se branche maintenant sur n'importe quel moteur, à l'établi : bouton « Valise »",
+   "Elle dit quelle pièce cassera d'abord, dans combien de kilomètres, et pourquoi",
+   "Elle propose jusqu'à trois réglages pour que ça dure, avec ce que chacun te coûte en vitesse, en côte ou en consommation. Touche-en un : il est posé, à toi de fabriquer ou non",
+   "Les kilomètres restants s'affichent sur les pièces du moteur, et la valise est posée sur l'établi, branchée, avec son écran",
+   "Sur un véhicule de client, elle met en premier le réglage faussé qui a causé la panne"
+  ]
+ },
+ {
   "v": "1.18.1",
   "d": "28 décembre 2026",
   "t": "Refroidissement et guidons remis d'aplomb",

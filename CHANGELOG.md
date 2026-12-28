@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.19 : La valise de diagnostic sert enfin à quelque chose
+
+*28 décembre 2026*
+
+- Elle ne parlait que sur les véhicules des clients. Elle se branche maintenant sur n'importe quel moteur, à l'établi : bouton « Valise »
+- Elle dit quelle pièce cassera d'abord, dans combien de kilomètres, et pourquoi
+- Elle propose jusqu'à trois réglages pour que ça dure, avec ce que chacun te coûte en vitesse, en côte ou en consommation. Touche-en un : il est posé, à toi de fabriquer ou non
+- Les kilomètres restants s'affichent sur les pièces du moteur, et la valise est posée sur l'établi, branchée, avec son écran
+- Sur un véhicule de client, elle met en premier le réglage faussé qui a causé la panne
+
 ## 1.18.1 : Refroidissement et guidons remis d'aplomb
 
 *28 décembre 2026*

@@ -91,7 +91,7 @@ const Plus = (() => {
     moul: ['usi', 'Moules doubles', 95, 180, ['rep'], 3, 'La fonderie et la presse sortent souvent deux pièces d\'un coup, avec un peu plus de défauts.'],
     recy: ['usi', 'Four à chutes', 85, 170, [], 3, 'Les chutes repartent au four : matière 10 % moins chère, qualité un peu moins sûre.'],
     batt: ['usi', 'Batteries d\'atelier', 120, 210, ['sola'], 3, 'Le solaire tient la nuit. Le jour, une partie du courant sert à les remplir.'],
-    diag: ['ate', 'Valise de diagnostic', 65, 150, [], 3, 'Sur une réparation, elle dit si un mauvais réglage est la vraie cause, et lequel.'],
+    diag: ['ate', 'Valise de diagnostic', 65, 150, [], 3, 'Branche-la à l\'établi sur n\'importe quel moteur : elle dit ce qui cassera d\'abord, dans combien de kilomètres, pourquoi, et quels réglages y changent quelque chose.'],
     pneum: ['ate', 'Outils pneumatiques', 45, 110, [], 2, 'Tes mécaniciens travaillent un tiers plus vite. Le compresseur prend place dans le garage.'],
     fich: ['ate', 'Fichier clients', 55, 130, ['nego'], 2, 'Une commande et une réparation de plus en attente.'],
     cours: ['ate', 'Cours du soir', 80, 170, ['appr'], 3, 'Tes mécaniciens apprennent deux fois plus vite. Leur salaire suit : 15 % de plus.'],
