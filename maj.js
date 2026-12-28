@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.2.2",
+  "d": "28 décembre 2026",
+  "t": "De vrais adversaires en course",
+  "n": [
+   "En course de mobylettes, les adversaires ressemblaient à des vélos vus de dos. Chacun a maintenant sa machine : gros pneus, réservoir, selle et guidon différents.",
+   "Plaque numérotée, feu rouge et fumée d'échappement pour les repérer.",
+   "Le type de course est annoncé au départ : vélos à moteur, mobylettes, motos ou voitures.",
+   "Leur vitesse n'a pas changé."
+  ]
+ },
+ {
   "v": "1.2.1",
   "d": "27 décembre 2026",
   "t": "Conduite plus stable",

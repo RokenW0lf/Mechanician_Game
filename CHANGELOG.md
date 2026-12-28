@@ -1,5 +1,14 @@
 # Nouveautés
 
+## 1.2.2 : De vrais adversaires en course
+
+*28 décembre 2026*
+
+- En course de mobylettes, les adversaires ressemblaient à des vélos vus de dos. Chacun a maintenant sa machine : gros pneus, réservoir, selle et guidon différents.
+- Plaque numérotée, feu rouge et fumée d'échappement pour les repérer.
+- Le type de course est annoncé au départ : vélos à moteur, mobylettes, motos ou voitures.
+- Leur vitesse n'a pas changé.
+
 ## 1.2.1 : Conduite plus stable
 
 *27 décembre 2026*
