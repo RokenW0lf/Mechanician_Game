@@ -1,6 +1,20 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.6",
+  "d": "28 décembre 2026",
+  "t": "L'usine vit : pannes, horaires, camions et plans",
+  "n": [
+   "Les machines peuvent tomber en panne d'un coup : courroie, roulement ou moteur électrique. Un signe tourne au-dessus et ça fume. Touche la machine pour réparer, ou laisse faire la maintenance.",
+   "Armoire de pièces (Construire, Équipe) : tes pièces détachées attendent sur place, bien moins chères qu'en urgence.",
+   "Plans (Construire) : entoure un morceau d'atelier, garde-le, repose-le d'un coup ici ou dans une autre usine.",
+   "Horaires au pupitre, onglet Équipe : sans arrêt, deux équipes ou le jour seulement. Chacun a son prix.",
+   "Formation des ouvriers : cours de métier ou sécurité, avec un gilet orange. Pendant ce temps, ils ne travaillent pas.",
+   "Un atelier mal rangé provoque des accidents. La note de rangement est au pupitre, onglet Analyse.",
+   "Les camions viennent vraiment se garer : ils chargent au quai de départ, déchargent à l'arrivée et livrent les palettes."
+  ]
+ },
+ {
   "v": "1.5",
   "d": "28 décembre 2026",
   "t": "Douze nouveaux véhicules et une piste à louer",
