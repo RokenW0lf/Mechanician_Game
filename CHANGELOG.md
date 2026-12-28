@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 1.14 : 81 recherches au lieu de 35
+
+*28 décembre 2026*
+
+- 46 techniques nouvelles au tableau noir, et deux branches de plus : Air et feu, Châssis
+- Huit d'entre elles sont cachées : une piste te dit quoi faire pour les trouver
+- Moteur : compresseur, double turbo, échangeurs, calage et levée variables, huile sous pression, protoxyde, titane, céramique
+- Châssis : antiblocage, antipatinage, correcteur, autobloquant, roues indépendantes, coussins d'air
+- Carrosserie : peinture métallisée, mate, nacrée ou miroir, phares halogènes, xénon et diodes, jantes légères, soufflerie
+- Usine et atelier : caméras de contrôle, batteries, moules doubles, valise de diagnostic, outils pneumatiques
+- Chaque pièce se voit sur le moteur ou le véhicule, et chacune a son défaut
+- Tes moteurs actuels ne changent pas
+
 ## 1.13.1 : La caméra suit ton garage
 
 *28 décembre 2026*
