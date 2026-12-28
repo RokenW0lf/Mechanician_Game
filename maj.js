@@ -1,6 +1,20 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.13",
+  "d": "28 décembre 2026",
+  "t": "Ton atelier de réparation",
+  "n": [
+   "Dans Aménager, pose un atelier deux-roues ou un atelier avec pont dans ton garage, puis embauche un mécanicien",
+   "Il prend seul les commandes de réparation, cherche la panne, change les pièces et rend le véhicule. Tu le vois travailler",
+   "Il ne touche pas aux commandes avec un objectif de vitesse, de côte ou de consommation : elles restent pour toi",
+   "Tu fixes la part de la facture à dépenser en pièces : serré, normal ou large",
+   "Cinq caractères : rapide, méticuleux, économe, ancien, débutant. Chacun a ses défauts, et un salaire",
+   "Un bouton Garder pour moi réserve une réparation. Un de tes véhicules posé sur le poste est remis en état",
+   "L'étiquette Rangement disparaît du garage : le bouton Aménager fait la même chose"
+  ]
+ },
+ {
   "v": "1.12",
   "d": "28 décembre 2026",
   "t": "Des clients au compte-gouttes",

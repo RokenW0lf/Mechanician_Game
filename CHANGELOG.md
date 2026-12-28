@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.13 : Ton atelier de réparation
+
+*28 décembre 2026*
+
+- Dans Aménager, pose un atelier deux-roues ou un atelier avec pont dans ton garage, puis embauche un mécanicien
+- Il prend seul les commandes de réparation, cherche la panne, change les pièces et rend le véhicule. Tu le vois travailler
+- Il ne touche pas aux commandes avec un objectif de vitesse, de côte ou de consommation : elles restent pour toi
+- Tu fixes la part de la facture à dépenser en pièces : serré, normal ou large
+- Cinq caractères : rapide, méticuleux, économe, ancien, débutant. Chacun a ses défauts, et un salaire
+- Un bouton Garder pour moi réserve une réparation. Un de tes véhicules posé sur le poste est remis en état
+- L'étiquette Rangement disparaît du garage : le bouton Aménager fait la même chose
+
 ## 1.12 : Des clients au compte-gouttes
 
 *28 décembre 2026*
