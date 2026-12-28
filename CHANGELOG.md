@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.17 : Ta collection, et un atelier qui s'agrandit vraiment
+
+*28 décembre 2026*
+
+- Changer de genre de véhicule ne ramène plus les tiens sur le poste : la place est vide, et tu choisis d'en commencer un ou d'en reprendre un
+- « Garder dans ma collection » : le véhicule file à l'entrepôt avec sa plaque dorée, et ne peut plus être vendu par erreur
+- Un bouton range le véhicule du poste pour en commencer un autre du même genre
+- Route et courses : tu choisis directement avec quel véhicule rouler, collection comprise
+- La grande porte ajoute une vraie salle à côté de l'atelier : voitures, fourgon et tracteur y travaillent sans traverser tes machines
+- La travée poids lourds l'allonge pour les camions et les autobus, qui tiennent enfin à leur taille
+
 ## 1.16.1 : Moteurs électriques plus audibles
 
 *28 décembre 2026*
