@@ -1,6 +1,20 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.3",
+  "d": "28 décembre 2026",
+  "t": "Usine : machines déplacées, convoyeurs raccordés",
+  "n": [
+   "Déplacer une machine la déplace vraiment : touche-la et fais-la glisser. Elle garde son état et ses pièces, et rien n'est vendu.",
+   "Les convoyeurs tournent en vrais virages et les pièces suivent la courbe.",
+   "Trace à travers une ligne : un croisement se pose, les deux flux ne se mélangent pas.",
+   "Arrête-toi sur une ligne : jonction. Pars d'une ligne : dérivation avec le répartiteur.",
+   "Une allée peinte peut traverser un convoyeur : il descend au ras du sol, ouvriers et chariots passent.",
+   "Butée rouge au bout d'une ligne qui ne mène nulle part, flèche jaune à la sortie des machines.",
+   "Annuler marche aussi pour les déplacements et rend la machine avec son contenu."
+  ]
+ },
+ {
   "v": "1.2.2",
   "d": "28 décembre 2026",
   "t": "De vrais adversaires en course",
