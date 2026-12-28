@@ -1,6 +1,15 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.9.1",
+  "d": "28 décembre 2026",
+  "t": "Appli installée : l'image va jusqu'en haut de l'écran",
+  "n": [
+   "La bande blanche en haut de l'écran, à hauteur de la caméra, laisse place au jeu.",
+   "Les boutons, le compteur et la carte se décalent pour ne jamais passer sous la caméra, debout comme couché."
+  ]
+ },
+ {
   "v": "1.9",
   "d": "28 décembre 2026",
   "t": "Toutes tes usines d'un coup d'œil, et ta partie d'un appareil à l'autre",

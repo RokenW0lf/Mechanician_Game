@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 1.9.1 : Appli installée : l'image va jusqu'en haut de l'écran
+
+*28 décembre 2026*
+
+- La bande blanche en haut de l'écran, à hauteur de la caméra, laisse place au jeu.
+- Les boutons, le compteur et la carte se décalent pour ne jamais passer sous la caméra, debout comme couché.
+
 ## 1.9 : Toutes tes usines d'un coup d'œil, et ta partie d'un appareil à l'autre
 
 *28 décembre 2026*
