@@ -1,6 +1,22 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.15",
+  "d": "28 décembre 2026",
+  "t": "Expédition, vrais bruits de moteur, enchères",
+  "n": [
+   "Usine : le véhicule fini passe sous un portique, un pont roulant l'attrape et le pose sur une table élévatrice, puis il roule jusqu'à sa place dans le camion",
+   "Tailles réelles : remorque à deux-roues, porte-voitures à deux étages ; camions, bus et utilitaires repartent tout seuls",
+   "Nouvelle machine : le grand quai, pour les voitures et plus gros. L'expédition normale les accepte encore, trois fois moins vite",
+   "Un panneau lumineux affiche le prix de chaque vente, le nombre de départs, ou ce qui bloque",
+   "Le bruit du moteur vient maintenant de tous ses réglages : cylindrée, compression, avance, soupapes, pot, admission, turbo, transmission…",
+   "Enchères : l'alerte orange n'apparaît plus que la toute première fois",
+   "Un ancien entièrement restauré rapporte enfin plus qu'il ne coûte. Arrêté en route, il fait toujours perdre de l'argent",
+   "Occasions moins chères, avec leur prix une fois remises à neuf, et du savoir à gagner en les démontant",
+   "Recherches : la branche Matières s'appelle maintenant Pièces"
+  ]
+ },
+ {
   "v": "1.14",
   "d": "28 décembre 2026",
   "t": "81 recherches au lieu de 35",

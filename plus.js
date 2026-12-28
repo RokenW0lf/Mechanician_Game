@@ -89,7 +89,7 @@ const Plus = (() => {
   for (const k of 'pres huil synt vvt lev comp ech ech2 geo bit cart stop cyld cata etit nos nitr chro cera dlc jalu jmag jcar ind pneu pilo lsd tvec abs asr esp halo xen led pmet pmat pnac pchr souf maint opti moul recy batt diag pneum fich cours retro'.split(' ')) { TREE[k][2] = Math.round(TREE[k][2] * .7); TREE[k][3] = Math.round(TREE[k][3] * .7); }
   for (const k of ['av', 'inj', 'diesel', 'etha']) TREE[k][0] = 'ali'; for (const k of ['gom', 'vent', 'ccer']) TREE[k][0] = 'cha';
   for (const k in TREE) { if (TREE[k][0] == 'usi') TREE[k][5] = 1; if (TREE[k][2] > 30) TREE[k][2] = Math.round(TREE[k][2] * 2.1 / 5) * 5; TREE[k][3] = Math.round(TREE[k][3] * (TREE[k][3] > 60 ? 3 : 1)); }
-  const BR = { mot: 'Moteur', ali: 'Air et feu', mat: 'Matières', cha: 'Châssis', car: 'Carrosserie', usi: 'Usine', ate: 'Atelier' };
+  const BR = { mot: 'Moteur', ali: 'Air et feu', mat: 'Pièces', cha: 'Châssis', car: 'Carrosserie', usi: 'Usine', ate: 'Atelier' };
   /* rangs : profondeur dans l'arbre */
   const depth = id => 1 + Math.max(0, ...TREE[id][4].map(depth));
   /* terrains à acheter une fois le lieu visité */
