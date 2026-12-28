@@ -1,5 +1,14 @@
 # Nouveautés
 
+## 1.4.1 : Croisements à poser et allées des ouvriers
+
+*28 décembre 2026*
+
+- Deux convoyeurs ne se croisent plus tout seuls : il faut poser un bloc Croisement (160 €, onglet Flux) sur la ligne à traverser.
+- Sans ce bloc, le tracé s'arrête juste avant la ligne et rien ne se mélange.
+- Croisement, répartiteur et trieur se posent directement sur un convoyeur, sans le gommer.
+- Les allées peintes ont de vrais virages arrondis, et les ouvriers les suivent davantage.
+
 ## 1.4 : Usine : plusieurs modèles, maintenance, transferts
 
 *28 décembre 2026*

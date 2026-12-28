@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.4.1",
+  "d": "28 décembre 2026",
+  "t": "Croisements à poser et allées des ouvriers",
+  "n": [
+   "Deux convoyeurs ne se croisent plus tout seuls : il faut poser un bloc Croisement (160 €, onglet Flux) sur la ligne à traverser.",
+   "Sans ce bloc, le tracé s'arrête juste avant la ligne et rien ne se mélange.",
+   "Croisement, répartiteur et trieur se posent directement sur un convoyeur, sans le gommer.",
+   "Les allées peintes ont de vrais virages arrondis, et les ouvriers les suivent davantage."
+  ]
+ },
+ {
   "v": "1.4",
   "d": "28 décembre 2026",
   "t": "Usine : plusieurs modèles, maintenance, transferts",
