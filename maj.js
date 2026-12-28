@@ -1,6 +1,16 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.17.1",
+  "d": "28 décembre 2026",
+  "t": "La résine s'explique toute seule",
+  "n": [
+   "Composite : le texte dit maintenant qu'il y a un point idéal, à 44 % de résine, et ce qui casse de chaque côté",
+   "Dans la loupe, une planchette est pliée sous tes yeux : sèche elle s'ouvre, trop grasse elle se fissure, bien dosée elle revient",
+   "Deux jauges, solidité et poids, bougent avec le réglage, avec la marque de ta version actuelle"
+  ]
+ },
+ {
   "v": "1.17",
   "d": "28 décembre 2026",
   "t": "Ta collection, et un atelier qui s'agrandit vraiment",
