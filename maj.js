@@ -1,6 +1,19 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.18.1",
+  "d": "28 décembre 2026",
+  "t": "Refroidissement et guidons remis d'aplomb",
+  "n": [
+   "Moteurs électriques : les câbles orange ne traversent plus le radiateur, ils passent à côté",
+   "Refroidissement par eau : un vrai circuit, avec pompe, ventilateur, eau froide en bleu et eau chaude en rouge. Le moteur perd ses ailettes et reçoit une chemise lisse",
+   "À l'établi, les durites et les câbles restent branchés quand le rotor sort du moteur",
+   "Banc de test : le radiateur a son support et les câbles vont jusqu'à l'onduleur",
+   "Mobylette : le guidon ne flotte plus, il est tenu par une potence, et les tubes du cadre rejoignent bien la poutre centrale",
+   "Scooter et moto à cadre alu : la direction est reliée au cadre et à la fourche"
+  ]
+ },
+ {
   "v": "1.18",
   "d": "28 décembre 2026",
   "t": "Mesurer pour savoir",

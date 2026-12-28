@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.18.1 : Refroidissement et guidons remis d'aplomb
+
+*28 décembre 2026*
+
+- Moteurs électriques : les câbles orange ne traversent plus le radiateur, ils passent à côté
+- Refroidissement par eau : un vrai circuit, avec pompe, ventilateur, eau froide en bleu et eau chaude en rouge. Le moteur perd ses ailettes et reçoit une chemise lisse
+- À l'établi, les durites et les câbles restent branchés quand le rotor sort du moteur
+- Banc de test : le radiateur a son support et les câbles vont jusqu'à l'onduleur
+- Mobylette : le guidon ne flotte plus, il est tenu par une potence, et les tubes du cadre rejoignent bien la poutre centrale
+- Scooter et moto à cadre alu : la direction est reliée au cadre et à la fourche
+
 ## 1.18 : Mesurer pour savoir
 
 *28 décembre 2026*

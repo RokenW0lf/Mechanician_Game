@@ -174,7 +174,7 @@ function rebuildEng() { SHD = Math.max(SHD, .9); const e = S.eng, td = e?.todo.l
   const w = dz && psel && e && partKeys(EP, psel).some(k => !same(k, D0(), e.set)) ? JSON.stringify(e.set) : ''; ghW = w; if (gh && gh.key != w) { World.trash(gh); gh = null; }
   if (w) { if (gh) engGh(); else if (!Threads.build('gh', 'eng', [e.set, TE.toArray()], g => { if (g && (mode != 'garage' || gh || ghW != w)) return World.trash(g); if (!g) return; gh = g; gh.key = w; G.scene.add(gh); engGh(); })) { gh = engNew(e.set); gh.key = w; engGh(); } }
 }
-const place = p => World.lay(p, p.k + (tab == 'atelier' && !S.eng?.todo.length ? ex : 0));
+const place = p => World.lay(p, p.k + (tab == 'atelier' && !S.eng?.todo.length && !(FIX9.has(p.key) && (design() ? D0().en : S.eng?.set.en)) ? ex : 0)), FIX9 = new Set(['rad', 'elec', 'cover']);
 const VIEW = { mur: [V(-3.1, 2.5, -4.2), .1, 1.36, 5], eclate: [V(-3.0, 2.62, -3.5), .5, 1.24, 6.3], essai: [V(-1.1, 1, 1.5), .75, 1.2, 6], essaia: [V(.5, 1, .9), .06, 1.16, 12], corps: [V(.5, 1.6, .9), 0, 1.42, 11.5], ligne: [V(-1.0, 1.1, 1.5), 0, 1.45, 8.6], salle: [V(0, .9, -.3), .5, 1.02, 21], porte: [V(3.6, 1.6, -4.2), -.2, 1.3, 8], clients: [V(.35, 2.1, -4.4), .12, 1.35, 3.8], achats: [V(-5.2, 1.5, -2), 1.15, 1.2, 7], carnet: [V(4.4, 1.5, 3.4), .25, .85, 5], labo: [V(4.5, 1.34, .72), .36, .9, 5.0], tour: [V(-5, 1.1, 2.1), 1.2, 1.15, 6], four: [V(1.3, .9, -3.6), .25, 1.15, 5], poste: [V(-9.5, 1, 9), .3, 1.1, 9] };
 const C = { t: V(0, 0, 0), a: .78, p: 1, d: 20 }, Q = { t: V(0, 0, 0), a: .78, p: 1, d: 20 };
 /* vue d'ensemble : on déplace la vue au doigt ; un poste touché prend tout l'écran */
