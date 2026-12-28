@@ -1,12 +1,22 @@
 # Nouveautés
 
-## 1.17.1 : La résine s'explique toute seule
+## 1.18 : Mesurer pour savoir
 
 *28 décembre 2026*
 
-- Composite : le texte dit maintenant qu'il y a un point idéal, à 44 % de résine, et ce qui casse de chaque côté
-- Dans la loupe, une planchette est pliée sous tes yeux : sèche elle s'ouvre, trop grasse elle se fissure, bien dosée elle revient
-- Deux jauges, solidité et poids, bougent avec le réglage, avec la marque de ta version actuelle
+- Mécaniciens : ils peuvent prendre les commandes de vitesse, de côte et de consommation. C'est toi qui l'autorises, dans Réparation, Consignes
+- Ces commandes leur prennent deux à cinq fois plus de temps : ils règlent, remesurent, recommencent, et n'y arrivent pas à tous les coups
+- Consommation : pendant que tu changes une pièce, une barre dit si le moteur boira plus ou moins qu'avant
+- « Faire un relevé » à l'établi mesure la vitesse, la côte et la consommation, et compare avec la version d'avant ou avec l'état reçu du client
+- Sur la route, la consommation s'affiche en direct
+- Résine : sa solidité n'est plus donnée. Il faut le laboratoire des matières et casser une éprouvette par dosage ; chaque essai s'ajoute à ta courbe
+
+## 1.17.1 : La résine se voit dans la loupe
+
+*28 décembre 2026*
+
+- Composite : les textes des deux côtés du réglage disent maintenant ce que tu gagnes et ce que tu perds
+- La loupe montre les fibres et la résine, qui changent avec le réglage
 
 ## 1.17 : Ta collection, et un atelier qui s'agrandit vraiment
 
