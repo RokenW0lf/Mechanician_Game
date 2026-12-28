@@ -1,6 +1,19 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.5",
+  "d": "28 décembre 2026",
+  "t": "Douze nouveaux véhicules et une piste à louer",
+  "n": [
+   "Douze genres en plus : triporteur, scooter, side-car, tondeuse, quad, buggy, fourgon, tracteur, camion, autobus, supercar et monoplace. Chacun s'ouvre dans Catalogue, onglet Genres.",
+   "Chaque genre a son moteur, ses réglages, quatre équipements visibles sur le véhicule, ses clients, ses courses et ses adversaires. Tous se produisent en usine.",
+   "Piste d'essai à louer (Route, Sortir) : enrobé neuf, slalom, grand virage. Accélération, freinage, tenue et tour chronométrés, comparés à ta version précédente.",
+   "Tu peux faire arroser la piste pour essayer sur le mouillé. La route de campagne reste gratuite.",
+   "Au garage, un camion ou un autobus prend une très grande place. Un véhicule garé devant celui que tu règles s'efface.",
+   "Les phares n'éblouissent plus quand tu suis quelqu'un de près la nuit."
+  ]
+ },
+ {
   "v": "1.4.1",
   "d": "28 décembre 2026",
   "t": "Croisements à poser et allées des ouvriers",

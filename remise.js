@@ -5,6 +5,7 @@ const { V, T, grp, box, cyl, bar, tor, ball, pipe, bake, mats, std, put } = Worl
 const K = {
   pl: { n: 'Place deux-roues', s: [1, 2], c: 60, v: 2, d: 'Range un vélo, une mobylette ou une moto.' },
   pa: { n: 'Grande place', s: [2, 4], c: 320, v: 4, d: 'Range n\'importe quel véhicule, voiture comprise.' },
+  pt: { n: 'Très grande place', s: [3, 5], c: 0, v: 6, d: 'La surface d\'un camion ou d\'un autobus.' },
   et: { n: 'Rayonnage', s: [2, 1], c: 240, d: 'Un stock de pièces : chaque rayonnage les rend 12 % moins chères, jusqu\'à trois.' },
   vi: { n: 'Estrade', s: [2, 4], c: 950, v: 4, d: 'Un véhicule à vendre y attire deux fois plus de visiteurs.' },
   la: { n: 'Aire de lavage', s: [2, 4], c: 700, v: 4, d: 'Le véhicule garé là se nettoie tout seul.' },
@@ -14,7 +15,7 @@ const LV = [['L\'entrepôt d\'à côté', 900, 10, 8, 'Un bâtiment vide derriè
 const size = (k, r) => r % 2 ? [K[k].s[1], K[k].s[0]] : K[k].s, cover = (e, x, y) => { const [w, h] = size(e.k, e.r); return x >= e.x && y >= e.y && x < e.x + w && y < e.y + h; };
 const free = (R, k, x, y, r, me) => { const [w, h] = size(k, r); if (x < 0 || y < 0 || x + w > R.w || y + h > R.h) return false; return !R.e.some(e => { if (e == me) return false; const [a, b] = size(e.k, e.r); return x < e.x + a && e.x < x + w && y < e.y + b && e.y < y + h; }); };
 const M = {
-  pl() {}, pa() {},
+  pl() {}, pa() {}, pt() {},
   et(b) { for (const x of [-1.42, 0, 1.42]) for (const z of [-.42, .42]) box(b, 'body', .07, 2.5, .07, T(x, 1.25, z), .012); for (let j = 0; j < 4; j++) { box(b, 'wood', 2.92, .05, .92, T(0, .2 + j * .72, 0), .01); for (const z of [-.44, .44]) box(b, 'body', 2.9, .07, .035, T(0, .15 + j * .72, z), .008); }
     for (let i = 0; i < 6; i++) tor(b, 'tyre', .27, .075, T(-1.2 + i * .19, 2.72, 0, 0, H, 0)); for (let i = 0; i < 4; i++) box(b, 'card', .5 - i % 2 * .12, .34 + (i % 3) * .07, .55, T(-1.1 + i * .62, .42 + (i % 3) * .035, .03 * (i % 2), 0, .08 * (i - 1)), .02);
     for (let i = 0; i < 3; i++) { box(b, 'raw', .38, .26, .34, T(-1.05 + i * .52, 1.1, 0), .05); cyl(b, 'raw', .12, .22, T(-1.05 + i * .52, 1.33, 0), .12, 14); for (let j = 0; j < 3; j++) box(b, 'raw', .32, .02, .32, T(-1.05 + i * .52, 1.28 + j * .055, 0), .005); } for (let i = 0; i < 5; i++) cyl(b, ['red', 'body2', 'white'][i % 3], .09, .24, T(.55 + i * .2, 1.09, (i % 2) * .22 - .1), .09, 14); for (let i = 0; i < 7; i++) cyl(b, 'steel', .1 + (i % 3) * .025, .05, T(-1.1 + i * .14, 1.8, .1 * (i % 2), H, 0, 0), .1 + (i % 3) * .025, 18); for (let i = 0; i < 3; i++) box(b, i % 2 ? 'card' : 'body', .42, .3, .5, T(.35 + i * .46, 1.82, 0), .03); box(b, 'card', .6, .4, .55, T(.75, 2.6, 0, 0, .15), .03); },
