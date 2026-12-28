@@ -1,6 +1,20 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.12",
+  "d": "28 décembre 2026",
+  "t": "Des clients au compte-gouttes",
+  "n": [
+   "Avant, le carnet se remplissait tout seul : jusqu'à 3 clients par genre, 14 en tout, remplacés aussitôt",
+   "Les clients arrivent maintenant un par un, et le carnet garde 2 à 5 commandes à la fois",
+   "Ta réputation décide du nombre : il augmente à 8, 25 et 60",
+   "Le garage essaie toujours d'avoir quelqu'un pour le genre de véhicule que tu prépares",
+   "Réparations : 1 à 3 à la fois selon ta réputation, au lieu de 4",
+   "La file devant l'accueil montre tous ceux qui attendent",
+   "Dans une partie en cours, les gens du village en trop reviendront plus tard"
+  ]
+ },
+ {
   "v": "1.11",
   "d": "28 décembre 2026",
   "t": "Des vilebrequins bien calés",

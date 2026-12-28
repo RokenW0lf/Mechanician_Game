@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.12 : Des clients au compte-gouttes
+
+*28 décembre 2026*
+
+- Avant, le carnet se remplissait tout seul : jusqu'à 3 clients par genre, 14 en tout, remplacés aussitôt
+- Les clients arrivent maintenant un par un, et le carnet garde 2 à 5 commandes à la fois
+- Ta réputation décide du nombre : il augmente à 8, 25 et 60
+- Le garage essaie toujours d'avoir quelqu'un pour le genre de véhicule que tu prépares
+- Réparations : 1 à 3 à la fois selon ta réputation, au lieu de 4
+- La file devant l'accueil montre tous ceux qui attendent
+- Dans une partie en cours, les gens du village en trop reviendront plus tard
+
 ## 1.11 : Des vilebrequins bien calés
 
 *28 décembre 2026*
