@@ -1,6 +1,16 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.13.1",
+  "d": "28 décembre 2026",
+  "t": "La caméra suit ton garage",
+  "n": [
+   "Corrigé : la vue se bloquait avant le fond du garage, surtout après l'avoir agrandi. Elle va maintenant jusqu'au bout, et jusqu'à l'accueil",
+   "On peut aussi dézoomer davantage quand le garage est grand",
+   "Même correction dans l'usine après un agrandissement"
+  ]
+ },
+ {
   "v": "1.13",
   "d": "28 décembre 2026",
   "t": "Ton atelier de réparation",

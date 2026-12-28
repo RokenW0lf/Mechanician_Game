@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.13.1 : La caméra suit ton garage
+
+*28 décembre 2026*
+
+- Corrigé : la vue se bloquait avant le fond du garage, surtout après l'avoir agrandi. Elle va maintenant jusqu'au bout, et jusqu'à l'accueil
+- On peut aussi dézoomer davantage quand le garage est grand
+- Même correction dans l'usine après un agrandissement
+
 ## 1.13 : Ton atelier de réparation
 
 *28 décembre 2026*
