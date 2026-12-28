@@ -1,6 +1,14 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.16.1",
+  "d": "28 décembre 2026",
+  "t": "Moteurs électriques plus audibles",
+  "n": [
+   "Les moteurs électriques étaient presque inaudibles : ils restent bien plus discrets qu'un moteur à pistons, mais on les entend maintenant"
+  ]
+ },
+ {
   "v": "1.16",
   "d": "28 décembre 2026",
   "t": "Électrique, hydrogène et GPL",

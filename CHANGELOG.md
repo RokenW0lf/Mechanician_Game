@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 1.16.1 : Moteurs électriques plus audibles
+
+*28 décembre 2026*
+
+- Les moteurs électriques étaient presque inaudibles : ils restent bien plus discrets qu'un moteur à pistons, mais on les entend maintenant
+
 ## 1.16 : Électrique, hydrogène et GPL
 
 *28 décembre 2026*
