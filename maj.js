@@ -1,6 +1,22 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.16",
+  "d": "28 décembre 2026",
+  "t": "Électrique, hydrogène et GPL",
+  "n": [
+   "Recherches : une nouvelle branche Énergies, onze sujets dont deux à découvrir en jouant",
+   "GPL et hydrogène brûlé : deux nouveaux carburants, avec leur bonbonne ou leurs bouteilles visibles sur le véhicule",
+   "Électrique : quatre moteurs, quatre batteries, puissance, taille de batterie et freinage qui recharge. Une seule vitesse, toute la force dès l'arrêt",
+   "Châssis plancher : la batterie devient le fond de la voiture, plus bas, plus rigide, plus cher à réparer",
+   "Pile à hydrogène : le courant se fabrique en route, pour une autonomie énorme et un prix énorme",
+   "L'autonomie est calculée par une vraie simulation à chaque réglage, et baisse en hiver selon la batterie",
+   "Sur la route la batterie se vide et se recharge en freinant ; à plat, le véhicule se traîne",
+   "Bruits propres à chaque moteur électrique, vapeur blanche à l'hydrogène, borne de charge dans le garage",
+   "L'usine paie chaque batterie, et vend le véhicule plus cher en conséquence"
+  ]
+ },
+ {
   "v": "1.15",
   "d": "28 décembre 2026",
   "t": "Expédition, vrais bruits de moteur, enchères",

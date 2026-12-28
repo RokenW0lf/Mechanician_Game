@@ -17,6 +17,17 @@ const Plus = (() => {
     plat: ['mot', 'Moteurs à plat', 130, 220, ['vee'], 3, 'Cylindres couchés : très doux, bien refroidis, centre de gravité bas. Le plus lourd des trois.'],
     diesel: ['mot', 'Diesel', 90, 180, ['soup'], 3, 'Moitié moins de carburant et beaucoup de durée. Lourd, lent à monter, et il lui faut de la compression.'],
     etha: ['mot', 'Éthanol', 85, 160, ['diesel'], 3, 'Supporte une forte compression sans cliqueter. Consomme beaucoup, démarre mal à froid.'],
+    gpl: ['ene', 'GPL', 65, 140, ['etha'], 3, 'Moitié prix à la pompe et un piston qui reste propre. Une bonbonne à loger, un peu moins de force, des bougies qui souffrent.'],
+    hcom: ['ene', 'Hydrogène brûlé', 160, 260, ['gpl', 'inj'], 4, 'Un moteur à pistons qui ne rejette que de la vapeur. Moins puissant, des bouteilles à haute pression, un plein ruineux, et rien pour graisser le haut du cylindre.'],
+    elct: ['ene', 'Moteur électrique', 75, 160, [], 3, 'Un rotor à la place des pistons : toute la force dès l\'arrêt. Au début, avec des batteries au plomb, c\'est lourd et ça chauffe.'],
+    asyn: ['ene', 'Moteur asynchrone', 50, 120, ['elct'], 3, 'Plus de charbons à changer. Lourd, mais il ne s\'use presque pas.'],
+    lith: ['ene', 'Batterie au lithium', 120, 210, ['elct'], 3, 'Quatre fois plus légère que le plomb. Chère, et elle n\'aime ni le gel ni la chaleur.'],
+    lfp: ['ene', 'Batterie fer-phosphate', 100, 190, ['lith'], 3, 'Elle vit deux fois plus longtemps que le lithium. Plus lourde, et l\'hiver la coupe en deux.'],
+    aima: ['ene', 'Aimants permanents', 130, 220, ['asyn'], 4, 'Petit, vif, très efficace. Les aimants perdent leur force quand il fait trop chaud.'],
+    plch: ['ene', 'Châssis plancher', 150, 250, ['lith'], 4, 'La batterie devient le fond de la voiture : une autre structure, basse et rigide. Un châssis lourd, et une batterie bien plus chère à remplacer.'],
+    axia: ['ene', 'Flux axial', 210, 300, ['aima'], 4, 'Un moteur en galette : un couple énorme pour presque aucun poids. Il plafonne tôt.', ['Fais rouler un véhicule électrique sans aucune vitesse à passer.', S => (S.st?.elr || 0) > 0]],
+    soli: ['ene', 'Batterie solide', 260, 330, ['lfp', 'plch'], 4, 'La plus légère et la plus vive, le froid ne lui fait rien. Un prix de bijou.', ['Use une batterie jusqu\'à la moitié pour comprendre ce qui la fatigue.', S => (S.st?.batu || 0) > 0]],
+    pile: ['ene', 'Pile à hydrogène', 240, 320, ['hcom', 'aima'], 4, 'Une pile fabrique le courant en route. Autonomie énorme, moteur électrique, prix énorme, et elle s\'encrasse.'],
     forge: ['mat', 'Bielles forgées', 55, 130, [], 2, 'Bielles en aluminium : légères, bonnes à haut régime, mais elles fatiguent.'],
     tita: ['mat', 'Bielles en titane', 170, 260, ['forge'], 3, 'Légères et solides à haut régime. Très chères.'],
     gom: ['mat', 'Sculptures de pneus', 30, 80, [], 2, 'Pneus lisses pour le sec, crampons pour la boue et la neige. Aucun n\'est bon partout.'],
@@ -86,10 +97,10 @@ const Plus = (() => {
     cours: ['ate', 'Cours du soir', 80, 170, ['appr'], 3, 'Tes mécaniciens apprennent deux fois plus vite. Leur salaire suit : 15 % de plus.'],
     retro: ['ate', 'Rétro-ingénierie', 90, 180, [], 3, 'Chaque occasion démontée t\'apprend à coup sûr une pièce inconnue, si elle en cache une.', ['Achète une occasion et regarde comment elle est faite.', S => (S.park || []).some(p => p.frame.occ) || !!S.frame?.occ]],
   };
-  for (const k of 'pres huil synt vvt lev comp ech ech2 geo bit cart stop cyld cata etit nos nitr chro cera dlc jalu jmag jcar ind pneu pilo lsd tvec abs asr esp halo xen led pmet pmat pnac pchr souf maint opti moul recy batt diag pneum fich cours retro'.split(' ')) { TREE[k][2] = Math.round(TREE[k][2] * .7); TREE[k][3] = Math.round(TREE[k][3] * .7); }
+  for (const k of 'gpl hcom elct asyn lith lfp aima plch axia soli pile pres huil synt vvt lev comp ech ech2 geo bit cart stop cyld cata etit nos nitr chro cera dlc jalu jmag jcar ind pneu pilo lsd tvec abs asr esp halo xen led pmet pmat pnac pchr souf maint opti moul recy batt diag pneum fich cours retro'.split(' ')) { TREE[k][2] = Math.round(TREE[k][2] * .7); TREE[k][3] = Math.round(TREE[k][3] * .7); }
   for (const k of ['av', 'inj', 'diesel', 'etha']) TREE[k][0] = 'ali'; for (const k of ['gom', 'vent', 'ccer']) TREE[k][0] = 'cha';
   for (const k in TREE) { if (TREE[k][0] == 'usi') TREE[k][5] = 1; if (TREE[k][2] > 30) TREE[k][2] = Math.round(TREE[k][2] * 2.1 / 5) * 5; TREE[k][3] = Math.round(TREE[k][3] * (TREE[k][3] > 60 ? 3 : 1)); }
-  const BR = { mot: 'Moteur', ali: 'Air et feu', mat: 'Pièces', cha: 'Châssis', car: 'Carrosserie', usi: 'Usine', ate: 'Atelier' };
+  const BR = { mot: 'Moteur', ali: 'Air et feu', ene: 'Énergies', mat: 'Pièces', cha: 'Châssis', car: 'Carrosserie', usi: 'Usine', ate: 'Atelier' };
   /* rangs : profondeur dans l'arbre */
   const depth = id => 1 + Math.max(0, ...TREE[id][4].map(depth));
   /* terrains à acheter une fois le lieu visité */
