@@ -1,6 +1,18 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.8",
+  "d": "28 décembre 2026",
+  "t": "Commerce : magasin, garantie, enchères, et un garage à agrandir",
+  "n": [
+   "Les gros véhicules ne passent plus par une petite porte. Le fourgon et le tracteur demandent la grande porte, le camion et l'autobus la travée poids lourds.",
+   "Pour agrandir : va sur ton terrain, touche le garage, et lance le chantier. C'est aussi dans Catalogue, onglet S'agrandir. Si tu as déjà ouvert un gros genre, l'agrandissement est offert.",
+   "Magasin à construire sur le terrain : tu exposes quatre véhicules, les clients entrent, demandent les clés, partent en essai et achètent s'ils sont convaincus. Tu fixes la marge et les vendeurs.",
+   "Garantie par usine : aucune, un an ou trois ans. Et parfois un défaut de série : tout rappeler, réparer en silence ou ne rien dire. Chaque choix a ses risques.",
+   "Enchères de véhicules anciens (Bureau, Collection) : enchéris contre trois acheteurs, puis restaure en quatre étapes visibles. Seize à retrouver."
+  ]
+ },
+ {
   "v": "1.7",
   "d": "28 décembre 2026",
   "t": "Courses : écurie, chronos, ton circuit et la tôle froissée",
