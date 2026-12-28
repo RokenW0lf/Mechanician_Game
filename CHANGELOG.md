@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.9 : Toutes tes usines d'un coup d'œil, et ta partie d'un appareil à l'autre
+
+*28 décembre 2026*
+
+- Bouton Toutes dans l'usine, dès que tu en as deux : chaque atelier vu d'en haut, en direct. Vert tourne, orange attend, rouge est en panne. Les ouvriers et les pièces bougent.
+- Pour chaque atelier : ce qu'il gagne par minute, ce qui le bloque, et de quoi y aller ou le fermer.
+- Bureau, Réglages : envoie ta partie dans un fichier, puis ouvre-le dans le jeu sur un autre téléphone ou un ordinateur. Ta partie d'avant est mise de côté.
+
 ## 1.8 : Commerce : magasin, garantie, enchères, et un garage à agrandir
 
 *28 décembre 2026*

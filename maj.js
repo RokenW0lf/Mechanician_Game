@@ -1,6 +1,16 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.9",
+  "d": "28 décembre 2026",
+  "t": "Toutes tes usines d'un coup d'œil, et ta partie d'un appareil à l'autre",
+  "n": [
+   "Bouton Toutes dans l'usine, dès que tu en as deux : chaque atelier vu d'en haut, en direct. Vert tourne, orange attend, rouge est en panne. Les ouvriers et les pièces bougent.",
+   "Pour chaque atelier : ce qu'il gagne par minute, ce qui le bloque, et de quoi y aller ou le fermer.",
+   "Bureau, Réglages : envoie ta partie dans un fichier, puis ouvre-le dans le jeu sur un autre téléphone ou un ordinateur. Ta partie d'avant est mise de côté."
+  ]
+ },
+ {
   "v": "1.8",
   "d": "28 décembre 2026",
   "t": "Commerce : magasin, garantie, enchères, et un garage à agrandir",
