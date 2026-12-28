@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.11 : Des vilebrequins bien calés
+
+*28 décembre 2026*
+
+- Corrigé : tous les manetons étaient au même angle, donc tous les pistons montaient ensemble. Chaque type de moteur a maintenant son vrai calage
+- Trois cylindres à 120°, quatre à 180°, V avec deux bielles par maneton, moteurs à plat aux pistons opposés
+- Même ordre d'allumage à l'établi, sur le banc d'essai et dans le son
+- Nouveau réglage Calage sur le vilebrequin : 180°, 270° ou 360° pour les deux cylindres en ligne, à plat ou en croix pour les quatre en ligne et les V8
+- La loupe montre l'ordre des explosions en direct
+- Le son change avec le nombre de cylindres et le calage
+
 ## 1.10 : Un vrai bureau
 
 *28 décembre 2026*

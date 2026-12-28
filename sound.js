@@ -16,12 +16,15 @@ const Snd = (() => {
   /* moteur : huit explosions inégales, échappement résonant, souffle d'admission */
   const VOICE = Sim.TT({ velo: [96, 62, 880, 20], mob: [118, 56, 1050, 20], moto: [74, 40, 640, 22], auto: [58, 30, 420, 34] }, '1');
   for (const [t, a, b, c] of [['trac', 44, 21, 330], ['cam', 40, 19, 300], ['bus', 43, 20, 320], ['util', 54, 28, 380], ['sup', 80, 42, 900], ['mono', 92, 50, 1300], ['tond', 104, 50, 700], ['quad', 82, 44, 760], ['scoot', 112, 54, 900]]) VOICE[t] = [a, b, c, VOICE[t][3]];
-  function engine(type, rpm, th, kn, wear, dt) {
+  function engine(type, rpm, th, kn, wear, dt, set) {
     if (!X) return;
-    if (!eng || eType != type) {
+    const cr = Sim.crank(set || {}), ek = type + cr.fire.join() + cr.cyc; if (!eng || eType != ek) {
       if (eng) { try { eng.s.stop(); eng.i.stop(); } catch { } eng.g.disconnect(); }
-      eType = type; const [f0, dec, cut, base] = VOICE[type], n = X.sampleRate, L = Math.floor(n * 8 / base), b = X.createBuffer(1, L, n), d = b.getChannelData(0);
-      for (let k = 0; k < 8; k++) { const o = Math.floor(k * L / 8), g = .78 + Math.random() * .4, len = L / 8; let lp = 0; for (let i = 0; i < len; i++) { const t = i / n; lp += ((Math.random() * 2 - 1) - lp) * .22; const fade = Math.min(1, (len - i) / 90, i / 12 + .2); d[o + i] = g * fade * (Math.sin(t * 6.283 * f0 * Math.exp(-t * 11)) * Math.exp(-t * dec) + .45 * Math.sin(t * 6.283 * f0 * 2.7) * Math.exp(-t * dec * 1.7) + lp * .8 * Math.exp(-t * dec * 1.5)); } }
+      eType = ek; const [f0, dec, cut, base] = VOICE[type], n = X.sampleRate, L = Math.floor(n * 8 / base), b = X.createBuffer(1, L, n), d = b.getChannelData(0);
+      /* huit tours de vilebrequin : une explosion par cylindre, à l'angle exact où ce moteur allume */
+      const F9 = []; for (let c = 0; c < Math.round(16 * Math.PI / cr.cyc); c++) for (const f of cr.fire) F9.push((c * cr.cyc + f % cr.cyc) / (16 * Math.PI)); const dn = dec * (1 + Math.max(0, F9.length - 8) * .02);
+      for (const q of F9) { const o = Math.floor(q * L), g = .78 + Math.random() * .4, len = Math.min(L, Math.floor(n * 5 / dn)); let lp = 0; for (let i = 0; i < len; i++) { const t = i / n; lp += ((Math.random() * 2 - 1) - lp) * .22; const fade = Math.min(1, (len - i) / 90, i / 12 + .2); d[(o + i) % L] += g * fade * (Math.sin(t * 6.283 * f0 * Math.exp(-t * 11)) * Math.exp(-t * dn) + .45 * Math.sin(t * 6.283 * f0 * 2.7) * Math.exp(-t * dn * 1.7) + lp * .8 * Math.exp(-t * dn * 1.5)); } }
+      { let m = 0, e = 0; for (let i = 0; i < L; i++) { m = Math.max(m, Math.abs(d[i])); e += d[i] * d[i]; } const k = Math.min(1.7 / m, .42 / Math.sqrt(e / L)); for (let i = 0; i < L; i++) d[i] *= k; }
       const s = X.createBufferSource(), sh = X.createWaveShaper(), F = X.createBiquadFilter(), P = X.createBiquadFilter(), g = X.createGain(), cv = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; cv[i] = Math.tanh(x * 2.2); } sh.curve = cv; s.buffer = b; s.loop = true; F.type = 'lowpass'; F.frequency.value = cut * 1.6; P.type = 'peaking'; P.frequency.value = f0 * 2.4; P.gain.value = 7; P.Q.value = 1.4; g.gain.value = 0; s.connect(sh).connect(P).connect(F).connect(g).connect(out); { const Z = X.createWaveShaper(), Y = X.createBiquadFilter(), W = X.createGain(), c2 = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c2[i] = Math.tanh(x * 7) * (x > 0 ? 1 : .7) - x * .3; } Z.curve = c2; Y.type = 'bandpass'; Y.frequency.value = Sim.tt({ velo: 1250, mob: 1400, moto: 900, auto: 720 }, type, '1'); Y.Q.value = .55; W.gain.value = 1.5; s.connect(Z).connect(Y).connect(W).connect(g); } s.start();
       const i = X.createBufferSource(), iF = X.createBiquadFilter(), ig = X.createGain(); i.buffer = noiseB; i.loop = true; iF.type = 'bandpass'; iF.Q.value = 3; ig.gain.value = 0; i.connect(iF).connect(ig).connect(g); i.start(); eng = { s, F, g, i, iF: iF.frequency, ig: ig.gain, cut, base };
     }
