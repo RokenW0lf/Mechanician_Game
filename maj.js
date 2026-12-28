@@ -1,6 +1,15 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.6.1",
+  "d": "28 décembre 2026",
+  "t": "Vallée : la route est enfin reconnue partout",
+  "n": [
+   "En balade, le jeu te croyait dans l'herbe alors que tu étais sur le bitume : poussière marron et ralentissement. C'est corrigé sur toutes les routes, carrefours compris.",
+   "Le chemin de terre fait toujours un peu de poussière, et l'herbe freine toujours."
+  ]
+ },
+ {
   "v": "1.6",
   "d": "28 décembre 2026",
   "t": "L'usine vit : pannes, horaires, camions et plans",

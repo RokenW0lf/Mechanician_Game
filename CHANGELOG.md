@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 1.6.1 : Vallée : la route est enfin reconnue partout
+
+*28 décembre 2026*
+
+- En balade, le jeu te croyait dans l'herbe alors que tu étais sur le bitume : poussière marron et ralentissement. C'est corrigé sur toutes les routes, carrefours compris.
+- Le chemin de terre fait toujours un peu de poussière, et l'herbe freine toujours.
+
 ## 1.6 : L'usine vit : pannes, horaires, camions et plans
 
 *28 décembre 2026*
