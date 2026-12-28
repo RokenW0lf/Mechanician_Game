@@ -1,6 +1,18 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.7",
+  "d": "28 décembre 2026",
+  "t": "Courses : écurie, chronos, ton circuit et la tôle froissée",
+  "n": [
+   "Les chocs se voient : tôle enfoncée, peinture arrachée, radiateur qui fume, phare qui faiblit, et le véhicule tire d'un côté. Bouton Redresser sur la fiche du véhicule : les bosses s'en vont peu à peu.",
+   "Chronos (Route) : quatre pistes, trois médailles par genre de véhicule, et ton fantôme qui roule devant toi avec ton meilleur tour.",
+   "Écurie (Route) : embauche des pilotes, confie-leur un véhicule rangé. Ils partent courir, rapportent des primes, et parfois te le ramènent cabossé. Chacun a son caractère.",
+   "Ton circuit : le bâtiment Circuit d'essai coûte moins cher (380 000 €). Ensuite tu dessines le tracé en tirant des points, tu roules dessus, et tu peux l'ouvrir au public contre des entrées.",
+   "Un véhicule cabossé se vend moins cher."
+  ]
+ },
+ {
   "v": "1.6.1",
   "d": "28 décembre 2026",
   "t": "Vallée : la route est enfin reconnue partout",
