@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.23 : La tôle a sa résine, l'entrepôt se voit en entier
+
+*29 décembre 2026*
+
+- Tôle en composite : elle a maintenant son propre dosage de résine, dans Tôle, Résine. Le châssis garde le sien.
+- Tu peux tester ce dosage à la presse depuis le réglage, puis revenir directement dessus.
+- La matière de la tôle se voit : fibres tressées pour le composite, métal brossé pour l'aluminium, rouille pour l'acier seulement.
+- Entrepôt : de loin, le sol et le fond étaient coupés après les agrandissements. C'est corrigé, et le bâtiment tient en entier dans l'écran.
+- Garage et usine : même correction en reculant, et la cour n'a plus de bord coupé net.
+
 ## 1.22.1 : Des pneus refaits
 
 *29 décembre 2026*
