@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.31.1 : Une direction qui suit la vitesse
+
+*29 décembre 2026*
+
+- Course : à basse vitesse, on ne file plus d'un bord à l'autre. L'écart suit la vitesse, comme avec de vraies roues qui braquent.
+- Le véhicule tourne vraiment le nez vers là où il va, au lieu de glisser de côté.
+- La remorque du semi suit ces changements de cap.
+- Les adversaires ont la même contrainte, surtout visible au départ.
+- La vitesse de passage en virage ne change pas.
+- Corrigé : le jeu pouvait se bloquer sur l'écran Terrain à la fin de la construction de ton premier atelier.
+
 ## 1.31 : Une direction qui suit la vitesse
 
 *29 décembre 2026*
