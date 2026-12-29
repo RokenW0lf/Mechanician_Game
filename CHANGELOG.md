@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.20.2 : La valise se branche sur le véhicule
+
+*29 décembre 2026*
+
+- Le moteur ne disparaît plus de la moto : la valise est posée à côté, sur son chariot, avec son câble branché dessus
+- Trois étapes écrites à l'écran : lancer l'analyse, lire la pièce qui lâchera la première, choisir un réglage
+- Pendant l'analyse, le moteur tourne dans le véhicule et l'écran de la valise suit la mesure
+- Les trois pièces les plus proches de casser sont étiquetées directement sur le véhicule. Sur une voiture, la carrosserie devient transparente
+- « Démonter » dit maintenant que le moteur est sorti du véhicule et ouvert sur l'établi
+
 ## 1.20.1 : Démontage réparé, direction plus douce, maisons au sol
 
 *29 décembre 2026*
