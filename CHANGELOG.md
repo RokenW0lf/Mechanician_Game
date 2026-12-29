@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 1.28 : L'entrepôt devient un vrai lieu
+
+*29 décembre 2026*
+
+- Banc à rouleaux : le véhicule garé dessus est mesuré tout seul, vitesse, côte et consommation.
+- Marbre de carrossier : la tôle cabossée s'y redresse toute seule, à moitié prix.
+- Vitrine à coupes, coin salon et enseigne lumineuse : ils attirent des acheteurs. Tes vraies victoires s'alignent dans la vitrine.
+- Projecteurs à poser à côté d'un véhicule à vendre : les offres montent de 6 %. Et une plante, pour le plaisir.
+- Séance photo sur l'estrade : la photo est encadrée au mur de l'entrepôt et le véhicule se vend mieux.
+- Tout aligner : range d'un geste tes véhicules par genre puis par couleur.
+- Déplacer une aire de lavage, une estrade ou un pont emmène aussi le véhicule posé dessus.
+- Appli installée : la bande blanche en haut de l'écran devient une barre sombre.
+
 ## 1.27 : Le courant arrive par les poteaux
 
 *29 décembre 2026*
