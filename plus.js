@@ -42,7 +42,7 @@ const Plus = (() => {
     rep: ['usi', 'Répartiteur', 35, 90, [], 3, 'Une case qui partage un flux entre trois sorties.'],
     stock: ['usi', 'Entrepôt', 40, 100, ['rep'], 3, 'Un stock tampon de quarante pièces.'],
     vite: ['usi', 'Convoyeurs rapides', 85, 170, ['rep'], 3, 'Tous tes convoyeurs avancent bien plus vite.'],
-    sola: ['usi', 'Énergie solaire', 75, 160, [], 3, 'Des panneaux sans carburant. La nuit et la pluie coupent tout.'],
+    sola: ['usi', 'Énergie solaire', 75, 160, [], 3, 'Un champ de panneaux à construire dehors, sur ton terrain. Tous tes ateliers partagent le courant. La nuit et la pluie coupent tout.'],
     robo: ['usi', 'Robots', 190, 280, ['vite', 'sola'], 3, 'Remplacent des ouvriers sans salaire. Ils prennent de l\'énergie et fatiguent les machines.'],
     appr: ['ate', 'Un apprenti', 40, 100, [], 1, 'Il monte tes moteurs à ta place dès qu\'ils sont fabriqués.'],
     nego: ['ate', 'Négociation', 50, 120, [], 2, 'Tu peux tenter de faire monter le prix d\'une commande. Le client peut aussi partir.'],

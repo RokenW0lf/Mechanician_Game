@@ -1,5 +1,20 @@
 # Nouveautés
 
+## 1.27 : Le courant arrive par les poteaux
+
+*29 décembre 2026*
+
+- Champ de panneaux solaires à construire dehors, à la taille que tu traces. Ceux posés dans tes ateliers sont sortis sur ton terrain, ou remboursés.
+- Un seul réseau électrique : poteaux et câbles relient tes bâtiments, et le surplus d'un atelier sert aux autres.
+- Terrain : déplace un bâtiment avec tout ce qu'il contient, ou démolis-le. Pour un atelier, les machines sont revendues.
+- Tenue de route : chaque genre a son caractère d'origine. Une moto plonge, un quad lève une roue, un autobus répond en retard. La jauge est dans Pneus et Suspension.
+- Courses : les contacts suivent la vraie taille des véhicules. Par l'arrière ça retient, sur le côté ça pousse.
+- Entrepôt : un véhicule que tu prends à l'atelier retourne ensuite exactement à sa place, même sur l'aire de lavage ou l'estrade.
+- Entrepôt : plus d'étiquettes « À réparer » sur des cases vides. Elles désignaient des véhicules de clients garés dans ton garage.
+- Le tableau de recherches s'ouvre aussi dans le bureau d'études, et il est dessiné au mur.
+- Pupitre : la rangée des véhicules reste où tu l'as fait défiler.
+- Le gros moteur d'un autobus ne traverse plus la tôle arrière.
+
 ## 1.26 : Chaque énergie a son style
 
 *29 décembre 2026*
