@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 1.26 : Chaque énergie a son style
+
+*29 décembre 2026*
+
+- Un véhicule électrique, essence ou hydrogène se reconnaît maintenant au premier regard : calandre fermée et trait de lumière, chromes et réservoir, ou grande grille bleue et bouteilles.
+- Plus de réservoir d'essence à régler sur un véhicule électrique ou à hydrogène.
+- Peinture refaite : dix motifs dessinés pour chaque véhicule, une vraie seconde couleur, des duos tout prêts et ton numéro de course.
+- Usine : bobineuse, ligne de batteries et atelier de piles. L'électrique et l'hydrogène se fabriquent du fil de cuivre au véhicule fini, ou avec des pièces achetées plus cher.
+- Pupitre : choisis le genre de véhicule, puis seulement ses post-it. La liste des pièces montre ce qui manque dans l'atelier.
+- Les convoyeurs arrivent au milieu des machines quand la place est libre à côté.
+- Courses : le choix du tracé marche de nouveau, et les adversaires ne tremblent plus.
+- Labo : l'éprouvette de la presse n'est plus retournée. Entrepôt : le nom du client s'affiche sur son véhicule.
+
 ## 1.25 : Trois circuits et une roue déposée
 
 *29 décembre 2026*
