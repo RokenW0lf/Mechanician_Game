@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.20.1 : Démontage réparé, direction plus douce, maisons au sol
+
+*29 décembre 2026*
+
+- Établi : « Démonter » rouvre bien le moteur pièce par pièce, comme avant. La valise a son propre écran et ne prend plus sa place
+- Depuis la valise, toucher une pièce ouvre le démontage sur cette pièce, pour la lire et la remplacer
+- Vallée : la direction suit ton doigt au lieu de braquer à fond au moindre geste, et le véhicule ne glisse plus tout le temps
+- Réglage au choix dans les options : direction douce, normale ou vive
+- Vallée et courses : maisons, église, moulin et arbres posés sur le vrai sol. Sur une pente, un soubassement de pierre et des marches rattrapent le terrain
+
 ## 1.20 : Le banc d'endurance dit pourquoi ça casse
 
 *29 décembre 2026*
