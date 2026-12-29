@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.33 : Dessine tous tes véhicules
+
+*29 décembre 2026*
+
+- Nouvelle branche de recherche au bureau : Design.
+- Sculpture : tire cinq points pour changer la hauteur de n'importe quel véhicule, du vélo au semi. Ensuite, largeur et inclinaison.
+- Six silhouettes toutes prêtes pour démarrer : basse, coin, bulle, goutte, taille fine, tour.
+- Accessoires : pare-buffle, galerie, rampe de phares, ailerons de requin, sacoches, panier, top-case… Chacun a son poids, son vent et son utilité.
+- Route : l'onglet s'ouvre sans gel, et tes véhicules n'y apparaissent plus deux fois.
+- Les prix de revente se calculent en arrière-plan. Les longues simulations vont deux fois plus vite.
+- Le six en ligne garde ses six cylindres quand tu changes un autre réglage.
+
 ## 1.32 : Des premières vitesses qui servent
 
 *29 décembre 2026*

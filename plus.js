@@ -85,6 +85,10 @@ const Plus = (() => {
     pmat: ['car', 'Peinture mate', 45, 110, ['pmet'], 2, 'Aucun reflet, et chaque éclaboussure se voit.'],
     pnac: ['car', 'Peinture nacrée', 110, 200, ['pmet'], 3, 'La teinte change selon l\'angle.'],
     pchr: ['car', 'Chrome intégral', 200, 280, ['pnac', 'chro'], 4, 'Une caisse miroir. Personne ne la rate.', ['Quelque chose brille à la casse. Va voir sur place.', S => !!S.vis?.casse]],
+    scul: ['des', 'Sculpture de caisse', 45, 110, [], 2, 'Tu tires cinq points pour changer la hauteur de n\'importe quel véhicule, du vélo au semi. Plus haut : plus lourd et plus de vent.'],
+    scla: ['des', 'Largeur et inclinaison', 80, 160, ['scul'], 3, 'Taille fine, hanches larges, ligne penchée vers l\'avant ou l\'arrière. Une caisse large freine un peu, mais elle tient mieux.'],
+    acce: ['des', 'Accessoires', 35, 90, [], 2, 'Pare-buffle, galerie, marchepieds, sacoches, paniers : chacun a son poids et son utilité.'],
+    acc2: ['des', 'Accessoires de salon', 95, 180, ['acce'], 3, 'Calandre chromée, ailerons de requin, élargisseurs, valises. Ça se voit de loin, et ça se paie.'],
     souf: ['car', 'Soufflerie', 70, 150, [], 4, 'Quand tu dessines la silhouette, tu vois l\'air passer dessus, et où il se décolle.', ['Le meunier connaît le vent. Passe au moulin.', S => !!S.vis?.moulin]],
     maint: ['usi', 'Entretien préventif', 60, 140, [], 3, 'Deux pannes sur trois disparaissent. Les machines tournent 5 % moins vite.'],
     opti: ['usi', 'Contrôle par caméra', 110, 200, ['maint'], 3, 'Presque moitié moins de pièces ratées. Chaque machine prend plus de courant.'],
@@ -98,9 +102,9 @@ const Plus = (() => {
     retro: ['ate', 'Rétro-ingénierie', 90, 180, [], 3, 'Chaque occasion démontée t\'apprend à coup sûr une pièce inconnue, si elle en cache une.', ['Achète une occasion et regarde comment elle est faite.', S => (S.park || []).some(p => p.frame.occ) || !!S.frame?.occ]],
   };
   for (const k of 'gpl hcom elct asyn lith lfp aima plch axia soli pile pres huil synt vvt lev comp ech ech2 geo bit cart stop cyld cata etit nos nitr chro cera dlc jalu jmag jcar ind pneu pilo lsd tvec abs asr esp halo xen led pmet pmat pnac pchr souf maint opti moul recy batt diag pneum fich cours retro'.split(' ')) { TREE[k][2] = Math.round(TREE[k][2] * .7); TREE[k][3] = Math.round(TREE[k][3] * .7); }
-  for (const k of ['av', 'inj', 'diesel', 'etha']) TREE[k][0] = 'ali'; for (const k of ['gom', 'vent', 'ccer']) TREE[k][0] = 'cha';
+  for (const k of ['liv', 'pmet', 'pmat', 'pnac', 'pchr']) if (TREE[k]) TREE[k][0] = 'des'; for (const k of ['av', 'inj', 'diesel', 'etha']) TREE[k][0] = 'ali'; for (const k of ['gom', 'vent', 'ccer']) TREE[k][0] = 'cha';
   for (const k in TREE) { if (TREE[k][0] == 'usi') TREE[k][5] = 1; if (TREE[k][2] > 30) TREE[k][2] = Math.round(TREE[k][2] * 2.1 / 5) * 5; TREE[k][3] = Math.round(TREE[k][3] * (TREE[k][3] > 60 ? 3 : 1)); }
-  const BR = { mot: 'Moteur', ali: 'Air et feu', ene: 'Énergies', mat: 'Pièces', cha: 'Châssis', car: 'Carrosserie', usi: 'Usine', ate: 'Atelier' };
+  const BR = { mot: 'Moteur', ali: 'Air et feu', ene: 'Énergies', mat: 'Pièces', cha: 'Châssis', car: 'Carrosserie', des: 'Design', usi: 'Usine', ate: 'Atelier' };
   /* rangs : profondeur dans l'arbre */
   const depth = id => 1 + Math.max(0, ...TREE[id][4].map(depth));
   /* terrains à acheter une fois le lieu visité */

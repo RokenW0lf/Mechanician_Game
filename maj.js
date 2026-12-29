@@ -1,6 +1,20 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.33",
+  "d": "29 décembre 2026",
+  "t": "Dessine tous tes véhicules",
+  "n": [
+   "Nouvelle branche de recherche au bureau : Design.",
+   "Sculpture : tire cinq points pour changer la hauteur de n'importe quel véhicule, du vélo au semi. Ensuite, largeur et inclinaison.",
+   "Six silhouettes toutes prêtes pour démarrer : basse, coin, bulle, goutte, taille fine, tour.",
+   "Accessoires : pare-buffle, galerie, rampe de phares, ailerons de requin, sacoches, panier, top-case… Chacun a son poids, son vent et son utilité.",
+   "Route : l'onglet s'ouvre sans gel, et tes véhicules n'y apparaissent plus deux fois.",
+   "Les prix de revente se calculent en arrière-plan. Les longues simulations vont deux fois plus vite.",
+   "Le six en ligne garde ses six cylindres quand tu changes un autre réglage."
+  ]
+ },
+ {
   "v": "1.32",
   "d": "29 décembre 2026",
   "t": "Des premières vitesses qui servent",
