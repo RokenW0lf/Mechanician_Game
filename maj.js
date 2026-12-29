@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.21",
+  "d": "29 décembre 2026",
+  "t": "La valise rejoint le test de 500 km",
+  "n": [
+   "Le bouton et l'écran « Valise » sont retirés : il n'y a plus qu'un seul endroit, le banc d'endurance",
+   "La valise reste une recherche à débloquer. Une fois obtenue, elle est posée près du banc, branchée au moteur, et son écran suit l'usure pendant le test",
+   "Le rapport des 500 km gagne alors un relevé : la durée de vie de chaque pièce, et quoi régler pour que ça dure",
+   "Si tu débloques la valise après un test, elle complète aussi le dernier rapport du moteur"
+  ]
+ },
+ {
   "v": "1.20.2",
   "d": "29 décembre 2026",
   "t": "La valise se branche sur le véhicule",
