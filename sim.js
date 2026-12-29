@@ -45,7 +45,7 @@ const Sim = (() => {
     C4 = [['à plat, 180°', 'Deux pistons en haut, deux en bas. Une explosion tous les demi-tours : régulier, et il aime tourner.', {}, [0, 180, 180, 0]], ['en croix, 90°', 'Un maneton par quart de tour. Les explosions sont irrégulières : il accroche mieux en sortie de virage, vibre un peu plus et pousse un peu moins.', { mu: .03, vib: 1.14, g: .98 }, [0, 90, 270, 180]]],
     C8 = [['en croix, 90°', 'Quatre manetons en croix, deux bielles sur chacun. Rond et coupleux, il grogne.', {}, [0, 90, 270, 180]], ['à plat, 180°', 'Un vilebrequin plus léger, qui monte plus haut et crie. Il vibre et se creuse en bas.', { g: 1.02, pk: .03, wd: .95, vib: 1.3 }, [0, 180, 180, 0]]];
   const cals = s => s.dt || (s.cy | 0) < 2 ? [] : !s.cf ? s.cy == 2 ? C2 : s.cy == 4 ? C4 : [] : s.cf == 1 && s.cy == 8 ? C8 : [], RIEN = {}, cale = s => { const L = cals(s); return (L[s.vq | 0] || L[0])?.[2] || RIEN; };
-  const RG9 = { 1: [0], 2: [0, 180], 3: [0, 120, 240], 4: [0, 90, 270, 180] }, VC = new Map();
+  const RG9 = { 1: [0], 2: [0, 180], 3: [0, 120, 240], 4: [0, 90, 270, 180], 6: [0, 120, 240, 240, 120, 0] }, VC = new Map();
   /* place chaque maneton, puis cherche l'ordre d'allumage le plus régulier que ce vilebrequin permet */
   const crank = s => { const n = Math.max(1, s.cy | 0 || 1), dt = s.dt | 0, cf = n > 1 && dt != 2 ? s.cf | 0 : 0, L = cals(s), o = L[s.vq | 0] || L[0], key = [n, dt, cf, o ? L.indexOf(o) : 0].join(); let q = VC.get(key); if (q) return q; const cyc = dt ? 360 : 720, D = Math.PI / 180, B = !cf ? [[0, n]] : cf == 3 ? [0, 1.02, -1.02].map((a, i) => [a / D, Math.floor((n + 2 - i) / 3)]) : [1, -1].map((g, i) => [g * (cf == 1 ? .46 / D : 90), i ? n >> 1 : (n + 1) >> 1]), rows = B[0][1], md = (x, m) => (x % m + m) % m, a = [], pin = [], row = [];
     const P = o?.[3] || (!cf ? dt ? { 1: [0], 2: [0, 180], 3: [0, 120, 240], 4: [0, 180, 90, 270] }[n] : { 1: [0], 3: [0, 240, 120] }[n] : RG9[rows]) || Array.from({ length: Math.max(n, rows) }, (_, i) => md(i * 720 / n, 360));
@@ -122,7 +122,7 @@ const Sim = (() => {
   const pwE = s => { const w = s.w0 * s.be, q = s.p0 * (.3 + .16 * s.pe); return s.en == 2 ? q : Math.min(q, w * EB[s.eb | 0][1]); }, whE = s => s.w0 * s.be * (s.en == 2 ? 2.1 : 1);
   const mE = s => s.p0 * (.3 + .16 * s.pe) * (EM[s.em | 0][3] + (s.en == 2 ? 2.6 : 0)) + (s.en == 2 ? whE(s) * 1.9 : whE(s) * EB[s.eb | 0][0]);
   const full = (t, s) => { const o = full0(t, s); if (o.en) { const q = elec0(t); o.p0 = q.P; o.w0 = q.W; } return o; };
-  const full0 = (t, s) => { const o = { ...TYPES[t].def, ...MAT, ...s, p: s?.p ? [...s.p] : TYPES[t].def.p ? [...TYPES[t].def.p] : undefined }; if (o.su === undefined) { o.su = clamp(o.d * .75, 1, 8); o.nc = black(o.d, o.su); } o.rez ??= o.re; return o; };
+  const full0 = (t, s) => { const o = { ...MAT, ...TYPES[t].def, ...s, p: s?.p ? [...s.p] : TYPES[t].def.p ? [...TYPES[t].def.p] : undefined }; if (o.su === undefined) { o.su = clamp(o.d * .75, 1, 8); o.nc = black(o.d, o.su); } o.rez ??= o.re; return o; };
   const fresh = () => ({ p: 0, k: 0, b: 0, h: 0, t: 0, s: 0 }); // piston, vilebrequin, bougie, chaîne/transmission, pneus, structure
   const start = () => ({ sn: 0, Tb: 20, sp: 0, wet: 0, fuel: 0, bat: 1, T: 20, rpm: 0, knock: 0, F: 0, gear: 0, cut: 0 });
   /* carrosserie : traînée et masse déduites de la silhouette dessinée */

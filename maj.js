@@ -1,6 +1,18 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.30",
+  "d": "29 décembre 2026",
+  "t": "Accélère dans les virages",
+  "n": [
+   "Virages : fini le frein caché quand une roue se lève. Trop vite, le véhicule élargit vers l'extérieur, à toi de doser.",
+   "La roue intérieure se déleste à peine, et seulement à la vraie limite d'adhérence : c'est un signal.",
+   "Les adversaires suivent la même règle, et prennent les virages plus vite eux aussi.",
+   "Tracteur, utilitaire, camion, bus, camping-car, semi-remorque et supercar partent enfin avec leur vrai moteur au lieu d'un monocylindre. Ceux que tu as déjà fabriqués ne changent pas.",
+   "Nouveau type de moteur au choix : six en ligne."
+  ]
+ },
+ {
   "v": "1.29",
   "d": "29 décembre 2026",
   "t": "Camping-car et semi-remorque",
