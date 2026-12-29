@@ -1,6 +1,18 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.29",
+  "d": "29 décembre 2026",
+  "t": "Camping-car et semi-remorque",
+  "n": [
+   "Camping-car : capucine, intégral, grandes vacances avec auvent et vélos, ou expédition surélevé.",
+   "Semi-remorque : bâchée, frigorifique, citerne ou porte-autos. La remorque pivote vraiment derrière le tracteur, en course et dans la vallée.",
+   "Les deux se débloquent en fin de partie, avec leurs clients, leurs courses, leur modèle ancien et leur chargement à l'usine.",
+   "Un véhicule garé garde sa finition : métallisé, mat, nacré ou miroir. La matière de la carrosserie aussi.",
+   "Le portique de départ est plus haut, et les gros véhicules ont plus de place sur la grille."
+  ]
+ },
+ {
   "v": "1.28",
   "d": "29 décembre 2026",
   "t": "L'entrepôt devient un vrai lieu",

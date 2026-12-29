@@ -15,7 +15,7 @@ const Snd = (() => {
   const to = (p, v, k = .25) => p.setTargetAtTime(v, X.currentTime, k);
   /* moteur : huit explosions inégales, échappement résonant, souffle d'admission */
   const VOICE = Sim.TT({ velo: [96, 62, 880, 20], mob: [118, 56, 1050, 20], moto: [74, 40, 640, 22], auto: [58, 30, 420, 34] }, '1');
-  for (const [t, a, b, c] of [['trac', 44, 21, 330], ['cam', 40, 19, 300], ['bus', 43, 20, 320], ['util', 54, 28, 380], ['sup', 80, 42, 900], ['mono', 92, 50, 1300], ['tond', 104, 50, 700], ['quad', 82, 44, 760], ['scoot', 112, 54, 900]]) VOICE[t] = [a, b, c, VOICE[t][3]];
+  for (const [t, a, b, c] of [['trac', 44, 21, 330], ['cam', 40, 19, 300], ['bus', 43, 20, 320], ['camp', 50, 25, 350], ['semi', 34, 15, 260], ['util', 54, 28, 380], ['sup', 80, 42, 900], ['mono', 92, 50, 1300], ['tond', 104, 50, 700], ['quad', 82, 44, 760], ['scoot', 112, 54, 900]]) VOICE[t] = [a, b, c, VOICE[t][3]];
   /* ce que chaque réglage change dans le bruit. Tout est relatif au moteur de base du véhicule */
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), at = (L, i) => L[i | 0] ?? L[0];
   function voix(type, set) {

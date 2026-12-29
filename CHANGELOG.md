@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.29 : Camping-car et semi-remorque
+
+*29 décembre 2026*
+
+- Camping-car : capucine, intégral, grandes vacances avec auvent et vélos, ou expédition surélevé.
+- Semi-remorque : bâchée, frigorifique, citerne ou porte-autos. La remorque pivote vraiment derrière le tracteur, en course et dans la vallée.
+- Les deux se débloquent en fin de partie, avec leurs clients, leurs courses, leur modèle ancien et leur chargement à l'usine.
+- Un véhicule garé garde sa finition : métallisé, mat, nacré ou miroir. La matière de la carrosserie aussi.
+- Le portique de départ est plus haut, et les gros véhicules ont plus de place sur la grille.
+
 ## 1.28 : L'entrepôt devient un vrai lieu
 
 *29 décembre 2026*
