@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.24 : De vraies courses
+
+*29 décembre 2026*
+
+- Les adversaires ont maintenant des machines proches de la tienne, avec les mêmes pièces et la même physique que toi.
+- Ils freinent au bon endroit, prennent les virages bien plus vite, ferment la porte une fois et te laissent la place quand tu es à leur hauteur.
+- Il leur arrive de rater un freinage : c'est le moment d'attaquer.
+- Aspiration : reste juste derrière un autre pour gagner de la vitesse. Ça marche pour toi et pour eux.
+- Quand tu gagnes, ils reviennent plus forts. Si tu finis loin, ils lèvent un peu le pied.
+- Championnat et pilotes de ton écurie : mêmes adversaires, donc plus durs aussi.
+- Vallée : la lumière de destination ne noie plus l'écran quand tu arrives, et la fumée ne cache plus la voiture.
+
 ## 1.23 : La tôle a sa résine, l'entrepôt se voit en entier
 
 *29 décembre 2026*
