@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.32",
+  "d": "29 décembre 2026",
+  "t": "Des premières vitesses qui servent",
+  "n": [
+   "Boîte : les premières vitesses étaient bien trop courtes, jusqu'à 3 km/h sur le semi. Elles montent maintenant à un régime utile.",
+   "Ajouter des vitesses resserre les rapports au lieu de raccourcir la première.",
+   "La vitesse de pointe ne change pas : le dernier rapport reste le même.",
+   "Établi : un graphique montre la plage de vitesse de chaque rapport, en direct quand tu règles la boîte ou la transmission."
+  ]
+ },
+ {
   "v": "1.31.1",
   "d": "29 décembre 2026",
   "t": "Une direction qui suit la vitesse",

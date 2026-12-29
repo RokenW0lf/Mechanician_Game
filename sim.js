@@ -154,7 +154,10 @@ const Sim = (() => {
     const top = 3.3 * s.cc / 49 * (1 - s.c ** -.3) / (1 - 7 ** -.3) * (1 - .28 * w.p) * (1 - .1 * w.b), Q = char(s), x = (rpm - Q.pk * s.r) / (Q.wd * s.r);
     return top * Q.g * (1 - .03 * ((s.cy || 1) - 1)) * (1 + .6 * sp) * Math.exp(-x * x) * clamp((1.08 * s.r - rpm) / (.08 * s.r), 0, 1);
   }
-  const ratio = (s, i) => s.g * s.e ** (s.n - 1 - i);
+  /* démultiplication totale au-delà de laquelle une première ne sert plus à rien, par véhicule */
+  const G1M = { velo: 60, mob: 48, moto: 22, auto: 20, trip: 50, scoot: 28, side: 21, tond: 26, quad: 24, bug: 18, util: 30, trac: 105, cam: 38, bus: 28, camp: 27, semi: 50, sup: 60, mono: 90 };
+  /* l'écart choisi fixe l'étendue de la boîte, qui se tasse quand la première devient trop courte. Les écarts sont plus grands en bas qu'en haut, comme sur une vraie boîte */
+  const ratio = (s, i, t) => { const N = s.n - 1, j = N - i; if (j <= 0) return s.g; const x = Math.log(s.e) * N, C = Math.max(.5, Math.log((G1M[t] || 20) / s.g)), L = C * Math.tanh(x / C), a = N > 1 ? .3 * (j - 1) / (N - 1) : 0; return s.g * Math.exp(L * j * (1 + a) / (N * (N > 1 ? 1.3 : 1))); };
   const broken = w => w.p >= 1 ? 'p' : w.k >= 1 ? 'k' : w.h >= 1 ? 'h' : w.t >= 1 ? 't' : w.s >= 1 ? 's' : null;
   const PED = TT({ velo: 75, mob: 55, moto: 0, auto: 0 }, '1'); PED.scoot = 0;
 
@@ -178,9 +181,9 @@ const Sim = (() => {
   function step(t, s, w, e, v, slope, load, th, brake, dt, grass) { if (s.en) return stepE(t, s, w, e, v, slope, load, th, brake, dt, grass);
     const k = prep(t, s, load), au = car1(t), m = k.m0 + load, dead = !!broken(w), G = 9.81;
     if (s.n > 1 && !dead) { // boîte : cherche le rapport qui pousse le plus, avec une coupure à chaque passage
-      e.cut = Math.max(0, e.cut - dt); if (!e.cut) { const f = i => { const r = Math.max(v * ratio(s, i) / k.R * 9.549, 2000 * k.id); return torque(s, w, r) * ratio(s, i); }; const here = f(e.gear) * 1.06; if (e.gear < s.n - 1 && (f(e.gear + 1) > here || v * ratio(s, e.gear) / k.R * 9.549 > s.r * (th ? 1.04 : .6))) { e.gear++; e.cut = k.X.cut; } else if (e.gear > 0 && f(e.gear - 1) > here) { e.gear--; e.cut = k.X.cut; } }
+      e.cut = Math.max(0, e.cut - dt); if (!e.cut) { const f = i => { const r = Math.max(v * ratio(s, i, t) / k.R * 9.549, 2000 * k.id); return torque(s, w, r) * ratio(s, i, t); }; const here = f(e.gear) * 1.06; if (e.gear < s.n - 1 && (f(e.gear + 1) > here || v * ratio(s, e.gear, t) / k.R * 9.549 > s.r * (th ? 1.04 : .6))) { e.gear++; e.cut = k.X.cut; } else if (e.gear > 0 && f(e.gear - 1) > here) { e.gear--; e.cut = k.X.cut; } }
     }
-    const rat = ratio(s, s.n > 1 ? e.gear : 0), wheel = v * rat / k.R * 9.549;
+    const rat = ratio(s, s.n > 1 ? e.gear : 0, t), wheel = v * rat / k.R * 9.549;
     e.rpm = dead ? 0 : Math.max(wheel, (1200 + 1000 * th) * k.id);
     const bo = boost(s, e.rpm) * th; e.sp += (bo - e.sp) * Math.min(1, dt * (bo > e.sp ? BKB[s.kb | 0][3] : 5)); let q0 = dead ? 0 : torque(s, w, e.rpm, e.sp) * th;
     if (e.T < 95) q0 *= 1 - k.X.cold * (s.al ? .08 : [.2, .2, .36, .3, .1][s.ca]) * (95 - e.T) / 75;
