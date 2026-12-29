@@ -1,5 +1,14 @@
 # Nouveautés
 
+## 1.22.1 : Des pneus refaits
+
+*29 décembre 2026*
+
+- Tondeuse, quad, buggy, tracteur, camion, bus et voitures : leurs roues étaient dessinées à l'envers. En lisse et en crampons, elles sont maintenant pleines et propres.
+- Trois vraies sculptures : lisse, rainures de route, crampons posés sur la gomme.
+- Changer de gomme change la teinte du pneu tout de suite, avec un liseré sur le flanc : jaune, blanc, vert ou rouge.
+- Les cartes de sculpture montrent le pneu en gros.
+
 ## 1.22 : De vraies matières et une presse d'essai
 
 *29 décembre 2026*

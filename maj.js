@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.22.1",
+  "d": "29 décembre 2026",
+  "t": "Des pneus refaits",
+  "n": [
+   "Tondeuse, quad, buggy, tracteur, camion, bus et voitures : leurs roues étaient dessinées à l'envers. En lisse et en crampons, elles sont maintenant pleines et propres.",
+   "Trois vraies sculptures : lisse, rainures de route, crampons posés sur la gomme.",
+   "Changer de gomme change la teinte du pneu tout de suite, avec un liseré sur le flanc : jaune, blanc, vert ou rouge.",
+   "Les cartes de sculpture montrent le pneu en gros."
+  ]
+ },
+ {
   "v": "1.22",
   "d": "29 décembre 2026",
   "t": "De vraies matières et une presse d'essai",
