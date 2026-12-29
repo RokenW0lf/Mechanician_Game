@@ -1,6 +1,21 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.25",
+  "d": "29 décembre 2026",
+  "t": "Trois circuits et une roue déposée",
+  "n": [
+   "Trois nouveaux circuits de course : le bois, la grande plaine et la corniche. Ils s'ouvrent avec tes victoires, et le championnat y passe aussi.",
+   "La prime de course monte avec le niveau des adversaires et la difficulté du circuit.",
+   "Championnat : la cylindrée autorisée s'affiche pour tous les véhicules (tondeuse, quad, camion…). Le jeu dit ce qui n'est pas au règlement et t'amène au bon réglage.",
+   "Freins, suspension et différentiel : la roue est déposée à côté et la caméra vient sur la pièce. Les disques et différentiels ont leur image.",
+   "Un véhicule garé ne passe plus devant celui que tu règles, et chacun garde la couleur de sa propre gomme.",
+   "Camions, bus et tracteurs : des courses plus disputées.",
+   "Pluie au crépuscule : le ciel est gris, plus rouge. Tableau des recherches et gains plus lisibles.",
+   "Acier trempé dur : il dure vraiment plus longtemps à bas régime."
+  ]
+ },
+ {
   "v": "1.24",
   "d": "29 décembre 2026",
   "t": "De vraies courses",
