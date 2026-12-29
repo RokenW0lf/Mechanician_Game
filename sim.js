@@ -200,15 +200,15 @@ const Sim = (() => {
   function use(...a) { const g = useG(...a); let q; do q = g.next(); while (!q.done); return q.value; }
   function* useG(t, s, w0, route, load, km, wx) {
     s = { ...s }; const w = { ...fresh(), ...w0 }, e = Object.assign(start(), wx), dt = .5, vd = TYPES[t].vd; let v = 0, d = 0, i = 0, left = route[0][1], day = 0, hv = 0, skip = 0;
-    const o = { flat: 0, hill: 99, Tmax: 0, knock: 0, cold: 0, n: 0 };
+    const o = { flat: 0, hill: 99, Tmax: 0, knock: 0, cold: 0, n: 0 }; const pt = () => o.tr.push([Math.round(d / 100) / 10, ...['p', 'k', 'b', 'h', 't', 's'].map(q => +w[q].toFixed(3))]); let nx = 0; if (e.tr) o.tr = [];
     while (d < km * 1000 && !broken(w) && o.n < 3e6) {
       const sl = route[i][0], gr = !!route[i][2], down = sl < -.02; v = step(t, s, w, e, v, sl, load, down && v > vd ? 0 : 1, down && v > vd * 1.27, dt, gr);
-      const x = v * dt; d += x; left -= x; day += x; o.n++; if (!(o.n & 511)) yield; if (e.T > o.Tmax) o.Tmax = e.T; if (e.knock > .1) o.knock++; if (e.T < 100 && day > 1500) o.cold++;
+      if (o.tr && d >= nx) { pt(); nx += km * 25; } const x = v * dt; d += x; left -= x; day += x; o.n++; if (!(o.n & 511)) yield; if (e.T > o.Tmax) o.Tmax = e.T; if (e.knock > .1) o.knock++; if (e.T < 100 && day > 1500) o.cold++;
       if (sl === 0 && v > o.flat) o.flat = v; if (sl > .03) hv = v;
       if (left <= 0) { if (sl > .03 && d < 40000 && !skip) o.hill = Math.min(o.hill, hv); i = (i + 1) % route.length; left = route[i][1]; if (route[i][3]) v = 0; if (!i) skip = 0; }
       if (day > 14000) { day = 0; e.Tb = 20; e.T = 20; v = 0; e.gear = 0; skip = 1; }
     }
-    o.km = d / 1000; o.conso = e.fuel / Math.max(1, o.km) * 100; o.cout = o.conso * (s.en ? 1 : [1, 1, 1, .52, 1.75][s.ca]); if (s.en) { o.en = s.en; o.kwh = Math.max(.05, e.kwh) / Math.max(1, o.km) * 100; o.ray = whE(s) / o.kwh * 100; } o.w = w; o.broken = broken(w); o.flat *= 3.6; o.hill = o.hill > 90 ? 0 : o.hill * 3.6; o.knock /= o.n; o.cold /= o.n; return o;
+    if (o.tr) pt(); o.km = d / 1000; o.conso = e.fuel / Math.max(1, o.km) * 100; o.cout = o.conso * (s.en ? 1 : [1, 1, 1, .52, 1.75][s.ca]); if (s.en) { o.en = s.en; o.kwh = Math.max(.05, e.kwh) / Math.max(1, o.km) * 100; o.ray = whE(s) / o.kwh * 100; } o.w = w; o.broken = broken(w); o.flat *= 3.6; o.hill = o.hill > 90 ? 0 : o.hill * 3.6; o.knock /= o.n; o.cold /= o.n; return o;
   }
   const ROUTE = { mixte: [[0, 1200], [.08, 350], [0, 500], [-.06, 450], [0, 900]], plat: [[0, 3000], [.02, 300], [0, 2500], [-.02, 300]], cote: [[0, 500], [.08, 500], [.03, 300], [-.07, 650]], chemin: [[0, 400, 1], [.21, 160, 1], [0, 300], [-.12, 220, 1]], ville: [[0, 450, 0, 1], [.05, 220, 0, 1], [0, 380, 0, 1], [-.05, 220, 0, 1]], col: [[0, 900], [.09, 1400], [0, 300], [-.08, 1500]], nationale: [[0, 6000], [.04, 500], [0, 4000], [-.04, 500]] };
   const cap = (t, s) => { const V = TYPES[t]; return Math.round((s?.ar ? 520 * (V.vs || 1) ** 3 : V.ch ?? { velo: 22, mob: 45, moto: 80, auto: 260 }[t]) * (V.b ? (1 + ((s?.ln ?? 5) - 5) * .06) * (1 + ((s?.ha ?? 5) - 5) * .03) * (EQ[t]?.[s?.eq | 0]?.[2].ch || 1) : 1)); };

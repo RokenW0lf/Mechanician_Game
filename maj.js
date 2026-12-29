@@ -1,6 +1,20 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.20",
+  "d": "29 décembre 2026",
+  "t": "Le banc d'endurance dit pourquoi ça casse",
+  "n": [
+   "Pendant les 500 km, tu vois l'usure de chaque pièce monter en direct",
+   "Si une pièce lâche, le moteur s'arrête à ce kilomètre-là, avec les flammes et la fumée",
+   "Le rapport dit quelle pièce, à quel kilomètre et pourquoi. S'il tient, il dit quand il aurait lâché",
+   "Avec la valise de diagnostic, il ajoute quoi changer pour que ça dure, et ce que ça te coûte. Touche une proposition pour la poser",
+   "Après une nouvelle version, le rapport rappelle le résultat du test d'avant pour comparer",
+   "Le banc marche aussi sur le moteur d'un client, où il ne donnait aucun résultat",
+   "Corrigé : des bouffées de fumée pouvaient clignoter en bleu"
+  ]
+ },
+ {
   "v": "1.19",
   "d": "28 décembre 2026",
   "t": "La valise de diagnostic sert enfin à quelque chose",
