@@ -1,6 +1,18 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.31",
+  "d": "29 décembre 2026",
+  "t": "Une direction qui suit la vitesse",
+  "n": [
+   "Course : à basse vitesse, on ne file plus d'un bord à l'autre. L'écart suit la vitesse, comme avec de vraies roues qui braquent.",
+   "Le véhicule tourne vraiment le nez vers là où il va, au lieu de glisser de côté.",
+   "La remorque du semi suit ces changements de cap.",
+   "Les adversaires ont la même contrainte, surtout visible au départ.",
+   "La vitesse de passage en virage ne change pas."
+  ]
+ },
+ {
   "v": "1.30",
   "d": "29 décembre 2026",
   "t": "Accélère dans les virages",
