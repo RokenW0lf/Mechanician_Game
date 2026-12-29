@@ -1,6 +1,20 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.22",
+  "d": "29 décembre 2026",
+  "t": "De vraies matières et une presse d'essai",
+  "n": [
+   "Piston, vilebrequin et pneus : tu choisis une vraie matière sur une carte, avec ses qualités et ses défauts. Fini les boutons + et − pour ça.",
+   "17 matières et gommes, chacune avec sa couleur sur la pièce : alu forgé, fonte, titane, magnésium, gomme à la silice…",
+   "Même principe pour le châssis, la tôle, le bloc, les bielles, les freins, la distribution, le carburant et les autres choix à options.",
+   "Laboratoire des matières : une presse apparaît derrière le banc. Elle tire sur l'éprouvette jusqu'à la casse, puis la chauffe, et la courbe se trace en direct.",
+   "Résistance, souplesse et chaleur supportée restent inconnues tant que tu n'as pas testé la matière.",
+   "L'éprouvette de composite passe aussi à la presse.",
+   "Tes anciens mélanges restent dans tes véhicules tant que tu ne choisis pas une nouvelle matière."
+  ]
+ },
+ {
   "v": "1.21",
   "d": "29 décembre 2026",
   "t": "La valise rejoint le test de 500 km",
