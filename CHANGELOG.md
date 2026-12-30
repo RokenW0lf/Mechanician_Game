@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.46 : Ton circuit, tes règles
+
+*30 décembre 2026*
+
+- Ton circuit : 1, 3, 5, 10, 20 tours ou sans fin. Chaque tour est chronométré, avec l'écart sur ton meilleur.
+- Organise des courses chez toi contre trois écuries, au nombre de tours que tu veux. Le prix suit la distance.
+- Quatre recherches à l'atelier : piste chauffante, arrosage, canons à neige et piste en terre. Tu choisis le sol avant chaque départ.
+- Quatre tailles de circuit, jusqu'à plus de trois kilomètres, et tu peux ajouter ou enlever des virages.
+- Sur la terre, les crampons accrochent, les slicks patinent, et tout le monde soulève de la poussière.
+- Adversaires refaits : chaque écurie a sa propre machine, plus une copie de la tienne. Ils ne dépassent jamais ta puissance de plus de 12 %, et ils progressent avec tes victoires, sans devenir imbattables.
+- Neige : elle glisse de nouveau. La machine met du temps à changer de cap, l'accélérateur la fait chasser, et les aides à la conduite rattrapent moins.
+
 ## 1.45 : Un vrai nez pour les voitures
 
 *30 décembre 2026*
