@@ -1,6 +1,20 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.34",
+  "d": "30 décembre 2026",
+  "t": "Échappements, pare-brise et moteur électrique",
+  "n": [
+   "Échappements refaits sur tous les véhicules : une seule ligne continue, du moteur au bout du pot, avec ses colliers et ses pattes. La fumée sort enfin du pot.",
+   "Pare-brise des deux-roues, du side-car et de la monoplace redessinés : une vraie bulle claire, cintrée, vissée au guidon.",
+   "Plus rien ne flotte : chaque accessoire et chaque équipement va chercher la tôle, même sur un véhicule très déformé.",
+   "Fini les doublons. Le scooter a un grand tablier, un caisson de livraison ou un plancher cargo ; le quad a un treuil et des plaques. Si la place est déjà prise, le jeu te dit par quoi.",
+   "Moteur électrique : l'arbre à cardan se monte enfin.",
+   "Sept réglages électriques en plus : bobinage, entrefer, paires de pôles, onduleur, tension, soin de la batterie et réducteur. Cinq recherches nouvelles au tableau.",
+   "L'autonomie affichée en hiver tient compte du froid."
+  ]
+ },
+ {
   "v": "1.33",
   "d": "29 décembre 2026",
   "t": "Dessine tous tes véhicules",
