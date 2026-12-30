@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.44 : Les essais se voient
+
+*30 décembre 2026*
+
+- Relevé : ton véhicule monte sur un banc à rouleaux dans le garage. Il accélère à fond, grimpe une côte à 8 %, freine, et le tableau trace sa vitesse en direct.
+- Soufflerie : de vrais filets de fumée longent ta carrosserie. Moins elle est profilée, plus ils tourbillonnent derrière.
+- Circuit d'essai refait : la séance simulait mille kilomètres de campagne au lieu de ton tracé. Maintenant ton pilote fait trois tours chez toi, tu le suis sur le plan, et tu lis le temps, les freins, la température et ce qui manque à la machine.
+- Tout se fait depuis le bâtiment : prendre le volant, dessiner le tracé, lancer une séance, ouvrir au public. Tes essais n'y usent pas tes machines.
+- Accidents : la tôle se froisse et se raye au lieu de se couvrir de taches grises, sous la pluie comme au sec. Les roues ne dépassent plus de la caisse.
+- Pneus : les quatre dernières gommes étaient toutes blanches. Elles ont leur couleur, et leur vignette montre la nappe, les deux gommes ou le flanc renforcé.
+- Supercar : l'aileron ajoutait une petite barre flottante à l'avant, elle a disparu.
+
 ## 1.43 : De vrais circuits, et des voitures refaites
 
 *30 décembre 2026*

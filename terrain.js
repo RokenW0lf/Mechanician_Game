@@ -16,7 +16,7 @@ const K = {
   cit: { n: 'Logements ouvriers', s: [3, 2], c: 140000, up: 30, max: 1, d: 'Les ouvriers progressent plus vite. Le loyer que tu fixes joue sur leur moral et sur ta caisse.' },
   cen: { n: 'Centrale à charbon', s: [3, 2], c: 190000, up: 20, max: 1, d: 'De l\'énergie pour tous les ateliers. Tu décides combien de fours brûlent, et ce que ça coûte.' },
   con: { n: 'Concession', s: [3, 2], c: 280000, up: 80, max: 1, d: 'Tu y mets en avant un genre de véhicule et des vendeurs : la demande remonte plus vite.' },
-  cir: { n: 'Circuit d\'essai', s: [7, 4], c: 380000, up: 120, max: 1, d: 'Tu dessines le tracé toi-même (Route, Chronos). Tes essais n\'usent plus les moteurs, et tu peux l\'ouvrir au public.' },
+  cir: { n: 'Circuit d\'essai', s: [7, 4], c: 380000, up: 120, max: 1, d: 'Dessine ton tracé, roule dessus gratuitement et lance des séances mesurées. Tes essais n\'usent plus les machines, et tu peux vendre des entrées.' },
   mus: { n: 'Musée', s: [3, 3], c: 1600000, up: 60, max: 1, d: 'Tu choisis les véhicules exposés, le thème et le prix du billet.' },
   sie: { n: 'Siège social', s: [3, 3], c: 3200000, up: 200, max: 1, d: 'Les grands contrats paient moitié plus. Un budget de publicité fait connaître ta marque.' },
 };
