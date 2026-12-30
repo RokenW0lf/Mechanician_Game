@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.40 : Aides à la conduite cumulables, réglages visuels fluides
+
+*30 décembre 2026*
+
+- Largeur, Sculpture et Accessoires : le véhicule suit ton doigt bien plus vite. Le jeu garde la carrosserie en mémoire et ne refait que ce qui bouge.
+- Les petites images des choix se dessinent quand tu lèves le doigt, sans bloquer l'écran.
+- Antiblocage, antipatinage et correcteur de trajectoire se montent ensemble : une, deux ou les trois. Chaque aide se paie, et un calculateur commun s'ajoute dès la deuxième.
+- Chacune a maintenant son rôle. L'antiblocage raccourcit le freinage sous la pluie, l'antipatinage aide au démarrage, le correcteur tient la trajectoire dans les virages.
+- Le revers : plus de poids et un moteur bridé un peu plus à chaque aide. L'antiblocage allonge toujours le freinage sur la terre.
+- Les pièces se voient sur la roue : couronne dentée et capteur, électrovanne bleue, bloc hydraulique du correcteur. Les deux-roues les montrent aussi.
+- Tes véhicules qui avaient déjà l'antipatinage ou le correcteur gardent l'antiblocage qui allait avec, sans rien payer.
+
 ## 1.39 : Freins de course, ailerons à l'endroit, turbo visible
 
 *30 décembre 2026*
