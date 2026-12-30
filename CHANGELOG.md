@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.38 : Carnet limité et ingénieurs réparés
+
+*30 décembre 2026*
+
+- Tu gardes au plus 1 000 de savoir. Une fois le carnet plein, ce que tu apprends est perdu tant que tu ne lances pas une recherche. Les récompenses des défis passent quand même.
+- Si tu avais déjà plus de 1 000, rien ne t'est retiré.
+- Bug corrigé : les ingénieurs accélèrent aussi une recherche déjà lancée. Changer leur domaine ou leur nombre agit tout de suite sur le temps restant.
+
 ## 1.37 : Moins de savoir, et le poids affiché
 
 *30 décembre 2026*
