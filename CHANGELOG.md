@@ -1,5 +1,14 @@
 # Nouveautés
 
+## 1.48 : Des ailes qui sortent de la tôle
+
+*30 décembre 2026*
+
+- Les ailes et les passages de roue sont maintenant fondus dans la carrosserie, sans bourrelet posé dessus.
+- Nouveau réglage « Forme des ailes » : à jonc, fondues, épaulées, creusées ou ovales. Sur la voiture, la supercar, l'utilitaire, le quad, le tracteur, le camion, le bus et le camping-car.
+- Cabriolet : plus de trou sous le pare-brise ni derrière les sièges, et la plage arrière est enfin lisse.
+- Le bas de caisse de la voiture suit la tôle sur toute la longueur. Avant, il n'en sortait que la moitié.
+
 ## 1.47 : Un nez, un dos et un moteur qui se voient
 
 *30 décembre 2026*

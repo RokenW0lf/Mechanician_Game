@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.48",
+  "d": "30 décembre 2026",
+  "t": "Des ailes qui sortent de la tôle",
+  "n": [
+   "Les ailes et les passages de roue sont maintenant fondus dans la carrosserie, sans bourrelet posé dessus.",
+   "Nouveau réglage « Forme des ailes » : à jonc, fondues, épaulées, creusées ou ovales. Sur la voiture, la supercar, l'utilitaire, le quad, le tracteur, le camion, le bus et le camping-car.",
+   "Cabriolet : plus de trou sous le pare-brise ni derrière les sièges, et la plage arrière est enfin lisse.",
+   "Le bas de caisse de la voiture suit la tôle sur toute la longueur. Avant, il n'en sortait que la moitié."
+  ]
+ },
+ {
   "v": "1.47",
   "d": "30 décembre 2026",
   "t": "Un nez, un dos et un moteur qui se voient",
