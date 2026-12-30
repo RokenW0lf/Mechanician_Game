@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.37",
+  "d": "30 décembre 2026",
+  "t": "Moins de savoir, et le poids affiché",
+  "n": [
+   "Le savoir monte moins vite. Surtout celui qui tombe tout seul : réparations faites par tes mécaniciens, bureaux, laboratoires et ventes en série. Ce que tu as déjà est gardé.",
+   "Clients, essais et banc d'endurance en donnent un peu moins aussi.",
+   "Buggy, fourgon et tracteur redeviennent des véhicules de l'atelier automobile. Si tu en as déjà ouvert un, il reste à toi.",
+   "Le poids du véhicule est affiché pendant les réglages, avec ce que chaque changement ajoute ou enlève, et sur chaque genre dans le choix des véhicules."
+  ]
+ },
+ {
   "v": "1.36",
   "d": "30 décembre 2026",
   "t": "Hybrides, vapeur, turbine et clients difficiles",
