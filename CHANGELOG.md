@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.45 : Un vrai nez pour les voitures
+
+*30 décembre 2026*
+
+- La supercar perd son avant carré : nez arrondi d'origine, avec la calandre, les phares et le pare-chocs qui en épousent la forme.
+- Nouveau réglage « Nez », dans Silhouette, pour la voiture et la supercar : de tout carré à tout rond. Rond, il fend l'air, mais la calandre rétrécit et le moteur chauffe un peu plus.
+- La largeur du toit est maintenant rangée dans l'onglet Largeur, sous « Toit seul ».
+- Moteur d'appoint : en série ou à dérivation, il remplace la boîte de vitesses, et le jeu le dit. Tes rapports sont gardés de côté et reviennent si tu changes de montage.
+- Nouveau cache moteur, « Peau de course » : une peau tendue sur chaque bosse de ton moteur, avec prise d'air et ouïes. Sur la monoplace, elle file jusqu'à la queue avec une dérive, comme en Grand Prix.
+
 ## 1.44 : Les essais se voient
 
 *30 décembre 2026*
