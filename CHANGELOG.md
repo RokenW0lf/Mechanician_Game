@@ -1,5 +1,19 @@
 # Nouveautés
 
+## 1.42 : Dessine ta machine pièce par pièce
+
+*30 décembre 2026*
+
+- Carrosserie : tête, réservoir, selle, flancs, arrière, aile avant et aile arrière se choisissent un par un. Tu peux mélanger les modèles.
+- 88 nouveaux dessins, pour les deux-roues et les quatre-roues, chacun avec son poids, sa prise au vent et son attrait.
+- Douze caches moteur : sabot, coque pleine, grillage, capot d'avion, vitrine, laiton, néons… Ils se moulent sur le moteur monté, quelle que soit sa taille.
+- Nouveau bâtiment, le studio de design. Tes dessinateurs y font un modèle en argile grandeur nature, et le dessin se débloque.
+- Ailerons : l'angle incline vraiment la lame. Huit formes, avec leur appui, leur traînée et leur poids. La sculpture ne les tord plus, et les ailerons de requin restent à l'arrière.
+- Du plus solide : trois transmissions, deux boîtes, quatre pneus et cinq renforts de châssis, visibles sur la machine, avec douze recherches.
+- Le réservoir se règle aussi sur les voitures, les camions et les engins. La jauge dit combien de kilomètres tu fais avec un plein.
+- Monoplace et supercar : la vitesse les plaque au sol, elles glissent beaucoup moins.
+- Corrigé : la caisse des voitures penchait vers l'intérieur du virage, comme une moto. Et la recherche « Barrière céramique » avait disparu, elle est revenue.
+
 ## 1.41 : Fin ou large, un vrai choix
 
 *30 décembre 2026*
