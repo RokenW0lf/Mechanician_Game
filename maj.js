@@ -1,6 +1,21 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.43",
+  "d": "30 décembre 2026",
+  "t": "De vrais circuits, et des voitures refaites",
+  "n": [
+   "Trois circuits de course avec stands, tribunes et public : Corvane pour la vitesse, Vallombre pour les enchaînements, le Grand Prix de Brisco pour tout à la fois. La monoplace et la supercar y courent dès le départ, les autres machines rapides après quelques victoires.",
+   "Tes adversaires suivent enfin tes gros moteurs : les écuries sortent des machines de la même trempe que la tienne, avec le même appui et les mêmes freins.",
+   "Cabriolet : un vrai habitacle, avec portes garnies, planche de bord, plancher et capote pliée. On voit aussi l'intérieur des voitures fermées, derrière des vitres teintées et bombées.",
+   "Six phares et six feux arrière au choix, posés sur la tôle. Ampoule, halogène, xénon ou diodes : la lumière suit maintenant la forme du phare.",
+   "Trois réglages en plus pour les voitures : la largeur du toit, la hauteur de caisse et la hauteur des passages de roue. Une caisse trop basse sous des passages trop bas fait frotter les pneus.",
+   "Diffuseurs refaits, avec une rampe, des dérives et une lame avant. Les bas de caisse suivent la carrosserie.",
+   "Quatre roues motrices : plus de roue de secours ni de barre imposées. Elles restent dans les accessoires.",
+   "L'aileron de toit et le becquet quittent les accessoires, ils faisaient double emploi avec les ailerons."
+  ]
+ },
+ {
   "v": "1.42",
   "d": "30 décembre 2026",
   "t": "Dessine ta machine pièce par pièce",
