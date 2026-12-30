@@ -1,6 +1,19 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.47",
+  "d": "30 décembre 2026",
+  "t": "Un nez, un dos et un moteur qui se voient",
+  "n": [
+   "Toutes les calandres suivent maintenant le nez arrondi, y compris la calandre chromée et celles du studio.",
+   "L'arrière s'arrondit aussi : nouveau réglage dans Silhouette. Feux, plaque, pare-chocs et aileron suivent.",
+   "Longueur et hauteur quittent Équipement pour Silhouette. La hauteur agit sur toute la caisse, plus seulement au milieu.",
+   "Hauteur de caisse, phares et feux au choix arrivent sur le quad, le buggy, le tracteur, la tondeuse, le camion, le bus et le camping-car. L'utilitaire peut arrondir son nez.",
+   "Hydrogène brûlé : richesse du mélange, trois injections et quatre réservoirs, de la bouteille en acier au liquide à −253 °C.",
+   "Chaque type de moteur a son signe sur la carrosserie : ouïes du diesel, feuille de l'éthanol, évents du GPL, bossage de l'hydrogène, traits de l'hybride, prises de la turbine, manomètre de l'air comprimé."
+  ]
+ },
+ {
   "v": "1.46",
   "d": "30 décembre 2026",
   "t": "Ton circuit, tes règles",
