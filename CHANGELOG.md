@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 1.36 : Hybrides, vapeur, turbine et clients difficiles
+
+*30 décembre 2026*
+
+- Hybride pour tous les véhicules, en quatre architectures : parallèle, en série, à dérivation, rechargeable. Recherche « Hybrides ».
+- Trois nouveaux moteurs : vapeur, air comprimé et turbine à gaz, avec leurs pièces, leurs bruits et leurs défauts. Recherche « Autres moteurs ».
+- Pour les moteurs à pistons : cycle Atkinson, soupapes à aimants, préchambre et turbo électrique.
+- Les clients choisissent leur moteur : thermique, hybride, électrique, hydrogène, vapeur... Certains refusent tout le reste, d'autres paient 15 % de plus.
+- 37 grands contrats au lieu de 8, pour tous les véhicules. Tu peux en décliner un.
+- Les acheteurs de série et l'export ont leurs préférences, et la Gazette les fait changer.
+- Équilibrage : buggy, fourgon et tracteur s'ouvrent dès l'atelier moto. L'atelier automobile passe de 240 000 € à 170 000 €. Camion, autobus, supercar et semi-remorque coûtent plus cher.
+- Six nouveaux défis.
+
 ## 1.35 : De vraies carrosseries
 
 *30 décembre 2026*
