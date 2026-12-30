@@ -1,6 +1,23 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.49",
+  "d": "30 décembre 2026",
+  "t": "Des moteurs plus vrais, une moto refaite",
+  "n": [
+   "Cylindrée : elle dépend du nombre de cylindres. Un cylindre de voiture ne dépasse pas 700 cm³ ; pour aller plus loin, il faut en ajouter.",
+   "Vapeur refaite : pression, admission, trois chaudières et trois façons de traiter la vapeur usée. La chaudière traverse le capot, et le tracteur devient une vraie locomobile.",
+   "Sons refaits pour la vapeur, la turbine, l'air comprimé et l'électrique. Presque tous les réglages du moteur s'entendent, y compris les matières et la boîte.",
+   "Équilibre : le diesel n'est plus un piège au départ, l'air comprimé pousse un peu moins fort.",
+   "Caches moteur redessinés pour chaque engin : ils épousent le moteur, enveloppent la boîte et le berceau, et rejoignent le réservoir et le carénage sans trou.",
+   "Ailes de moto en volume : « Flèche » et « Griffe », avec arêtes vives et joues en triangle. Sur les quatre-roues, une nouvelle forme d'ailes « Taillées ». Les ailes du studio, qui avaient disparu des motos dans la 1.48, sont revenues.",
+   "Phares refaits partout : cuvette polie, ampoule, glace striée, lentille ou LED. Ils ne disparaissent plus dans la carrosserie.",
+   "Moto : carénage d'une seule peau, selle qui s'ajuste au réservoir, réservoirs au choix même en électrique ou à l'hydrogène.",
+   "Cadre en aluminium : de vraies poutres usinées, un bras oscillant, des pattes moteur. Les renforts sont fixés aux tubes.",
+   "Équipements : ils bougent avec la caisse et suivent sa hauteur. La bavette épouse le nez."
+  ]
+ },
+ {
   "v": "1.48",
   "d": "30 décembre 2026",
   "t": "Des ailes qui sortent de la tôle",
