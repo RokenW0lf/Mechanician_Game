@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.35 : De vraies carrosseries
+
+*30 décembre 2026*
+
+- Quatre nouvelles formes pour chacun des dix-huit véhicules : anguleuse, rétro, fuselée et blindée. Ce sont d'autres tôles, d'autres ailes, d'autres phares et d'autres calandres, pas une déformation.
+- Elles se règlent dans Carrosserie, et tu peux encore les sculpter et leur mettre des accessoires par-dessus.
+- Chacune a son caractère : la fuselée file mais chauffe, la blindée dure mais pèse, la rétro se vend cher et prend le vent.
+- Deux recherches nouvelles dans la branche Design.
+- Gros bug corrigé : un véhicule sculpté changeait de poids en roulant. Rabaissé, il devenait si léger qu'il dépassait 400 km/h sans glisser ; rehaussé, il s'alourdissait sans fin.
+- Les véhicules et les records faussés par ce bug sont remis en ordre au chargement.
+
 ## 1.34 : Échappements, pare-brise et moteur électrique
 
 *30 décembre 2026*

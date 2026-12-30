@@ -92,6 +92,8 @@ const Plus = (() => {
     pchr: ['car', 'Chrome intégral', 200, 280, ['pnac', 'chro'], 4, 'Une caisse miroir. Personne ne la rate.', ['Quelque chose brille à la casse. Va voir sur place.', S => !!S.vis?.casse]],
     scul: ['des', 'Sculpture de caisse', 45, 110, [], 2, 'Tu tires cinq points pour changer la hauteur de n\'importe quel véhicule, du vélo au semi. Plus haut : plus lourd et plus de vent.'],
     scla: ['des', 'Largeur et inclinaison', 80, 160, ['scul'], 3, 'Taille fine, hanches larges, ligne penchée vers l\'avant ou l\'arrière. Une caisse large freine un peu, mais elle tient mieux.'],
+    sty1: ['des', 'Carrosseries de caractère', 60, 130, [], 2, 'Deux nouvelles formes pour tous tes véhicules : anguleuse, toute en pans coupés, ou rétro, avec ses ailes rondes et ses chromes.'],
+    sty2: ['des', 'Carrosseries extrêmes', 120, 210, ['sty1'], 3, 'Fuselée pour la vitesse, ou blindée pour durer. Deux formes qui n\'ont rien à voir.'],
     acce: ['des', 'Accessoires', 35, 90, [], 2, 'Pare-buffle, galerie, marchepieds, sacoches, paniers : chacun a son poids et son utilité.'],
     acc2: ['des', 'Accessoires de salon', 95, 180, ['acce'], 3, 'Calandre chromée, ailerons de requin, élargisseurs, valises. Ça se voit de loin, et ça se paie.'],
     souf: ['car', 'Soufflerie', 70, 150, [], 4, 'Quand tu dessines la silhouette, tu vois l\'air passer dessus, et où il se décolle.', ['Le meunier connaît le vent. Passe au moulin.', S => !!S.vis?.moulin]],
