@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.39 : Freins de course, ailerons à l'endroit, turbo visible
+
+*30 décembre 2026*
+
+- Ailerons remis à l'endroit sur tous les véhicules, avec un vrai profil : nez en bas, arrière relevé, un volet et deux plaques.
+- Freins : disques en carbone-céramique et en carbone de course, étriers à quatre ou six pistons, écopes et conduits d'air, assistance et freinage piloté. Six nouvelles recherches.
+- Les disques rougissent quand ils sont brûlants. Ceux de course ne freinent presque pas à froid.
+- Les réglages du turbo et du moteur électrique d'appoint sont affichés avant de les monter, avec leurs vignettes.
+- Toucher un modèle de turbo ou une architecture hybride l'installe directement, avec un petit réglage de départ.
+- Les réglages qui dépendent d'un autre apparaissent pendant que tu règles, sans attendre de fabriquer : par exemple le type de boîte dès la deuxième vitesse.
+
 ## 1.38 : Carnet limité et ingénieurs réparés
 
 *30 décembre 2026*
