@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.41 : Fin ou large, un vrai choix
+
+*30 décembre 2026*
+
+- Sculpture et Largeur : les freins ne se déforment plus. La fourche et les ressorts restent droits et suivent la carrosserie.
+- Monoplace et buggy : les bras de suspension rejoignent la coque et le châssis, et chaque amortisseur a sa patte.
+- Très fin n'est plus toujours le meilleur. Le moteur chauffe plus, la caisse fatigue, la machine tient moins bien en virage et se vend moins bien.
+- Plus large : plus de tenue, un moteur plus frais, une caisse qui dure et des clients prêts à payer la place à bord. Le prix à payer, c'est le vent et l'essence.
+- Cinq chiffres sous le réglage montrent ce que ta forme change : vent, virage, fraîcheur, solidité, vente.
+- Partie libre : argent infini, et les bâtiments, agrandissements, labos et restaurations se terminent aussitôt. Les deux options se coupent dans les réglages.
+
 ## 1.40 : Aides à la conduite cumulables, réglages visuels fluides
 
 *30 décembre 2026*
