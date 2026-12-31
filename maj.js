@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.56",
+  "d": "31 décembre 2026",
+  "t": "Teste ton moteur pour savoir",
+  "n": [
+   "Sous la cylindrée, le jeu ne te dit plus d'avance ce que tiennent le vilebrequin, la transmission et le châssis.",
+   "Un essai sur route te fait sentir la pièce qui ne suit pas. Le banc d'endurance te dit lesquelles ont tenu, à cette cylindrée et avec ces pièces.",
+   "La limite exacte se mérite : il faut la valise de diagnostic, une recherche, et un test de 500 km.",
+   "Tu changes une pièce ? Ce que tu savais ne vaut plus, il faut la tester à nouveau."
+  ]
+ },
+ {
   "v": "1.55",
   "d": "31 décembre 2026",
   "t": "Les recherches restent en place",

@@ -157,7 +157,7 @@ const Plus = (() => {
     peau: ['ate', 'Arrosage de piste', 60, 130, [], 3, 'Ton circuit se mouille à la demande, par tous les temps. Pour apprendre à rouler sous la pluie.'],
     pnei: ['ate', 'Canons à neige', 120, 210, ['peau'], 4, 'De la neige sur ton circuit en plein été.'],
     pter: ['ate', 'Piste en terre', 70, 150, [], 3, 'Une niveleuse et un rouleau : ton circuit passe de l\'enrobé à la terre battue, et inversement.'],
-    diag: ['ate', 'Valise de diagnostic', 65, 150, [], 3, 'Elle se branche sur le banc d\'endurance. Après les 500 km, le rapport ajoute la durée de vie de chaque pièce et les réglages qui la prolongent, avec ce qu\'ils coûtent.'],
+    diag: ['ate', 'Valise de diagnostic', 65, 150, [], 3, 'Elle se branche sur le banc d\'endurance. Après les 500 km, le rapport ajoute la durée de vie de chaque pièce les réglages qui la prolongent, et la cylindrée exacte que tiennent le vilebrequin, la transmission et le châssis.'],
     pneum: ['ate', 'Outils pneumatiques', 45, 110, [], 2, 'Tes mécaniciens travaillent un tiers plus vite. Le compresseur prend place dans le garage.'],
     fich: ['ate', 'Fichier clients', 55, 130, ['nego'], 2, 'Une commande et une réparation de plus en attente.'],
     cours: ['ate', 'Cours du soir', 80, 170, ['appr'], 3, 'Tes mécaniciens apprennent deux fois plus vite. Leur salaire suit : 15 % de plus.'],

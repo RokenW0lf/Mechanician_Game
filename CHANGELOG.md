@@ -1,5 +1,14 @@
 # Nouveautés
 
+## 1.56 : Teste ton moteur pour savoir
+
+*31 décembre 2026*
+
+- Sous la cylindrée, le jeu ne te dit plus d'avance ce que tiennent le vilebrequin, la transmission et le châssis.
+- Un essai sur route te fait sentir la pièce qui ne suit pas. Le banc d'endurance te dit lesquelles ont tenu, à cette cylindrée et avec ces pièces.
+- La limite exacte se mérite : il faut la valise de diagnostic, une recherche, et un test de 500 km.
+- Tu changes une pièce ? Ce que tu savais ne vaut plus, il faut la tester à nouveau.
+
 ## 1.55 : Les recherches restent en place
 
 *31 décembre 2026*
