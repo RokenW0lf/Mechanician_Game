@@ -1,6 +1,15 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.60",
+  "d": "31 décembre 2026",
+  "t": "Bosses et carburants",
+  "n": [
+   "En conduite, tout ce qui est fixé au véhicule suit les bosses avec lui : équipements, châssis, moteur, échappement, aileron. Avant, une partie restait figée. Tous les quatre-roues sont concernés.",
+   "Chaque carburant a son propre son : le diesel cogne, l'éthanol claque clair, le GPL est rond et doux, l'hydrogène brûlé est sec et aigu."
+  ]
+ },
+ {
   "v": "1.59",
   "d": "31 décembre 2026",
   "t": "Aileron de buggy bien fixé",

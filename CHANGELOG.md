@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 1.60 : Bosses et carburants
+
+*31 décembre 2026*
+
+- En conduite, tout ce qui est fixé au véhicule suit les bosses avec lui : équipements, châssis, moteur, échappement, aileron. Avant, une partie restait figée. Tous les quatre-roues sont concernés.
+- Chaque carburant a son propre son : le diesel cogne, l'éthanol claque clair, le GPL est rond et doux, l'hydrogène brûlé est sec et aigu.
+
 ## 1.59 : Aileron de buggy bien fixé
 
 *31 décembre 2026*
