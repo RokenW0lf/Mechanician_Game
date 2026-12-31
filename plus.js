@@ -11,7 +11,16 @@ const Plus = (() => {
     soup: ['mot', 'Culbuteurs', 32, 90, [], 2, 'Les soupapes passent au-dessus du piston. Respire mieux en haut, un peu plus lourd.'],
     act: ['mot', 'Arbre à cames en tête', 75, 150, ['soup'], 2, 'Encore plus d\'air à haut régime, moins de force en bas. La distribution fatigue plus.'],
     dact: ['mot', 'Double arbre à cames', 150, 240, ['act'], 3, 'Le plus puissant en haut, le plus creux en bas. Lourd, et il use sa chaîne.'],
-    eau: ['mot', 'Refroidissement par eau', 60, 140, [], 2, 'Température stable en côte, mais radiateur, pompe et poids. Démarre froid plus longtemps.'],
+    alur: ['fro', 'Radiateurs en aluminium', 55, 130, ['eau'], 2, 'Légers, ou à double passage pour les cols. Et une pompe à gros débit pour les nourrir.'],
+    liqu: ['fro', 'Liquides de refroidissement', 45, 110, ['eau'], 2, 'Antigel, haute pression, ou un liquide sans eau qui ne bout jamais. Aucun ne porte la chaleur aussi bien que l\'eau claire.'],
+    turs: ['fro', 'Soufflante', 50, 120, [], 2, 'Une turbine, une brume d\'eau ou des conduits : de l\'air sur le moteur même quand on roule au pas. Ça prend de la force ou de la place.'],
+    jets: ['fro', 'Jets d\'huile', 60, 130, ['pres'], 2, 'L\'huile arrose le dessous des pistons. Ils durent bien plus longtemps, la pompe force un peu.'],
+    vtel: ['fro', 'Ventilation pilotée', 85, 170, ['alur', 'turs'], 3, 'Des hélices qui ne tournent qu\'au besoin et des volets qui se ferment à froid. Du courant et du poids.'],
+    bcir: ['fro', 'Circuits séparés', 120, 210, ['alur', 'liqu'], 3, 'La culasse a son eau froide, le bloc son eau chaude. La pompe électrique attend que le moteur soit chaud.'],
+    sodi: ['fro', 'Soupapes au sodium', 130, 220, ['jets'], 3, 'Du métal fondu dans la queue des soupapes. On comprime plus sans cliqueter, elles sont fragiles.'],
+    vapo: ['fro', 'Refroidissement par évaporation', 150, 240, ['bcir'], 4, 'L\'eau bout exprès, la vapeur emporte la chaleur. Un moteur sobre et chaud, qui cliquette plus tôt.'],
+    calo: ['fro', 'Caloducs et nanofluides', 210, 300, ['bcir', 'sodi'], 4, 'Des tubes scellés et des poudres dans l\'eau. La chaleur s\'en va comme jamais, et l\'argent aussi.', ['Pousse un moteur jusqu\'à la surchauffe pour comprendre où la chaleur se bloque.', S => (S.st?.chau || 0) > 0]],
+    eau: ['fro', 'Refroidissement par eau', 60, 140, [], 2, 'Température stable en côte, mais radiateur, pompe et poids. Démarre froid plus longtemps.'],
     inj: ['mot', 'Injection', 95, 180, ['av'], 3, 'Sobre, démarre bien à froid, un peu plus large. Plus lourde et plus chère qu\'un carburateur.'],
     vee: ['mot', 'Moteurs en V', 60, 150, [], 2, 'Deux rangées de cylindres inclinées. Plus court et plus doux, mais plus lourd, et la rangée arrière chauffe.'],
     plat: ['mot', 'Moteurs à plat', 130, 220, ['vee'], 3, 'Cylindres couchés : très doux, bien refroidis, centre de gravité bas. Le plus lourd des trois.'],
@@ -67,7 +76,7 @@ const Plus = (() => {
     nego: ['ate', 'Négociation', 50, 120, [], 2, 'Tu peux tenter de faire monter le prix d\'une commande. Le client peut aussi partir.'],
     deux2: ['ate', 'Deuxième planche à dessin', 120, 200, ['appr'], 3, 'Les recherches avancent moitié plus vite.'],
     pres: ['mot', 'Graissage sous pression', 30, 90, [], 2, 'Une pompe pousse l\'huile jusqu\'aux paliers. Tout dure plus longtemps, elle mange un peu de force.'],
-    huil: ['mot', 'Radiateur d\'huile', 50, 120, ['pres'], 2, 'L\'huile refroidit dehors. Précieux dans les cols, pénible les matins d\'hiver.'],
+    huil: ['fro', 'Radiateur d\'huile', 50, 120, ['pres'], 2, 'L\'huile refroidit dehors. Précieux dans les cols, pénible les matins d\'hiver.'],
     synt: ['mot', 'Huile de synthèse', 110, 200, ['huil'], 3, 'Glisse mieux, protège mieux, coûte cher. Le moteur évacue un peu moins sa chaleur.', ['Casse deux pièces différentes, puis regarde l\'huile de près.', S => N9(S.brk) > 1]],
     vvt: ['mot', 'Calage variable', 100, 190, ['act'], 3, 'L\'arbre à cames se décale en roulant : la plage utile s\'élargit.'],
     lev: ['mot', 'Levée variable', 190, 280, ['vvt', 'dact'], 4, 'Deux moteurs en un : calme en bas, enragé en haut. La distribution en souffre.'],
@@ -147,7 +156,7 @@ const Plus = (() => {
   for (const k of 'gpl hcom elct asyn lith lfp aima plch axia soli pile pres huil synt vvt lev comp ech ech2 geo bit cart stop cyld cata etit nos nitr chro cera dlc jalu jmag jcar ind pneu pilo lsd tvec abs asr esp halo xen led pmet pmat pnac pchr souf maint opti moul recy batt diag pneum fich cours retro'.split(' ')) { TREE[k][2] = Math.round(TREE[k][2] * .7); TREE[k][3] = Math.round(TREE[k][3] * .7); }
   for (const k of ['liv', 'pmet', 'pmat', 'pnac', 'pchr']) if (TREE[k]) TREE[k][0] = 'des'; for (const k of ['av', 'inj', 'diesel', 'etha']) TREE[k][0] = 'ali'; for (const k of ['gom', 'vent', 'ccer']) TREE[k][0] = 'cha';
   for (const k in TREE) { if (TREE[k][0] == 'usi') TREE[k][5] = 1; if (TREE[k][2] > 30) TREE[k][2] = Math.round(TREE[k][2] * 2.1 / 5) * 5; TREE[k][3] = Math.round(TREE[k][3] * (TREE[k][3] > 60 ? 3 : 1)); }
-  const BR = { mot: 'Moteur', ali: 'Air et feu', ene: 'Énergies', hyb: 'Hybrides', alt: 'Autres moteurs', mat: 'Pièces', cha: 'Châssis', car: 'Carrosserie', des: 'Design', usi: 'Usine', ate: 'Atelier' };
+  const BR = { mot: 'Moteur', fro: 'Froid', ali: 'Air et feu', ene: 'Énergies', hyb: 'Hybrides', alt: 'Autres moteurs', mat: 'Pièces', cha: 'Châssis', car: 'Carrosserie', des: 'Design', usi: 'Usine', ate: 'Atelier' };
   /* rangs : profondeur dans l'arbre */
   const depth = id => 1 + Math.max(0, ...TREE[id][4].map(depth));
   /* terrains à acheter une fois le lieu visité */

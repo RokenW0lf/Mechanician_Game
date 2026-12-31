@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.50 : Le froid devient une vraie technique
+
+*30 décembre 2026*
+
+- Refroidissement : cinq radiateurs, quatre hélices, quatre pompes, cinq liquides, un thermostat réglable, des volets mobiles et des conduits.
+- Moteurs à air : tôles de guidage, turbine à courroie qui hurle, souffleurs électriques, brume d'eau.
+- Points chauds : jets d'huile sous les pistons, soupapes au sodium, caloducs. Neuf recherches dans une nouvelle branche, « Froid ».
+- Tout se voit sur le moteur et sur le véhicule. En route, les hélices tournent et les volets s'ouvrent quand ça chauffe.
+- Cylindrée : chaque cylindre ajouté en permet plus. Une moto va de 500 cm³ avec un cylindre à 1 600 avec six. Pareil pour tous les autres véhicules où elle se règle.
+- Caches moteur : le sabot, la peau de course et les autres sont doublés à l'intérieur et fermés devant et derrière. Plus de face invisible.
+
 ## 1.49 : Des moteurs plus vrais, une moto refaite
 
 *30 décembre 2026*
