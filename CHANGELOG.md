@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 1.54 : Tous les moteurs, à fond
+
+*31 décembre 2026*
+
+- Électrique : sept réglages de plus, des tôles du moteur aux roulements, de la forme des cellules au branchement des bobines.
+- Pile à hydrogène : membrane, plaques, arrivée d'air, humidité, stockage du gaz et réserve de courant.
+- Turbine : compresseur, chambre, aubes, température, ralenti, carburant, paliers, filtre et sortie des gaz.
+- Vapeur : surchauffe, soupapes, machines jumelées, tirage du feu, eau, habillage, alimentation et poids du volant.
+- Air comprimé : pression, bouteilles, cinq cylindres, détendeur, joints, séchage et récupération au freinage.
+- Chaque pièce se voit sur le moteur, et la plupart s'entendent. Toujours un bien contre un mal.
+- Équilibrage : les gros véhicules électriques, à turbine ou à vapeur grimpent enfin sans surchauffer.
+- Recherches : sept familles, 21 branches, rangées par atelier, avec le prix sur chaque carte. 21 recherches nouvelles, et tu gardes tout ce que tu as déjà.
+
 ## 1.53 : La cylindrée se gagne
 
 *31 décembre 2026*

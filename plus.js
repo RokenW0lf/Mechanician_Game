@@ -161,12 +161,58 @@ const Plus = (() => {
     pneum: ['ate', 'Outils pneumatiques', 45, 110, [], 2, 'Tes mécaniciens travaillent un tiers plus vite. Le compresseur prend place dans le garage.'],
     fich: ['ate', 'Fichier clients', 55, 130, ['nego'], 2, 'Une commande et une réparation de plus en attente.'],
     cours: ['ate', 'Cours du soir', 80, 170, ['appr'], 3, 'Tes mécaniciens apprennent deux fois plus vite. Leur salaire suit : 15 % de plus.'],
+    tole: ['ele', 'Tôles fines', 0, 0, ['asyn'], 3, 'Le fer du moteur se découpe en feuilles de plus en plus minces : moins de courants perdus, donc moins de chaleur à haute vitesse.'],
+    isol: ['ele', 'Isolants et carters', 0, 0, ['asyn'], 3, 'Résine, mica, magnésium : ce qui protège les bobines décide de la chaleur qu\'elles supportent.'],
+    vect: ['ele', 'Pilotage du courant', 0, 0, ['redu'], 3, 'Une onde douce, un champ qu\'on affaiblit en roulant, un branchement qui bascule. Le même moteur, trois caractères.'],
+    roum: ['ele', 'Roulements sans frottement', 0, 0, ['tole'], 4, 'Des billes en céramique, puis un arbre qui flotte entre des aimants.'],
+    cel: ['bat', 'Formats de cellules', 0, 0, ['lith'], 3, 'En sachets pour la place, prismatiques pour la durée. La chimie ne fait pas tout.'],
+    souh: ['pil', 'Air et humidité', 0, 0, ['pile'], 4, 'Une pile respire et boit. Un compresseur lui donne du souffle, un humidificateur garde sa membrane souple.'],
+    memb: ['pil', 'Membranes et plaques', 0, 0, ['pile'], 4, 'Plus fine, le courant passe mieux et elle se perce. Plus chaude, elle se refroidit seule. Et des plaques en acier ou en titane.'],
+    stoh: ['pil', 'Stockage d\'hydrogène', 0, 0, ['souh'], 4, 'Sept cents bars, une éponge de métal, ou un liquide à −253 °C. Aucun n\'est simple.'],
+    tamp: ['pil', 'Réserve tampon', 0, 0, ['memb', 'gbat'], 4, 'Une petite batterie ou des supercondensateurs prennent les à-coups à la place de la pile.'],
+    comt: ['tur', 'Compresseurs mixtes', 0, 0, ['turg'], 3, 'Des étages d\'aubes puis une roue, une chambre en anneau, un vrai filtre. La turbine boit moins et avale mieux.'],
+    sort: ['tur', 'Sorties de turbine', 0, 0, ['turg'], 3, 'Un silencieux pour les voisins, ou une postcombustion pour les réveiller.'],
+    refa: ['tur', 'Aubes refroidies', 0, 0, ['comt'], 4, 'Un film d\'air sur chaque aube, ou un seul cristal de métal. La turbine tourne plus chaud sans fondre.'],
+    palt: ['tur', 'Paliers sans huile', 0, 0, ['turb2'], 4, 'L\'arbre flotte sur l\'air, ou entre des aimants. Plus rien à graisser à quarante mille tours.'],
+    trai: ['vap', 'Conduite du feu', 0, 0, ['vape'], 2, 'Ventilateur, injecteur, laine de roche, eau traitée : tout ce qui entoure la chaudière compte autant qu\'elle.'],
+    dist: ['vap', 'Distribution à soupapes', 0, 0, ['vape2'], 3, 'La vapeur entre et sort au bon moment, sans frotter. Sobre et vif.'],
+    surc: ['vap', 'Surchauffe', 0, 0, ['vape2', 'trai'], 3, 'La vapeur repasse dans le feu avant le cylindre. Plus une goutte d\'eau, bien plus de kilomètres, des tubes qui souffrent.'],
+    jume: ['vap', 'Machines jumelées', 0, 0, ['dist'], 3, 'Deux machines sur le même arbre : elle part toujours, même en côte. Et elle vide sa chaudière deux fois plus vite.'],
+    sech: ['air', 'Air sec', 0, 0, ['airc'], 2, 'Sans humidité, plus de givre. Et des joints qui supportent le froid.'],
+    bout: ['air', 'Bouteilles composites', 0, 0, ['airc'], 3, 'Aluminium et verre, puis carbone : la même pression pour trois fois moins de poids.'],
+    dair: ['air', 'Distribution pilotée', 0, 0, ['airc2', 'sech'], 3, 'Des soupapes à la place des lumières, cinq cylindres, un détendeur qui écoute la pédale.'],
+    recp: ['air', 'Récupération d\'air', 0, 0, ['dair'], 4, 'Au freinage, le moteur se retourne et regonfle ses propres bouteilles.'],
     retro: ['ate', 'Rétro-ingénierie', 90, 180, [], 3, 'Chaque occasion démontée t\'apprend à coup sûr une pièce inconnue, si elle en cache une.', ['Achète une occasion et regarde comment elle est faite.', S => (S.park || []).some(p => p.frame.occ) || !!S.frame?.occ]],
   };
-  for (const k of 'gpl hcom elct asyn lith lfp aima plch axia soli pile pres huil synt vvt lev comp ech ech2 geo bit cart stop cyld cata etit nos nitr chro cera dlc jalu jmag jcar ind pneu pilo lsd tvec abs asr esp halo xen led pmet pmat pnac pchr souf maint opti moul recy batt diag pneum fich cours retro'.split(' ')) { TREE[k][2] = Math.round(TREE[k][2] * .7); TREE[k][3] = Math.round(TREE[k][3] * .7); }
-  for (const k of ['liv', 'pmet', 'pmat', 'pnac', 'pchr']) if (TREE[k]) TREE[k][0] = 'des'; for (const k of ['av', 'inj', 'diesel', 'etha']) TREE[k][0] = 'ali'; for (const k of ['gom', 'vent', 'ccer']) TREE[k][0] = 'cha';
-  for (const k in TREE) { if (TREE[k][0] == 'usi') TREE[k][5] = 1; if (TREE[k][2] > 30) TREE[k][2] = Math.round(TREE[k][2] * 2.1 / 5) * 5; TREE[k][3] = Math.round(TREE[k][3] * (TREE[k][3] > 60 ? 3 : 1)); }
-  const BR = { mot: 'Moteur', fro: 'Froid', ali: 'Air et feu', ene: 'Énergies', hyb: 'Hybrides', alt: 'Autres moteurs', mat: 'Pièces', cha: 'Châssis', car: 'Carrosserie', des: 'Design', usi: 'Usine', ate: 'Atelier' };
+  /* le classement : sept familles, chacune en quelques branches. Dans une branche, chaque recherche coûte plus cher que celles dont elle dépend */
+  const FAM = { mo: ['Moteur', ['arc', 'hau', 'fro']], ca: ['Carburant', ['ali', 'sur']], en: ['Énergies', ['ele', 'bat', 'pil', 'hyb']], ra: ['Rares', ['vap', 'air', 'tur']], ve: ['Véhicule', ['tra', 'pne', 'fre', 'cha']], ca2: ['Carrosserie', ['car', 'pei']], at: ['Atelier', ['ate', 'usi', 'pis']] };
+  const BR = { arc: 'Bloc et cylindres', hau: 'Soupapes et pistons', fro: 'Huile et froid', ali: 'Carburant et allumage', sur: 'Suralimentation', ele: 'Moteur électrique', bat: 'Batterie', pil: 'Pile à hydrogène', hyb: 'Hybride', vap: 'Vapeur', air: 'Air comprimé', tur: 'Turbine', tra: 'Transmission', pne: 'Roues et pneus', fre: 'Freins et aides', cha: 'Châssis', car: 'Formes', pei: 'Peinture', ate: 'Atelier', usi: 'Usine', pis: 'Circuit d\'essai' };
+  const FB = {}; for (const f in FAM) for (const b of FAM[f][1]) FB[b] = f;
+  /* anciennes branches, pour les bureaux d'études déjà réglés */ const FA = { mot: 'mo', fro: 'mo', mat: 'mo', ali: 'ca', ene: 'en', hyb: 'en', alt: 'ra', cha: 've', car: 'ca2', des: 'ca2', usi: 'at', ate: 'at' }, famA = a => FAM[a] ? a : FA[a] || 'mo';
+  /* branche, puis recherches dans l'ordre : nom, savoir, étape (et prérequis quand il change) */
+  const RANGS = {
+    arc: 'ale1 18 2; cyl2 25 2; deux 25 1 av; vee 110 2 cyl2; rota 150 2 deux; ale2 130 3 ale1; cyl4 170 3 cyl2; magn 200 3 ale2; plat 240 3 vee; wtr 270 3 plat; ale3 290 3 ale2; cyl6 340 4 cyl4,vee; opos 540 4 prec,cart; bari 680 4 opos,cyl6; roti 860 4 rota,bari',
+    hau: 'soup 65 2; nitr 70 2; forge 110 2; act 150 2 soup; chro 120 2 nitr; vvt 170 3 act; dact 240 3 act; cera 190 3 chro; tita 320 3 forge; lev 340 4 vvt,dact; dlc 360 4 cera; sole 500 4 lev,cart',
+    fro: 'pres 20 2; huil 75 2 pres; eau 95 2; turs 100 2; liqu 115 2 eau; alur 125 2 eau; jets 130 2 pres; synt 170 3 huil; vtel 190 3 alur,turs; bcir 240 3 alur,liqu; sodi 270 3 jets,soup; vapo 340 4 bcir; calo 460 4 vapo,sodi',
+    ali: 'av 12 1; inj 150 3 av; diesel 170 3 inj; etha 185 3 diesel; cata 160 3 inj; cart 200 3 inj; gpl 200 3 etha; stop 215 3 cart; prec 250 3 inj; cyld 280 4 cart; hcom 300 4 gpl,cart; etit 380 4 tita,cata',
+    sur: 'nos 90 2; comp 130 3; ech 165 3 comp; geo 240 4 comp; ech2 250 4 ech,eau; bit 330 4 geo,ech; etur 420 4 geo,elct',
+    ele: 'elct 110 3; asyn 130 3 elct; epin 140 3 elct; tole 150 3 asyn; isol 160 3 asyn; redu 180 3 asyn; vect 210 3 redu; aima 230 4 asyn; roum 280 4 tole; sicc 310 4 vect,hten; axia 400 4 aima',
+    bat: 'gbat 130 3 elct; lith 160 3 elct; lfp 175 3 lith; cel 185 3 lith; hten 200 3 lith; plch 260 4 lith; soli 420 4 lfp,plch',
+    pil: 'pile 340 4 hcom,aima; souh 350 4 pile; memb 370 4 pile; tamp 400 4 memb,gbat; stoh 440 4 souh',
+    hyb: 'hybp 170 3 elct; atki 200 3 act,hybp; hser 230 3 hybp; hrec 250 3 hybp,lith; hder 440 4 hser,atki',
+    vap: 'vape 80 2; trai 110 2 vape; vape2 150 2 trai; dist 200 3 vape2; surc 230 3 vape2; jume 290 3 dist',
+    air: 'airc 90 2; sech 105 2 airc; airc2 170 3 sech; bout 210 3 airc; dair 240 3 airc2; recp 320 4 dair,bout',
+    tur: 'turg 300 3 comp; sort 310 3 turg; comt 320 3 turg; turb2 380 4 turg; refa 410 4 comt; palt 450 4 turb2; deto 860 4 refa,turb2,prec',
+    tra: 'dupl 95 2; ceme 150 3 dupl; heli 240 3 ceme; lsd 250 4 dupl; cfor 340 4 heli,forge; tvec 400 4 lsd,asr',
+    pne: 'gom 30 2; jalu 90 3; radi 150 3 gom; jmag 220 4 jalu,magn; bigo 280 4 radi; incr 320 4 radi; arami 350 4 radi; jcar 380 4 jmag',
+    fre: 'vent 90 2; abs 130 3 vent; fref 140 3 vent; etri 165 3 vent; asr 190 3 abs; ccer 300 3 vent; mono6 350 4 etri,fref; ccar 400 4 ccer; esp 410 4 asr,pilo; fpil 460 4 abs,mono6; cacc 480 4 ccar',
+    cha: 'recu 95 2; ind 120 3; berc 170 3 recu; pneu 190 4 ind; pilo 300 4 pneu,cart; trei 360 4 berc; cais 480 4 trei',
+    car: 'halo 20 2; acce 70 2; scul 95 2; sty1 120 2; xen 130 3 halo; scla 170 3 scul; aile 190 3; acc2 200 3 acce; sty2 240 3 sty1; souf 130 4; cab 210 4; led 220 4 xen',
+    pei: 'liv 14 1; pmet 30 2 liv; pmat 65 2 pmet; pnac 160 3 pmet; pchr 290 4 pnac,chro',
+    ate: 'appr 80 1; pneum 65 2; fich 90 2; nego 110 2 fich; diag 110 3; cours 140 3 appr; retro 150 3; deux2 240 3 cours',
+    usi: 'dia 30 1; rep 60 1; maint 90 1; stock 95 1 rep; recy 130 1; moul 145 1 rep; sola 160 1; opti 170 1 maint; batt 180 1 sola; vite 185 1 rep; agv 340 1 dia,vite; robo 400 1 agv,sola',
+    pis: 'peau 120 3; pter 145 3; psol 190 3; pnei 240 4 peau' };
+  for (const b in RANGS) for (const l of RANGS[b].split('; ')) { const [k, c, e, p] = l.split(' '), t = TREE[k]; if (!t) throw Error('recherche ' + k); t[0] = b; t[2] = +c; t[5] = +e; t[4] = p ? p.split(',') : []; /* la durée suit le savoir demandé */ t[3] = c < 40 ? Math.max(40, Math.round(c * 4.5 / 5) * 5) : Math.round((60 + 7.4 * c ** .77) / 5) * 5; }
   /* rangs : profondeur dans l'arbre */
   const depth = id => 1 + Math.max(0, ...TREE[id][4].map(depth));
   /* terrains à acheter une fois le lieu visité */
@@ -237,6 +283,6 @@ const Plus = (() => {
   function trial(ty, T, a, nk) { const R = Sim.tt({ velo: [49, 49], mob: [49, 125], moto: [150, 480], auto: [450, 1500] }, ty, 'qq'), hill = a.f == 'hill', o = { cc: Math.round(rand(...R)), c: +rand(6.6, 9.2).toFixed(1), r: Math.round(rand(44, 66)) * 100, f: Math.round(rand(3, 8)), g: +(Sim.tt({ velo: [11, 18], mob: [8, 13], moto: [5.5, 9.5], auto: [4.4, 8.5] }, ty, 'gg').map(x => x * (hill ? 1.12 : .9)).reduce((x, y) => rand(x, y))).toFixed(1), n: Sim.tt({ velo: 1, mob: 3, moto: 4, auto: 4 }, ty, '1'), a: .45, q: 3, sp: 4 + rand(0, 3), ep: 1.9 }; if (Sim.TYPES[ty].b) { const d = Sim.TYPES[ty].def; o.r = Math.round(d.r * rand(.88, 1.15) / 50) * 50; o.n = d.n; o.e = d.e; o.cy = d.cy || 1; o.cf = d.cf || 0; o.sp = d.sp || 4; o.ep = d.ep || 1.9; o.tr = d.tr ?? 1; if (d.ds) o.ds = Math.min(d.ds, T.dact ? 3 : T.act ? 2 : T.soup ? 1 : 0); o.c = +(d.c * rand(.94, 1.08)).toFixed(1); } o.cc = Math.min(o.cc, Sim.ccLim(ty, { cy: o.cy || 1 }, T).hi); if (a.req) o[a.req[0]] = a.req[1]; if (Sim.car(ty)) { if (!Sim.TYPES[ty].b) { o.th = 1.1; if (a.r == 'chemin') o.tw = 1; } } if (T.gom && (a.wx || a.r == 'chemin') && ty != 'velo') o.tr = 2; if (T.soup && Math.random() < .5) o.ds = 1; if (T.act && Math.random() < .4) o.ds = 2; if (T.eau && Math.random() < .3) o.ro = 1; if (a.eco && T.diesel) { o.ca = 1; o.c = 10; } if (!nk || nk == 'th') return Sim.full(ty, o); const G = o.g; moteur(o, T, nk); const f = Sim.norme(Sim.full(ty, o)); if (f.en) f.g = Sim.tt({ velo: 14, mob: 10, moto: 7.5, auto: 6.5 }, ty, 'g') * (a.f == 'hill' ? 1.15 : .95); return f; }
   function* client(ty, T, rep, tr) { const A = AR.filter(a => a.ty.split(' ').includes(ty) && (!a.need || T[a.need])); let best = null, a, w9; for (let q = 0; q < 14 && !(best && q > 6); q++) { a = best ? best.a : pick(A); if (!best) w9 = wish(a, T, tr); const load = best ? best.load : Math.round(rand(...a.load) * (ty == 'velo' ? .7 : 1)), km = best ? best.km : Math.round(rand(...a.km) / 50) * 50, s = trial(ty, T, a, w9?.k); s.d = Math.max(1, Math.min(10, Sim.hard(s.su, s.nc))); const o = yield* Sim.useG(ty, s, Sim.fresh(), Sim.ROUTE[a.r], load, km * .3, a.wx); yield; if (o.broken || Math.max(...Object.values(o.w)) > .27 || (a.f != 'flat' && o.hill < REF[ty][1] * (Sim.TYPES[ty].b ? a.r == 'chemin' ? .05 : .3 : a.r == 'chemin' || a.req ? .3 : .55)) || (a.f != 'hill' && o.flat < REF[ty][0] * (Sim.TYPES[ty].b ? .5 : .72))) continue; const v = a.eco ? -o.conso : a.f == 'flat' ? o.flat : a.f == 'hill' ? o.hill : o.flat + o.hill * 1.4; if (!best || v > best.v) best = { v, a, load, km, o, w: w9 }; } if (!best) return null; a = best.a; const R = REF[ty], c = { ty, gen: 1, n: who(pick(a.j)), t: pick(a.t), route: a.r, load: best.load, km: best.km }; if (a.f != 'hill') c.flat = Math.floor(best.o.flat * .95); if (a.f != 'flat') c.hill = Math.floor(best.o.hill * .93); if (best.w) { c.nr = best.w; if ('el ai va'.includes(best.w.k) && best.w.s && Math.random() < .6) c.ray = Math.max(20, Math.floor(best.o.ray * .85 / 5) * 5); } if (a.wx) c.wx = a.wx; if (a.req) c.req = a.req; if (a.eco) { c.conso = +(best.o.conso * 1.07).toFixed(1); c.flat = Math.floor(best.o.flat * .9); } const d = Math.max((c.flat || 0) / R[0], (c.hill || 0) / R[1]); c.pay = Math.round(R[3] * (.45 + .42 * Math.min(1.7, d) + .22 * c.km / R[2] + (a.wx ? .15 : 0) + (a.req ? .1 : 0) + (a.eco ? .12 : 0)) * (1 + (c.nr?.s ? NRM[c.nr.k] : 0)) * (1 + Math.min(.35, rep * .0025)) / 5) * 5; return c; }
   const LIV = ['Unie', 'Bandes', 'Deux tons', 'Camouflage', 'Damier', 'Numéro', 'Flammes', 'Dégradé', 'Éclair', 'Liserés', 'Rallye'];
-  return { vuT, TREE, BR, depth, BIZ, DIV, RN, DX, event, RULE, legal, client, NRK, NRM, NRT, LIV, sr };
+  return { vuT, TREE, BR, FAM, FB, famA, depth, BIZ, DIV, RN, DX, event, RULE, legal, client, NRK, NRM, NRT, LIV, sr };
 })();
 if (typeof module !== 'undefined') module.exports = Plus;
