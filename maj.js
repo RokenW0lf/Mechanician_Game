@@ -1,6 +1,14 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.61",
+  "d": "31 décembre 2026",
+  "t": "Moteur électrique plus clair",
+  "n": [
+   "Les descriptions de « Paires de pôles » et de l'entrefer sont réécrites en mots simples : ce que tu gagnes, ce que tu perds, et pour quel usage."
+  ]
+ },
+ {
   "v": "1.60",
   "d": "31 décembre 2026",
   "t": "Bosses et carburants",

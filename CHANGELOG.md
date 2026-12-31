@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 1.61 : Moteur électrique plus clair
+
+*31 décembre 2026*
+
+- Les descriptions de « Paires de pôles » et de l'entrefer sont réécrites en mots simples : ce que tu gagnes, ce que tu perds, et pour quel usage.
+
 ## 1.60 : Bosses et carburants
 
 *31 décembre 2026*
