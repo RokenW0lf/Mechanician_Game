@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.51",
+  "d": "31 décembre 2026",
+  "t": "Sculpter sans attendre",
+  "n": [
+   "Lag corrigé : depuis la 1.47, chaque réglage de voiture était recalculé sur le fil principal. Il repart en arrière-plan, et seules les tôles qui bougent sont renvoyées.",
+   "Ailes : quand tu sculptes la caisse, les passages de roue restent ronds. Un capot qui descend laisse une vraie aile bombée autour de la roue.",
+   "Nouveau réglage, le diamètre des roues : petites et vives, ou grandes et confortables, avec leur poids et leurs rapports plus longs.",
+   "Nouveau réglage, la longueur des passages de roue, en plus de leur hauteur."
+  ]
+ },
+ {
   "v": "1.50",
   "d": "30 décembre 2026",
   "t": "Le froid devient une vraie technique",

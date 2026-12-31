@@ -1,5 +1,14 @@
 # Nouveautés
 
+## 1.51 : Sculpter sans attendre
+
+*31 décembre 2026*
+
+- Lag corrigé : depuis la 1.47, chaque réglage de voiture était recalculé sur le fil principal. Il repart en arrière-plan, et seules les tôles qui bougent sont renvoyées.
+- Ailes : quand tu sculptes la caisse, les passages de roue restent ronds. Un capot qui descend laisse une vraie aile bombée autour de la roue.
+- Nouveau réglage, le diamètre des roues : petites et vives, ou grandes et confortables, avec leur poids et leurs rapports plus longs.
+- Nouveau réglage, la longueur des passages de roue, en plus de leur hauteur.
+
 ## 1.50 : Le froid devient une vraie technique
 
 *30 décembre 2026*
