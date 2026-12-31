@@ -1,6 +1,19 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.52",
+  "d": "31 décembre 2026",
+  "t": "Les moteurs de la fin",
+  "n": [
+   "Pistons opposés : deux pistons se foncent dessus dans le même cylindre, sans culasse. Fort et sobre, avec deux vilebrequins à user.",
+   "Moteur en barillet : les cylindres en cercle autour de l'arbre, comme un revolver. Six cylindres dans la place d'un seul, sans vibration.",
+   "Rotatif inversé : un ovale tourne dans un trèfle. Le plus petit et le plus puissant, mais il casse sans un très bon refroidissement.",
+   "Turbine à détonation tournante : un tiers de force en plus et moins de kérosène.",
+   "Quatre recherches de fin de jeu, chères et longues. Chaque moteur a ses pièces, son bruit, et il tourne pour de vrai sur le banc.",
+   "La turbine à courroie et les autres soufflages se voient aussi sur les moteurs rotatifs."
+  ]
+ },
+ {
   "v": "1.51",
   "d": "31 décembre 2026",
   "t": "Sculpter sans attendre",
