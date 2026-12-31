@@ -1,6 +1,15 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.59",
+  "d": "31 décembre 2026",
+  "t": "Aileron de buggy bien fixé",
+  "n": [
+   "Buggy : l'aileron tient sur un vrai châssis en tubes, soudé à l'arceau et à l'arrière. Avant, il pendait au bout de deux tiges.",
+   "Les huit styles s'y posent, le becquet et les mâts ne flottent plus."
+  ]
+ },
+ {
   "v": "1.58",
   "d": "31 décembre 2026",
   "t": "Partie libre toujours complète",

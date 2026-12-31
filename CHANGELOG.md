@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 1.59 : Aileron de buggy bien fixé
+
+*31 décembre 2026*
+
+- Buggy : l'aileron tient sur un vrai châssis en tubes, soudé à l'arceau et à l'arrière. Avant, il pendait au bout de deux tiges.
+- Les huit styles s'y posent, le becquet et les mâts ne flottent plus.
+
 ## 1.58 : Partie libre toujours complète
 
 *31 décembre 2026*
