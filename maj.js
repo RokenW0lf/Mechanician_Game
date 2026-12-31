@@ -1,6 +1,19 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.53",
+  "d": "31 décembre 2026",
+  "t": "La cylindrée se gagne",
+  "n": [
+   "Alésage : trois recherches élargissent tes cylindres. Une moto part à 200 cm³ par cylindre, puis 300, 400 et 500.",
+   "Cylindres : deux, quatre, puis six et plus se mettent au point un par un, au tableau noir.",
+   "Deux aléseuses au catalogue, visibles dans le garage. Sans elles, impossible d'usiner un gros bloc.",
+   "Un gros moteur sur des pièces de base casse vite. Sous la cylindrée, tu lis ce que tiennent le vilebrequin, la transmission et le châssis.",
+   "Le prix suit : un gros bloc coûte beaucoup plus cher à fabriquer, à l'atelier comme en série.",
+   "Tes moteurs déjà construits gardent leur taille. En partie libre, tout reste ouvert."
+  ]
+ },
+ {
   "v": "1.52",
   "d": "31 décembre 2026",
   "t": "Les moteurs de la fin",
