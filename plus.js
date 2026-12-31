@@ -191,7 +191,7 @@ const Plus = (() => {
   /* anciennes branches, pour les bureaux d'études déjà réglés */ const FA = { mot: 'mo', fro: 'mo', mat: 'mo', ali: 'ca', ene: 'en', hyb: 'en', alt: 'ra', cha: 've', car: 'ca2', des: 'ca2', usi: 'at', ate: 'at' }, famA = a => FAM[a] ? a : FA[a] || 'mo';
   /* branche, puis recherches dans l'ordre : nom, savoir, étape (et prérequis quand il change) */
   const RANGS = {
-    arc: 'ale1 18 2; cyl2 25 2; deux 25 1 av; vee 110 2 cyl2; rota 150 2 deux; ale2 130 3 ale1; cyl4 170 3 cyl2; magn 200 3 ale2; plat 240 3 vee; wtr 270 3 plat; ale3 290 3 ale2; cyl6 340 4 cyl4,vee; opos 540 4 prec,cart; bari 680 4 opos,cyl6; roti 860 4 rota,bari',
+    arc: 'ale1 18 2; cyl2 25 2; deux 25 1 av; vee 110 2 cyl2; rota 150 2 deux; ale2 130 3 ale1; cyl4 170 3 cyl2; magn 200 3 ale2; plat 240 3 vee; wtr 270 3 plat; ale3 290 3 ale2; cyl6 340 4 cyl4,vee; opos 540 4 rota,prec,cart; bari 680 4 opos,cyl6; roti 860 4 rota,bari',
     hau: 'soup 65 2; nitr 70 2; forge 110 2; act 150 2 soup; chro 120 2 nitr; vvt 170 3 act; dact 240 3 act; cera 190 3 chro; tita 320 3 forge; lev 340 4 vvt,dact; dlc 360 4 cera; sole 500 4 lev,cart',
     fro: 'pres 20 2; huil 75 2 pres; eau 95 2; turs 100 2; liqu 115 2 eau; alur 125 2 eau; jets 130 2 pres; synt 170 3 huil; vtel 190 3 alur,turs; bcir 240 3 alur,liqu; sodi 270 3 jets,soup; vapo 340 4 bcir; calo 460 4 vapo,sodi',
     ali: 'av 12 1; inj 150 3 av; diesel 170 3 inj; etha 185 3 diesel; cata 160 3 inj; cart 200 3 inj; gpl 200 3 etha; stop 215 3 cart; prec 250 3 inj; cyld 280 4 cart; hcom 300 4 gpl,cart; etit 380 4 tita,cata',

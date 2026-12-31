@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.58 : Partie libre toujours complète
+
+*31 décembre 2026*
+
+- En partie libre, les nouveautés des mises à jour sont débloquées toutes seules : recherches, outils de l'atelier et lieux. Ta partie en cours est complétée à l'ouverture, sans rien effacer.
+- Corrigé, dans toutes les parties : les moteurs à pistons opposés, en barillet et rotatif inversé se choisissent enfin. Le cadran s'arrêtait avant eux.
+- Ta vraie partie ne change pas.
+
 ## 1.57 : Les ailes à un seul endroit
 
 *31 décembre 2026*

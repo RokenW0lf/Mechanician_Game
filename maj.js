@@ -1,6 +1,16 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.58",
+  "d": "31 décembre 2026",
+  "t": "Partie libre toujours complète",
+  "n": [
+   "En partie libre, les nouveautés des mises à jour sont débloquées toutes seules : recherches, outils de l'atelier et lieux. Ta partie en cours est complétée à l'ouverture, sans rien effacer.",
+   "Corrigé, dans toutes les parties : les moteurs à pistons opposés, en barillet et rotatif inversé se choisissent enfin. Le cadran s'arrêtait avant eux.",
+   "Ta vraie partie ne change pas."
+  ]
+ },
+ {
   "v": "1.57",
   "d": "31 décembre 2026",
   "t": "Les ailes à un seul endroit",
