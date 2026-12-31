@@ -1,6 +1,16 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.55",
+  "d": "31 décembre 2026",
+  "t": "Les recherches restent en place",
+  "n": [
+   "Toucher une recherche ne ramène plus au début de la liste : elle reste là où tu l'as laissée.",
+   "Quand tu arrives sur une recherche depuis une pièce, la liste se place toute seule dessus.",
+   "La barre et le chrono d'une recherche avancent tout seuls, sans toucher l'écran, au bureau comme chez les ingénieurs. La carte de la recherche se remplit aussi."
+  ]
+ },
+ {
   "v": "1.54",
   "d": "31 décembre 2026",
   "t": "Tous les moteurs, à fond",

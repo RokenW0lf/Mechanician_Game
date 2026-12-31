@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.55 : Les recherches restent en place
+
+*31 décembre 2026*
+
+- Toucher une recherche ne ramène plus au début de la liste : elle reste là où tu l'as laissée.
+- Quand tu arrives sur une recherche depuis une pièce, la liste se place toute seule dessus.
+- La barre et le chrono d'une recherche avancent tout seuls, sans toucher l'écran, au bureau comme chez les ingénieurs. La carte de la recherche se remplit aussi.
+
 ## 1.54 : Tous les moteurs, à fond
 
 *31 décembre 2026*
