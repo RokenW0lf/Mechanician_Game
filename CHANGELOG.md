@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.57 : Les ailes à un seul endroit
+
+*31 décembre 2026*
+
+- Tout ce qui touche aux ailes est dans l'onglet « Ailes » : l'avant, l'arrière, leur largeur et les passages de roue. Plus rien en double ailleurs.
+- Quad, buggy, tondeuse et tracteur : l'aile avant ne change que l'avant, l'aile arrière que l'arrière.
+- Les ailes fondues, épaulées, creusées, ovales et taillées se choisissent maintenant séparément devant et derrière. Celles que tu avais mises au point restent à toi, les autres se dessinent au studio.
+- Scooter : les dix dessins d'aile avant se montent enfin pour de vrai.
+- Les choix qui ne changeaient rien sur un véhicule ont disparu de sa liste.
+
 ## 1.56 : Teste ton moteur pour savoir
 
 *31 décembre 2026*
