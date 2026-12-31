@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 1.62 : Aileron de buggy soudé
+
+*31 décembre 2026*
+
+- Le support de l'aileron du buggy touche vraiment l'arceau : longerons soudés, jambes de force et platines boulonnées sous les pieds.
+
 ## 1.61 : Moteur électrique plus clair
 
 *31 décembre 2026*

@@ -1,6 +1,14 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.62",
+  "d": "31 décembre 2026",
+  "t": "Aileron de buggy soudé",
+  "n": [
+   "Le support de l'aileron du buggy touche vraiment l'arceau : longerons soudés, jambes de force et platines boulonnées sous les pieds."
+  ]
+ },
+ {
   "v": "1.61",
   "d": "31 décembre 2026",
   "t": "Moteur électrique plus clair",
