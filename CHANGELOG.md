@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 1.70 : La valise dit quelle pièce changer
+
+*1er janvier 2027*
+
+- Valise de diagnostic : en plus des réglages, elle essaie les pièces que tu sais fabriquer (piston, vilebrequin, admission, transmission, renforts du châssis) et propose les meilleures pour la partie la plus faible.
+- Corrigé : toucher une proposition de la valise ne faisait plus rien. Elle pose de nouveau le réglage sur ta machine.
+
 ## 1.69 : Enlever les sacoches
 
 *1er janvier 2027*

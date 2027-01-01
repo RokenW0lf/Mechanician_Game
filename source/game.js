@@ -4292,6 +4292,22 @@
         }
         if (best) sg.push(best);
       }
+    /* les pièces elles-mêmes : celles que tu sais déjà fabriquer, une par une sur la partie faible */
+    const PX = { p: ['kp', 'ki', 'kc', 'kt'], k: ['kk', 'kt'], h: ['kg', 'kx'], s: ['cr'], t: [] }[t] || [],
+      px = [];
+    for (const k of PX)
+      if (!e.set.en && okKey9(ty, k) && rr[k] == null) {
+        let best = null;
+        for (let i = 0; i < Sim.MOD[k].length; i++) {
+          if (i == (e.set[k] | 0) || !mOk(k, i) || Sim.manque(k, i, e.set)) continue;
+          const c = yield* R9({ ...e.real, [k]: i }, K),
+            g = diaVie(c, t) / diaVie(b0, t);
+          if (g < 1.08 || c.km < 20) continue;
+          if (!best || g > best.g) best = { k, v: i, pc: 1, g, f: c.flat - b0.flat, h: c.hill && b0.hill ? c.hill - b0.hill : 0, c: VE(c) / VE(b0) - 1 };
+        }
+        if (best) px.push(best);
+      }
+    px.sort((a, b) => b.g - a.g);
     sg.sort((a, b) => b.g - a.g);
     return {
       L,
@@ -4299,7 +4315,7 @@
       T: Math.round(o.Tmax),
       kn: o.knock > 0.02 ? 1 : 0,
       co: o.cold > 0.3 ? 1 : 0,
-      sg: [...Object.keys(rr).map((k) => ({ k, v: rr[k], vr: 1 })), ...sg.slice(0, 3)],
+      sg: [...Object.keys(rr).map((k) => ({ k, v: rr[k], vr: 1 })), ...px.slice(0, 2), ...sg.slice(0, 3)],
     };
   }
   /* ce que la valise tire du test : elle cherche quoi régler pour la pièce faible */
@@ -4511,7 +4527,7 @@
       A = e.endA,
       cas = e.w[q] >= 1,
       L = e.dg?.t == q ? dgL(e) : [];
-    return `<div class="fiche solo"><h3>${g.br ? 'Cassé à ' + km(g.km) : 'A tenu 500 km'}<span class="${g.br ? 'bad' : ''}">${nm}</span></h3>${enSvg(g.tr, g.km, q, g.br, en, e.ty)}<p><b>${g.br ? 'Pourquoi' : 'Point faible'} :</b> ${diaCause(e, q, g)}${g.br ? '' : g.f > 5000 ? ' Rien ne presse.' : ' À ce rythme, ça lâcherait vers ' + km(Math.round(g.f / 10) * 10) + '.'}</p>${A ? `<p class="s">Avant, ${A.id ? 'la V' + A.id : 'à la réception'} : ${A.br ? 'cassé à ' + km(A.km) : '500 km tenus'}, ${enNm(A.q, en, e.ty).toLowerCase()} à ${Math.round(A.x * 100)} %.</p>` : ''}</div>${cas ? btn('swap:' + q, `Remplacer la pièce cassée<i>${S.money >= pcost(q) ? eur(pcost(q)) : 'récup, gratuite'}</i>`, { go: 1, c: 'wide' }) + btn('vpc:' + q, 'Voir la pièce cassée', { c: 'wide' }) : ''}${tec('diag') ? valUI(e, g) : ''}${tec('diag') ? (L.length ? `<h4 class="alb">${L.some((z) => z.vr) ? 'À remettre en ordre' : 'Quoi changer pour que ça dure'}</h4>${dgBt(e, L)}` : e.dg ? '<p class="s c">Aucun petit réglage n\'y change grand-chose sur cette pièce.</p>' : '<p class="s c">La valise calcule ce qu\'il faut changer.</p>') : '<p class="s c">La recherche « Valise de diagnostic » ajoute ici la durée de vie de chaque pièce et ce qu\'il faut régler.</p>'}`;
+    return `<div class="fiche solo"><h3>${g.br ? 'Cassé à ' + km(g.km) : 'A tenu 500 km'}<span class="${g.br ? 'bad' : ''}">${nm}</span></h3>${enSvg(g.tr, g.km, q, g.br, en, e.ty)}<p><b>${g.br ? 'Pourquoi' : 'Point faible'} :</b> ${diaCause(e, q, g)}${g.br ? '' : g.f > 5000 ? ' Rien ne presse.' : ' À ce rythme, ça lâcherait vers ' + km(Math.round(g.f / 10) * 10) + '.'}</p>${A ? `<p class="s">Avant, ${A.id ? 'la V' + A.id : 'à la réception'} : ${A.br ? 'cassé à ' + km(A.km) : '500 km tenus'}, ${enNm(A.q, en, e.ty).toLowerCase()} à ${Math.round(A.x * 100)} %.</p>` : ''}</div>${cas ? btn('swap:' + q, `Remplacer la pièce cassée<i>${S.money >= pcost(q) ? eur(pcost(q)) : 'récup, gratuite'}</i>`, { go: 1, c: 'wide' }) + btn('vpc:' + q, 'Voir la pièce cassée', { c: 'wide' }) : ''}${tec('diag') ? valUI(e, g) : ''}${tec('diag') ? (L.length ? `<h4 class="alb">${L.some((z) => z.vr) ? 'À remettre en ordre' : 'Quoi changer pour que ça dure'}</h4>${dgBt(e, L)}` : e.dg ? '<p class="s c">Aucune pièce ni petit réglage n\'y change grand-chose.</p>' : '<p class="s c">La valise calcule ce qu\'il faut changer.</p>') : '<p class="s c">La recherche « Valise de diagnostic » ajoute ici la durée de vie de chaque pièce et ce qu\'il faut régler.</p>'}`;
   };
   /* débloquée, la valise attend près du banc, branchée au moteur ; son écran suit l'usure pendant les 500 km */
   let VLS = null,
@@ -13002,7 +13018,7 @@
             g = S.libre || S.dz?.[y];
           return `<button data-a="dsi:${j}" aria-pressed="${!!g && j == D.i}" class="${g ? '' : j == D.i ? 'ver vu' : 'ver'}"><img src="${pShot(D.ty, Sim.norme({ ...base, [D.k]: j + D.o }), D.k, col)}" alt=""><b>${l[0]}</b><span>${g ? 'dessiné' : p?.k == y ? 'en cours' : eur(dzC(D.f, D.k, j))}</span></button>`;
         }).join(''),
-        `<p class="s c">${q[1]}</p>${desEff(D.ty, D.k, D.i + D.o)}${got ? btn('dset', 'Le monter', { go: 1, c: 'wide', off: D.ty != S.ty }) : p ? '' : btn('dgo', `Le dessiner<i>${eur(c)}, ${Math.ceil(dzT(D.k, D.i) / (desV() || 1))} s</i>`, { go: 1, c: 'wide', off: S.money < c || !o.n })}`,
+        `<p class="s c">${q[1]}</p>${desEff(D.ty, D.k, D.i + D.o)}${got ? btn('dset', 'Le monter', { go: 1, c: 'wide', off: D.ty != S.ty }) : p ? '' : btn('dsgo', `Le dessiner<i>${eur(c)}, ${Math.ceil(dzT(D.k, D.i) / (desV() || 1))} s</i>`, { go: 1, c: 'wide', off: S.money < c || !o.n })}`,
       )
     );
   }
@@ -21054,7 +21070,6 @@
       tsel = k;
       draw();
     },
-    gbuy: garBuy,
     rbuy: remBuy,
     goSell() {
       SG.clients = 'vente';
@@ -22086,7 +22101,7 @@
       Snd.fx('tap');
       draw();
     },
-    dgo() {
+    dsgo() {
       const D = stuD(),
         c = dzC(D.f, D.k, D.i),
         b = findB('des')[0];
