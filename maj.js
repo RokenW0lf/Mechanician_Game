@@ -1,6 +1,21 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.66",
+  "d": "1er janvier 2027",
+  "t": "Des clients qui ne veulent pas tous la même chose",
+  "n": [
+   "Clients : huit caractères. Pressé, léger, silencieux, confort, increvable, économe, petit budget, hiver. Une même machine ne peut plus plaire à tout le monde.",
+   "Commandes : chaque demande est une liste claire. Après une sortie ou un relevé, tu vois ligne par ligne ce que ta machine vaut : vitesse, côte, poids, bruit, confort.",
+   "Certains ajoutent 10 % si la couleur leur plaît.",
+   "Habitués : six histoires en quatre visites. Ils reviennent avec la suite, et la fin passe dans la Gazette. Ils arrivent aussi plus vite.",
+   "Recherche : plusieurs à la fois. Chaque bureau d'études en mène une de plus, et deux à partir de quatre ingénieurs. Il coûte 32 000 € au lieu de 110 000, et tu peux en avoir quatre.",
+   "Savoir : il vient surtout de ce que tu n'as jamais essayé. Refaire dix fois la même machine n'apprend presque plus rien.",
+   "Entre la moto et la voiture : quatre chantiers au lieu d'un seul à 170 000 €. Le buggy et le tracteur s'ouvrent en chemin.",
+   "Nouvelle partie : douze réglages au départ, et le reste s'ouvre avec les premiers clients contents. Ta partie en cours garde tout."
+  ]
+ },
+ {
   "v": "1.65",
   "d": "1er janvier 2027",
   "t": "Ton circuit, comme tu veux",

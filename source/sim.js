@@ -4428,6 +4428,35 @@ const Sim = (() => {
     o.cold /= o.n;
     return o;
   }
+  /* ce que les gens remarquent : le poids à vide (kg), le bruit (dB) et le confort (sur 10) */
+  const poids = (t, q) => Math.max(8, prep(t, q, 0).m0 - 75),
+    bruit = (t, q) => {
+      if (q.en)
+        return (
+          [0, 46, 48, 94, 66, 60][q.en] + (q.en == 3 ? 0 : (TYPES[t].m > 900 ? 6 : 0) + ((q.pe ?? 5) - 5) * 0.8) + (q.en == 1 && q.eo == 1 ? -4 : 0)
+        );
+      const cy = q.cy || 1;
+      return (
+        70 +
+        7.5 * Math.log10(Math.max(1, q.cc / 49)) +
+        (q.r - 5000) / 550 +
+        (q.c - 8) * 1.1 +
+        [0, 8, -8, 6, 1][q.ke | 0] +
+        [0, 4, -1, 2, -2][q.ki | 0] +
+        (q.ks == 1 ? -2 : q.ks == 2 ? 1.5 : 0) +
+        (q.dt ? 3 : 0) +
+        (q.ca == 1 ? 3 : 0) +
+        (q.zu == 2 ? 5 : 0) +
+        (q.ro ? -2 : 0) +
+        (q.hy > 0 ? -2 : 0) -
+        Math.min(4, (cy - 1) * 0.9)
+      );
+    },
+    confort = (t, q) => {
+      const k = prep(t, q, 0),
+        tr = q.en ? (q.en == 4 ? 2 : q.en == 5 ? 2.4 : 0.5) : 4.2 * k.vib ** 0.8 * (Math.max(1500, q.r) / Math.max(2400, TYPES[t].def.r)) ** 1.6;
+      return clamp(10.4 - tr - Math.abs((q.sp ?? 4) - 3) * 0.45 - Math.abs((q.am ?? 4) - 5) * 0.2 - Math.max(0, 4 - (q.lw ?? 4)) * 0.3, 0, 10);
+    };
   const ROUTE = {
     mixte: [
       [0, 1200],
@@ -4750,6 +4779,9 @@ const Sim = (() => {
     broken,
     use,
     useG,
+    poids,
+    bruit,
+    confort,
     ROUTE,
     clamp,
   };

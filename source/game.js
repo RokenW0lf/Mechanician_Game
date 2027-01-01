@@ -46,9 +46,9 @@
     scoot: [2, 1400, '', 'Petites roues, grande carrosserie. Toute la ville en veut.'],
     side: [3, 4200, '', 'Une moto et son panier : un passager, une caisse, ou un singe de course.'],
     quad: [3, 7500, 'tond', "Il passe où les autres s'arrêtent. Lame, treuil, porte-bagages."],
-    bug: [4, 18000, 'quad', "Un châssis de tubes que l'on voit travailler, moteur derrière."],
+    bug: [3, 15000, 'quad', "Un châssis de tubes que l'on voit travailler, moteur derrière."],
     util: [4, 42000, '', 'Tôlé, vitré, rehaussé ou avec couchette. Tu dessines sa silhouette.'],
-    trac: [4, 68000, '', 'Un grand moteur lent, des roues énormes, des outils devant et derrière.'],
+    trac: [3, 34000, '', 'Un grand moteur lent, des roues énormes, des outils devant et derrière.'],
     cam: [4, 120000, 'util', "Quatre tonnes à vide, jusqu'à quatorze litres. Plateau, benne, citerne ou caisse froide."],
     bus: [4, 185000, 'cam', 'Le châssis du camion, quarante personnes dedans. À étage si tu oses.'],
     camp: [4, 300000, 'util', 'Une maison qui roule : lit, cuisine, douche, et tout le monde assis devant. Quatre façons de partir.'],
@@ -78,7 +78,7 @@
     return c
       ? `<div class="fiche"><h3>${AGR[c.n][0]}<span>chantier</span></h3><div class="pb"><div style="width:${clamp((S.t - c.t0) / (c.t1 - c.t0), 0, 1) * 100}%"></div></div><p>Encore ${Math.max(1, Math.ceil(c.t1 - S.t))} s. Tu peux continuer à travailler.</p></div>`
       : q
-        ? `<div class="fiche"><h3>${q[0]}<span>${eur(q[1])}</span></h3><p>${q[2]}</p>${n == 2 || S.stage > 2 ? btn('agr', 'Lancer le chantier', { go: S.money >= q[1], off: S.money < q[1] }) : '<p class="s">Utile à partir de la voiture.</p>'}</div>`
+        ? `<div class="fiche"><h3>${q[0]}<span>${eur(q[1])}</span></h3><p>${q[2]}</p>${n == 2 || S.stage > 2 ? btn('agr', 'Lancer le chantier', { go: S.money >= q[1], off: S.money < q[1] }) : '<p class="s">Utile à partir du tracteur et de la voiture.</p>'}</div>`
         : '';
   };
   function agrTick() {
@@ -137,9 +137,11 @@
       ? "Il faut d'abord " + STAGE[g[0]][0].toLowerCase() + '.'
       : g[2] && !ouvert(g[2])
         ? 'Commence par ' + unT(g[2]) + '.'
-        : !tient(t)
-          ? 'Trop grand pour ton garage : il faut ' + AGR[TAIL[t]][0].toLowerCase() + '.'
-          : '';
+        : S.stage < 4 && !S.libre && (S.cha | 0) < { bug: 1, trac: 2 }[t]
+          ? "Il faut d'abord " + CHA[{ bug: 0, trac: 1 }[t]][0].toLowerCase() + ", dans S'agrandir."
+          : !tient(t)
+            ? 'Trop grand pour ton garage : il faut ' + AGR[TAIL[t]][0].toLowerCase() + '.'
+            : '';
   };
   const genCards = () =>
     TYX.filter((t) => !ouvert(t) && GEN[t][0] <= S.stage + 1).map((t) => {
@@ -1035,7 +1037,39 @@
   const PHX = ['tond', 'quad', 'bug', 'trac', 'cam', 'bus', 'camp', 'semi'],
     HC8 = ['auto', 'sup', 'util', 'quad', 'bug', 'mono', 'tond', 'trac', 'cam', 'bus', 'camp'];
   const FRO9 = ['wq', 'wu', 'wo', 'wj', 'vw', 'wv', 'zu', 'wn'];
-  const okKey = (ty, k) => {
+  /* au début, l'essentiel. Un premier client content ouvre la suite, et un troisième ouvre le reste */
+  const VAG = {};
+  'ko ki kl mb kc d am jr gf pa pb pr fi ku mi ml jm nz nr gr oa oc dl df d3 d4'.split(' ').forEach((k) => (VAG[k] = 1));
+  'kh kp kk kg ka kx jp kt zu wn fe tp bs pq pm dc dq ks fa fb fc va ts hc hp hq wf wr dv nz ot oq d1 d2 d5 d6 lt mt'
+    .split(' ')
+    .forEach((k) => (VAG[k] = 2));
+  const vagN = (ty) =>
+      S.libre || S.vg || S.stage > rk(ty) + 1 || (S.stage > 3 && Sim.TYPES[ty].b) ? 9 : (S.sat[ty] || 0) > 2 ? 2 : (S.sat[ty] || 0) > 0 ? 1 : 0,
+    vagOk = (ty, k) => !(VAG[k] > vagN(ty));
+  const okKey = (ty, k) => vagOk(ty, k) && okKey9(ty, k),
+    vagR = (ty) => Object.keys(VAG).filter((k) => VAG[k] == vagN(ty) + 1 && SET[k] && okKey9(ty, k)).length,
+    /* un cap est passé : on dit ce qui s'ouvre */
+    ouvre9 = (ty) => {
+      const n = S.sat[ty] || 0;
+      if ((n != 1 && n != 3) || vagN(ty) > 2) return;
+      const L = Object.keys(VAG).filter((k) => VAG[k] == (n == 1 ? 1 : 2) && SET[k] && okKey9(ty, k));
+      if (L.length)
+        setTimeout(
+          () =>
+            say(
+              L.length +
+                " réglages de plus à l'atelier : " +
+                L.slice(0, 3)
+                  .map((k) => SET[k].n.replace(/^.* : /, '').toLowerCase())
+                  .join(', ') +
+                '…',
+              0,
+              9000,
+            ),
+          9000,
+        );
+    };
+  const okKey9 = (ty, k) => {
     if (Sim.XEA.includes(k)) {
       const d = S.draft[ty];
       return !!d && !!Sim.XE[d.en | 0]?.includes(k) && !(k == 'a3' && d.ua == 1);
@@ -1378,8 +1412,14 @@
   const STAGE = {
     2: ["L'atelier", 800, 'Mobylettes, boîte de vitesses, pneus, freins, et un vrai tour.', () => 1, ''],
     3: ["L'atelier moto", 8500, 'Motos, et la composition de ton acier, de ton aluminium et de ton caoutchouc.', () => 1, ''],
-    4: ["L'atelier automobile", 170000, 'Voitures : tu dessines la carrosserie toi-même.', () => 1, ''],
+    4: ["L'atelier automobile", 65000, 'Voitures : tu dessines la carrosserie toi-même.', () => 1, ''],
   };
+  /* la voiture se prépare en quatre chantiers, et chacun sert tout de suite */
+  const CHA = [
+    ['La dalle', 18000, "Du béton lisse et un palan. Tu peux ouvrir l'atelier buggy."],
+    ['Le pont élévateur', 32000, "Deux colonnes, quatre bras. Tu peux ouvrir l'atelier tracteur, si la grande porte est faite."],
+    ['La presse à tôle', 45000, 'Elle plie tes châssis sur place : ils coûtent 15 % de moins, tous genres confondus.'],
+  ];
   const RACE = Sim.TT(
     { velo: [10, 70, 25, 'village'], mob: [30, 240, 90, 'village'], moto: [130, 950, 350, 'col'], auto: [500, 4200, 1600, 'col'] },
     'ppp',
@@ -1777,7 +1817,7 @@
     tip: {},
     sv: 0,
     tech: {},
-    rd: null,
+    rch: [],
     cg: {},
     def: {},
     biz: {},
@@ -1826,8 +1866,16 @@
     if (d?.v != 2) return null;
     if (d.facs?.length) d.fac = d.facs[d.fi || 0];
     const old = !d.fleet,
+      neuf9 = !!d.rch,
       o = Object.assign(START(), d),
       f = (t, q) => Sim.full(t, q);
+    /* avant la 1.66 : une seule recherche, et tous les réglages étaient là dès le début */
+    if (!neuf9) {
+      o.rch = d.rd ? [d.rd] : [];
+      if (d.st?.sold || d.stage > 1) o.vg = 1;
+      if (d.stage > 3) o.cha = 3;
+    }
+    delete o.rd;
     for (const t of TY) o.draft[t] = f(t, o.draft[t]);
     const eg = (e) => e && { ...e, set: f(e.ty, e.set), real: f(e.ty, e.real), w: { ...Sim.fresh(), ...e.w } };
     o.eng = eg(o.eng);
@@ -3258,34 +3306,89 @@
   };
   /* la recherche en cours avance à l'écran toute seule, partout où elle est affichée : on écrit juste la barre et le chrono, sans refaire la page */
   function rdVu() {
-    const q = S.rd;
-    if (!q) return;
+    if (!S.rch.length) return;
     rdTick();
-    const c = chr9(q.end - S.t),
-      w = Math.min(100, 100 - ((q.end - S.t) / q.dur) * 100).toFixed(1) + '%',
-      L = $('pan').querySelectorAll('.rdt,.rdb,.tree .run');
-    for (const e of L)
-      if (e.className == 'rdt') {
+    const L = $('pan').querySelectorAll('[data-rd]');
+    for (const e of L) {
+      const q = rEn(e.dataset.rd);
+      if (!q) continue;
+      const c = chr9(q.end - S.t),
+        w = Math.min(100, 100 - ((q.end - S.t) / q.dur) * 100).toFixed(1) + '%';
+      if (e.classList.contains('rdt')) {
         if (e.textContent != c) e.textContent = c;
-      } else if (e.className == 'rdb') {
+      } else if (e.classList.contains('rdb')) {
         if (e.style.width != w) e.style.width = w;
       } else e.style.setProperty('--av', w);
+    }
   }
   function rdTick() {
-    const q = S.rd;
-    if (!q) return;
-    const n = rTime(q.id);
-    if (Math.abs(n - q.dur) < 0.01) return;
-    q.end = S.t + (Math.max(0, q.end - S.t) * n) / q.dur;
-    q.dur = n;
+    for (const q of S.rch) {
+      const n = rTime(q.id);
+      if (Math.abs(n - q.dur) < 0.01) continue;
+      q.end = S.t + (Math.max(0, q.end - S.t) * n) / q.dur;
+      q.dur = n;
+    }
   }
+  /* toi, tu suis une recherche. Chaque bureau d'études en suit une de plus, et deux à partir de quatre ingénieurs */
+  const rPl = () => 1 + findB('bur').reduce((a, b) => a + (OPT(b).eng > 0 ? 1 : 0) + (OPT(b).eng > 3 ? 1 : 0), 0),
+    rEn = (id) => S.rch.find((q) => q.id == id);
+  /* le savoir vient surtout de ce que tu n'as jamais essayé : une pièce neuve, ou un réglage dans un coin inconnu */
+  const nouveau = (e) => {
+      const V = (S.nou ??= {}),
+        ty = Sim.BT(e.ty),
+        C = new Set(Object.values(EP).flatMap((q) => q[1]));
+      for (const k of ['cr', 'z', 'sp', 'am', 'lw', 'mg', 'mf', 'mc', 'fa', 'fb', 'tp', 'tr', 'd']) C.add(k);
+      let n = 0,
+        L = [];
+      for (const k of C) {
+        const v = e.set[k];
+        if (typeof v != 'number') continue;
+        const R9 = Sim.range(e.ty, k),
+          q = Sim.MOD[k] || !R9 || R9[1] - R9[0] < 6 ? Math.round(v) : Math.min(4, Math.floor(((v - R9[0]) / (R9[1] - R9[0])) * 5)),
+          id = ty + k + q;
+        if (V[id]) continue;
+        V[id] = 1;
+        if (S.nou0?.[ty]) {
+          n += Sim.MOD[k] ? 6 : 4;
+          L.push(SET[k]?.n);
+        }
+      }
+      if (!S.nou0?.[ty]) {
+        (S.nou0 ??= {})[ty] = 1;
+        return 10;
+      }
+      n = Math.min(36, n);
+      if (n && L[0])
+        setTimeout(
+          () =>
+            say(
+              'Du jamais essayé : ' + L.filter(Boolean).slice(0, 2).join(', ').toLowerCase() + (L.length > 2 ? '…' : '') + '. +' + n + ' de savoir.',
+              1,
+              5000,
+            ),
+          2500,
+        );
+      return n;
+    },
+    /* vendre la même machine dix fois n'apprend plus grand-chose */
+    nouvV = (ty, e) => {
+      const h = ty + ['cc', 'c', 'r', 'f', 'g', 'n', 'ke', 'en', 'sp', 'kk', 'cr'].map((k) => Math.round((e.set[k] || 0) * 2)).join('.'),
+        V = (S.nvd ??= []),
+        n = V.filter((q) => q == h).length;
+      V.unshift(h);
+      if (V.length > 24) V.length = 24;
+      return n ? (n > 2 ? 0.35 : 0.6) : 1.5;
+    };
   const rTime = (id) => Plus.TREE[id][3] * (S.tech.deux2 ? 0.66 : 1) * burK(Plus.TREE[id][0]),
     rOk = (id) => !S.tech[id] && Plus.TREE[id][4].every((k) => S.tech[k]) && S.stage >= Plus.TREE[id][5] && Plus.vuT(id, S);
   function research(id) {
     const q = Plus.TREE[id];
-    if (S.rd || !rOk(id) || S.sv < q[2]) return;
+    if (rEn(id) || S.rch.length >= rPl() || !rOk(id) || S.sv < q[2]) return;
     S.sv -= q[2];
-    S.rd = { id, end: S.t + rTime(id), dur: rTime(id) };
+    S.rch.push({ id, end: S.t, dur: 1 });
+    const n9 = rEn(id);
+    n9.dur = rTime(id);
+    n9.end = S.t + n9.dur;
     Snd.fx('paper');
     save();
     draw();
@@ -3311,10 +3414,9 @@
       }
     }
   };
-  function rdEnd() {
-    const { id } = S.rd,
-      q = Plus.TREE[id];
-    S.rd = null;
+  function rdEnd(id) {
+    const q = Plus.TREE[id];
+    S.rch = S.rch.filter((x) => x.id != id);
     S.tech[id] = 1;
     Snd.fx('done');
     if (q[0] == 'usi') {
@@ -3843,9 +3945,10 @@
     save();
     draw();
   }
+  const frC = (t) => Math.round(FRAME[t] * ((S.cha | 0) > 2 ? 0.85 : 1));
   function newFrame(free) {
     const t = S.ty,
-      c = free ? 0 : FRAME[t];
+      c = free ? 0 : frC(t);
     if (S.money < c) return;
     pay(c);
     if (free) {
@@ -4758,6 +4861,11 @@
     if (k == 'mes') {
       later(Sim.useG(e.ty, e.real, e.w, Sim.ROUTE.mixte, S.frame?.rep?.load ?? 12, 40), (o) => {
         const M9 = (e.mes = { id: e.id, v: o.flat, h: o.hill, c: o.conso, ...(o.en ? { en: o.en, k: o.kwh, r: o.ray } : {}) });
+        if (b) {
+          b.mv = mesV(e.ty, e.real);
+          b.vmax = Math.max(b.vmax || 0, o.flat);
+          b.hill = Math.max(b.hill || 0, o.hill);
+        }
         b?.notes.push('Relevé : ' + mesD(M9) + '.');
         know(2);
         Snd.fx('done');
@@ -5912,6 +6020,43 @@
 
   /* ---------- ventes ---------- */
   const CL = (k) => CLIENTS[k] || S.cg[k];
+  /* ce que la balance, le sonomètre et ton dos disent d'une machine : relevé à chaque sortie */
+  const mesV = (ty, set) => ({ kg: +Sim.poids(ty, set).toFixed(1), db: Math.round(Sim.bruit(ty, set)), cf: +Sim.confort(ty, set).toFixed(1) }),
+    kgT = (v) => (v < 100 ? num(v, 1) : Math.round(v).toLocaleString('fr-FR')) + ' kg',
+    teinte9 = (c) => {
+      let b = 0,
+        bd = 1e9;
+      COLS.forEach((q, i) => {
+        const d = [16, 8, 0].reduce((a, x) => a + (((c >> x) & 255) - ((q >> x) & 255)) ** 2, 0);
+        if (d < bd) {
+          bd = d;
+          b = i;
+        }
+      });
+      return b;
+    },
+    couOk = (c, f) => c.co == null || (!!f && Plus.COUL[c.co][1].includes(teinte9(f.col ?? COLS[0])));
+  /* la liste de ce qu'il demande, et ce que tu sais déjà de la machine prête */
+  const besUI = (c, rd) => {
+    if (!c.gen) return '';
+    const b = rd && c.ty == S.ty ? S.book.find((x) => x.id == S.eng.id) : null,
+      m = b?.mv,
+      L = [];
+    const add = (t, v, ok, u) =>
+      L.push(`<li class="${v == null ? '' : ok ? 'ok' : 'bad'}"><span>${t}</span>${b ? `<b>${v == null ? 'à mesurer' : u(v)}</b>` : ''}</li>`);
+    if (c.flat) add(c.flat + ' km/h au plat', b?.vmax ? b.vmax : null, b?.vmax >= c.flat, (v) => Math.round(v) + ' km/h');
+    if (c.hill) add(c.hill + ' km/h en côte', b?.hill ? b.hill : null, b?.hill >= c.hill, (v) => Math.round(v) + ' km/h');
+    if (c.kg) add(kgT(c.kg) + ' à vide au plus', m?.kg, m?.kg <= c.kg + 0.05, kgT);
+    if (c.db) add(c.db + ' dB au plus', m?.db, m?.db <= c.db, (v) => v + ' dB');
+    if (c.cf) add('confort ' + num(c.cf, 1) + ' sur 10', m?.cf, m?.cf >= c.cf - 0.05, (v) => num(v, 1));
+    return (
+      `<ul class="bes">${L.join('')}</ul>` +
+      (c.co != null
+        ? `<p class="s ${rd && c.ty == S.ty && couOk(c, S.frame) ? 'ok' : ''}">Si elle est ${Plus.COUL[c.co][0]}, il ajoute 10 %.</p>`
+        : '') +
+      (b && L.some((x) => x.includes('à mesurer')) ? '<p class="s">Prends la route avec elle pour mesurer le reste.</p>' : '')
+    );
+  };
   const ready = () => S.eng && S.frame && !S.frame.rep && !S.eng.todo.length && !S.prest && !S.lab && !Sim.broken(S.eng.w);
   /* le tableau se remplit tout seul : d'abord les habitués, puis des inconnus aux demandes toujours réalisables */
   let GQ = null;
@@ -5919,7 +6064,7 @@
     capC = () => 2 + (tec('fich') ? 1 : 0) + PAL.filter((r) => S.rep >= r).length,
     capR = () => 1 + (tec('fich') ? 1 : 0) + (S.rep >= 15) + (S.rep >= 50),
     qC = (t) => S.board.filter((k) => CL(k)?.ty == t).length;
-  const gapC = () => (S.board.length ? rand(45, 85) * (S.board.length < 2 ? 0.5 : 1) * (1 - Math.min(0.35, S.rep * 0.004)) : 7);
+  const gapC = () => (S.board.length ? rand(28, 52) * (S.board.length < 2 ? 0.5 : 1) * (1 - Math.min(0.35, S.rep * 0.004)) : 7);
   /* celui qui part laisse sa place : jamais un habitué du village, jamais quelqu'un qui veut ce que tu prépares */
   const lasse = () => S.board.filter((k) => S.cg[k] && CL(k)?.ty != S.ty).sort((a, b) => (S.ba?.[a] || 0) - (S.ba?.[b] || 0))[0];
   const want = () => {
@@ -5986,17 +6131,24 @@
       return;
     }
     GQ = 1;
+    const his = histo(t);
     later(
       Plus.client(
         t,
         S.libre ? new Proxy({}, { get: () => 1 }) : { ...S.tech, ...(S.own.hyb ? { hybp: 1 } : {}), alz1: S.own.alz1, alz2: S.own.alz2 },
         S.rep,
         S.trend,
+        his,
       ),
       (v) => {
         GQ = null;
         if (!v) return;
-        remember(v);
+        if (his) {
+          const p = S.ppl[his.k];
+          v.his = [his.a, his.c];
+          v.mem = p?.b || 1;
+          v.pay = Math.round((v.pay * (1 + 0.035 * Math.min(4, Math.max(0, p?.m || 0)))) / 5) * 5;
+        } else remember(v);
         const id = 'g' + (S.gn = (S.gn || 0) + 1);
         S.cg[id] = v;
         arrive(id);
@@ -6034,7 +6186,9 @@
         (!c.low || Math.max(...e.real.p) <= c.low) &&
         (!c.req || e.real[c.req[0]] >= c.req[1]) &&
         (!c.conso || o.conso <= c.conso) &&
-        (!c.ray || !o.en || o.ray >= c.ray),
+        (!c.ray || !o.en || o.ray >= c.ray) &&
+        !Plus.manque(c, e.real).length,
+      mq = Plus.manque(c, e.real)[0],
       life = o.broken ? o.km / c.km : 1;
     pers(c).b++;
     if (c.gen) pers(c).g = 1;
@@ -6050,8 +6204,14 @@
       okF,
       okH,
       okL,
+      mq,
       near: (!okF && o.flat > c.flat * 0.88) || (!okH && o.hill > c.hill * 0.82),
-      rest: c.pay - adv + (c.nr && !c.nr.s && nrOk(c, e.set) ? Math.round(c.pay * 0.15) : 0),
+      rest:
+        c.pay -
+        adv +
+        (c.nr && !c.nr.s && nrOk(c, e.set) ? Math.round(c.pay * 0.15) : 0) +
+        (c.co != null && couOk(c, S.frame) ? Math.round(c.pay * 0.1) : 0),
+      nv: nouvV(c.ty, e),
       nrp: c.nr && !c.nr.s ? (nrOk(c, e.set) ? 1 : -1) : 0,
       rc: c.ray && o.en && o.ray < c.ray ? Math.round(o.ray) : 0,
       step: 0,
@@ -6097,11 +6257,17 @@
             ? '« À sec au bout de ' + s.rc + " km. J'avais dit " + c.ray + '. »'
             : s.okL === false
               ? '« ' +
-                (c.conso
-                  ? "Elle boit comme un trou. J'avais dit : chaque litre."
-                  : c.req
-                    ? c.req[2]
-                    : 'Elle est trop haute, on dirait une camionnette.') +
+                (s.mq
+                  ? {
+                      kg: "J'ai failli y laisser mon dos. J'avais dit : légère.",
+                      db: "Toute la rue s'est levée. J'avais dit : sans bruit.",
+                      cf: "Je tremble encore. J'avais dit : du confort.",
+                    }[s.mq]
+                  : c.conso
+                    ? "Elle boit comme un trou. J'avais dit : chaque litre."
+                    : c.req
+                      ? c.req[2]
+                      : 'Elle est trop haute, on dirait une camionnette.') +
                 ' »'
               : !s.okH
                 ? s.near
@@ -6122,6 +6288,7 @@
           s.m2 = 'Panne à ' + km(s.km) + ' : ' + CAS(s) + '.';
           s.sav = 1;
           mood(c, -1.5);
+          suite(c, 0);
           S.brk[s.broken] = 1;
           know(8);
           const fl = S.fleet.find((q) => q.id == s.id);
@@ -6138,8 +6305,11 @@
             S.done.content = 1;
             S.sat[s.ty] = (S.sat[s.ty] || 0) + 1;
             S.st.ok = (S.st.ok || 0) + 1;
-            know(10 + 2 * rk(s.ty));
-          } else know(4);
+            /* une machine neuve apprend plus qu'une copie */
+            know((10 + 2 * rk(s.ty)) * (s.nv ?? 1));
+            ouvre9(s.ty);
+          } else know(4 * (s.nv ?? 1));
+          suite(c, perf);
         }
         if (s.km >= 100) S.done.tient = 1;
         S.rep = Math.max(0, S.rep);
@@ -6177,7 +6347,18 @@
   function nextStage() {
     const n = S.stage + 1,
       q = STAGE[n];
-    if (!q || S.money < q[1] || !q[3]()) return;
+    if (!q || !q[3]()) return;
+    const ch = n == 4 && CHA[S.cha | 0];
+    if (ch) {
+      if (S.money < ch[1]) return;
+      pay(ch[1]);
+      S.cha = (S.cha | 0) + 1;
+      Snd.fx('done');
+      say(ch[0] + ' : ' + ch[2], 0, 8000);
+      save();
+      return draw();
+    }
+    if (S.money < q[1]) return;
     pay(q[1]);
     S.stage = n;
     const ty = TY[n - 1];
@@ -9147,12 +9328,14 @@
       b.km += k;
       b.vmax = Math.max(b.vmax || 0, D.vmax * 3.6);
       if (D.hill < 90) b.hill = D.hill * 3.6;
+      if (k > 0.3) b.mv = mesV(e.ty, e.real);
     }
     S.last = {
       id: e.id,
       vmax: D.vmax * 3.6,
       hill: D.hill < 90 ? D.hill * 3.6 : 0,
       lap: full ? D.t : 0,
+      mv: k > 0.3 ? mesV(e.ty, e.real) : null,
       c: D.d > 400 ? num(((UE(e.set.en) == 'kWh' ? D.e.kwh || 0 : D.e.fuel) / k) * 100, 1) + ' ' + UE(e.set.en) + ' aux 100' : '',
     };
     const PR9 = D.pr ? pratFin(full) : '';
@@ -9172,7 +9355,7 @@
       D.eau = 0;
       $('pos').textContent = '';
     }
-    know(Math.min(10, k * 1.7) + (S.last2 != e.id ? 5 : 0));
+    know(Math.min(10, k * 1.7) * (S.last2 != e.id ? 1 : 0.4) + (k > 0.3 ? nouveau(e) : 0));
     S.last2 = e.id;
     const EE = D.ev;
     D.ev = null;
@@ -12132,6 +12315,7 @@
   /* pourquoi un réglage n'est pas encore là : on le montre quand même */
   const whyNot = (k) => {
     const ty = S.ty;
+    if (!vagOk(ty, k)) return '';
     if ((k == 'n' || k == 'e') && !D0().en && D0().hy > 0 && [1, 2].includes(D0().hm))
       return (
         "Ce moteur d'appoint remplace la boîte de vitesses. Choisis « Parallèle » ou « Rechargeable » pour retrouver tes " +
@@ -17141,13 +17325,70 @@
     const k = c.n.split(',')[0];
     return ((S.ppl ??= {})[k] ??= { n: c.n, m: 0, b: 0, t: 0 });
   };
+  /* un habitué revient avec la suite de son histoire. Chacun a la sienne, en quatre visites */
+  function histo(t) {
+    const L = Object.entries(S.ppl || {}).filter(
+      ([, p]) =>
+        p.m > -2 &&
+        p.b &&
+        p.g &&
+        !p.fin &&
+        S.t - p.t > 150 &&
+        !S.board.some((k) => CL(k)?.n == p.n) &&
+        !S.sold.some((s) => s.step < 2 && CL(s.k)?.n == p.n),
+    );
+    if (!L.length || Math.random() > 0.45) return null;
+    const [k, p] = pick1(L);
+    if (p.a == null) {
+      const pris = Object.values(S.ppl).map((q) => q.a);
+      const F = Plus.HIS.map((_, i) => i).filter((i) => !pris.includes(i));
+      p.a = pick1(F.length ? F : Plus.HIS.map((_, i) => i));
+      p.c = 0;
+    }
+    const T9 = S.libre ? new Proxy({}, { get: () => 1 }) : S.tech,
+      va = () => Plus.PRO[Plus.HIS[p.a].c[p.c][0]].ok(t, T9);
+    /* un chapitre impossible avec ce genre de machine : on passe au suivant, sauf si c'est le dernier */
+    if (!va()) {
+      if (p.c + 1 >= Plus.HIS[p.a].c.length) return null;
+      p.c++;
+      if (!va()) return null;
+    }
+    const q = Plus.HIS[p.a].c[p.c];
+    return {
+      k,
+      a: p.a,
+      c: p.c,
+      n: p.n,
+      q: q[0],
+      t: (p.rate ? 'La dernière ne convenait pas, et je te laisse une chance. ' : '') + q[1],
+    };
+  }
+  /* la visite est finie : on passe au chapitre suivant, ou il retente */
+  function suite(c, ok) {
+    if (!c?.his) return;
+    const p = pers(c);
+    if (!ok) {
+      p.rate = 1;
+      return;
+    }
+    p.rate = 0;
+    p.c = c.his[1] + 1;
+    if (p.c < Plus.HIS[c.his[0]].c.length) return;
+    p.fin = 1;
+    const w = Math.round(c.pay * 0.5);
+    pay(-w);
+    S.rep += 5;
+    know(40, 1);
+    const n = c.n.split(',')[0];
+    press(Plus.HIS[c.his[0]].t + ' : la fin', n + ' ' + Plus.HIS[c.his[0]].f);
+    say(n + ' ' + Plus.HIS[c.his[0]].f + ' En remerciement : ' + eur(w) + '.', 0, 10000);
+  }
   function remember(c) {
-    const L = Object.values(S.ppl || {}).filter((p) => p.m >= 0 && p.b && S.t - p.t > 240 && p.g && !S.board.some((k) => CL(k)?.n == p.n));
-    if (L.length && Math.random() < 0.38) {
+    const L = Object.values(S.ppl || {}).filter((p) => p.fin && p.m >= 0 && S.t - p.t > 400 && !S.board.some((k) => CL(k)?.n == p.n));
+    if (L.length && Math.random() < 0.2) {
       const p = pick1(L);
       c.n = p.n;
       c.mem = p.b;
-      c.pay = Math.round((c.pay * (1 + 0.035 * Math.min(4, p.m))) / 5) * 5;
     } else if (S.refs?.length && Math.random() < 0.6) {
       c.rec = S.refs.shift();
       c.pay = Math.round((c.pay * 1.05) / 5) * 5;
@@ -18008,7 +18249,7 @@
         L.forEach((k, i) => {
           const y = y0 + 82 + i * h,
             ok = S.tech?.[k],
-            on = S.rd?.id == k;
+            on = !!rEn(k);
           g.strokeStyle = ok ? '#dfe8df' : '#dfe8df5c';
           g.lineWidth = ok ? 4 : 2.5;
           if (i) {
@@ -18219,7 +18460,7 @@
         Object.keys(S.tech || {})
           .filter((k) => S.tech[k])
           .join() +
-        (S.rd?.id || '') +
+        S.rch.map((q) => q.id).join() +
         Object.keys(S.piste || {}).length,
       lie:
         DEF.filter((d) => S.def[d[0]]).length +
@@ -18675,7 +18916,7 @@
       for (const g of IVH) IR.scene.add(g);
     }
     if (IR.tab) {
-      const kt = Object.keys(S.tech).length + '.' + (S.rd?.id || '') + '.' + S.stage;
+      const kt = Object.keys(S.tech).length + '.' + S.rch.map((q) => q.id).join() + '.' + S.stage;
       if (IR.kt != kt) {
         IR.kt = kt;
         PEINT.tab(IR.tab.c, IR.tab.c.getContext('2d'));
@@ -18761,9 +19002,11 @@
                 Object.entries(Plus.FAM).map(([k, q]) => [k, q[0]]),
                 Plus.famA(o.axe),
               ) +
-              (S.rd
-                ? `<p class="s c">En cours : ${Plus.TREE[S.rd.id][1]}, encore <b class="rdt">${chr9(S.rd.end - S.t)}</b>${((v) => (v ? `, <b class="ok">${v} % de temps en moins</b> grâce aux ingénieurs` : ', sans aide des ingénieurs'))(Math.round((1 - burK(Plus.TREE[S.rd.id][0])) * 100))}.</p>`
-                : btn('seg:rech', 'Choisir une recherche', { go: 1, c: 'wide' }))),
+              `<p class="s c">Ce bureau suit ${o.eng > 3 ? 'deux recherches' : o.eng ? 'une recherche, deux à partir de quatre ingénieurs' : 'aucune recherche : il lui faut un ingénieur'}. En tout, ${rPl()} à la fois, toi compris. Les ingénieurs se partagent entre celles qui tournent.</p>` +
+              S.rch
+                .map((q) => `<p class="s c">${Plus.TREE[q.id][1]}, encore <b class="rdt" data-rd="${q.id}">${chr9(q.end - S.t)}</b></p>`)
+                .join('') +
+              (S.rch.length >= rPl() ? '' : btn('seg:rech', 'Choisir une recherche', { go: 1, c: 'wide' }))),
         dep: () =>
           `<p class="c">Contrat de gros : une matière à −30 %, les autres à +4 %.</p>` +
           chips(
@@ -18821,7 +19064,9 @@
   };
   const burK = (axe) => {
       let k = 1;
-      for (const b of findB('bur')) k *= 1 - OPT(b).eng * (Plus.famA(OPT(b).axe) == Plus.FB[axe] || OPT(b).axe == axe ? 0.07 : 0.025);
+      /* les ingénieurs se partagent entre les recherches en cours */
+      const nb = Math.max(1, S.rch.length);
+      for (const b of findB('bur')) k *= 1 - (OPT(b).eng / nb) * (Plus.famA(OPT(b).axe) == Plus.FB[axe] || OPT(b).axe == axe ? 0.07 : 0.025);
       return Math.max(0.3, k);
     },
     conK = (ty) =>
@@ -19328,7 +19573,7 @@
     [
       'rech',
       'Tu apprends en roulant et en cassant. Au bureau, choisis ce que tu veux mettre au point.',
-      () => home() && spot == 'garage' && S.sv >= 12 && !own(S.tech) && !S.rd && S.done.pin,
+      () => home() && spot == 'garage' && S.sv >= 12 && !own(S.tech) && !S.rch.length && S.done.pin,
     ],
     ['vallee', "Touche « Livraison » pour gagner de l'argent. Le point orange du plan montre où aller.", () => 0],
     ['corps', 'Tire les points jaunes pour dessiner la ligne.', () => bodyEdit()],
@@ -19535,7 +19780,9 @@
           (k) =>
             `<button data-a="part:${k}" aria-pressed="${k == psel}" class="${chg(T, k) ? 'ch' : ''}">${epn(T, k)}${T === EP ? `<i>${k == 'carter' ? (D0().en > 2 ? SET.en.u(D0().en) : D0().en ? SET.em.u(D0().em) : arcName(D0())) : ((q) => (q ? (absent(q, D0()) ? 'aucun' : SET[q].u(D0()[q])) : ''))(T[k][1].find((q) => MK.includes(q) && okKey(S.ty, q)) || partKeys(T, k)[0])}</i>` : ''}</button>`,
         )
-        .join('')}</div>`;
+        .join(
+          '',
+        )}</div>${vagR(S.ty) && psel == null ? `<p class="s c">${vagR(S.ty)} réglages de plus s'ouvrent après ${S.sat[S.ty] || 0 ? 'trois clients contents' : 'un client content'}. <button class="lien" data-a="vgall">Tout montrer</button></p>` : ''}`;
   let prsH = '';
   const parsK = (T) => {
       const ks = partKeys(T, psel).filter((k) => k != 'cf' && k != 'dt'),
@@ -19711,12 +19958,12 @@
     tbr = null;
   const treeUI = () => {
     rdTick();
-    const rd = S.rd,
+    const plein = S.rch.length >= rPl(),
       T = Plus.TREE,
-      sel1 = tsel && T[tsel] ? tsel : rd?.id || Object.keys(T).find((k) => rOk(k)) || null,
+      sel1 = tsel && T[tsel] ? tsel : S.rch[0]?.id || Object.keys(T).find((k) => rOk(k)) || null,
       q = sel1 && T[sel1],
-      st = (k) => (S.tech[k] || S.libre ? 'done' : rd?.id == k ? 'run' : rOk(k) ? (S.sv >= T[k][2] ? 'can' : 'open') : 'lock');
-    return `<div class="sv"><b>${num(S.sv, S.sv % 1 ? 1 : 0)}</b> ${S.libre ? 'de savoir' : `sur ${num(SVM / 1000, 0)}\u00a0000`}${rd ? `<span>${T[rd.id][1]} : <b class="rdt">${chr9(rd.end - S.t)}</b></span>` : '<span>rien en cours</span>'}</div>${rd ? `<div class="pb"><div class="rdb" style="width:${100 - ((rd.end - S.t) / rd.dur) * 100}%"></div></div>` : ''}${S.sv >= SVM && !S.libre ? '<p class="s bad">Carnet plein : ce que tu apprends maintenant est perdu.</p>' : ''}${(() => {
+      st = (k) => (S.tech[k] || S.libre ? 'done' : rEn(k) ? 'run' : rOk(k) ? (S.sv >= T[k][2] ? 'can' : 'open') : 'lock');
+    return `<div class="sv"><b>${num(S.sv, S.sv % 1 ? 1 : 0)}</b> ${S.libre ? 'de savoir' : `sur ${num(SVM / 1000, 0)}\u00a0000`}${S.libre ? '' : `<span>${S.rch.length} recherche${S.rch.length > 1 ? 's' : ''} sur ${rPl()}</span>`}</div>${S.rch.map((q) => `<button class="rdl" data-a="tsel:${q.id}"><span>${T[q.id][1]}</span><b class="rdt" data-rd="${q.id}">${chr9(q.end - S.t)}</b><i class="pb"><i class="rdb" data-rd="${q.id}" style="width:${100 - ((q.end - S.t) / q.dur) * 100}%"></i></i></button>`).join('')}${S.sv >= SVM && !S.libre ? '<p class="s bad">Carnet plein : ce que tu apprends maintenant est perdu.</p>' : ''}${(() => {
       const b0 = tbr || (sel1 ? T[sel1][0] : 'arc'),
         f0 = Plus.FB[b0],
         prete = (b) => Object.keys(T).some((k) => T[k][0] == b && st(k) == 'can'),
@@ -19744,7 +19991,7 @@
                 .map((d) => {
                   const N = M.filter((k) => D(k) == d).sort((a, b) => T[a][2] - T[b][2]);
                   return N.length
-                    ? `<div class="rk">${N.map((k) => `<button data-a="tsel:${k}" class="${st(k)}" aria-pressed="${k == sel1}">${Plus.vuT(k, S) ? T[k][1] : '? ? ?'}${st(k) == 'done' ? '' : `<i>${T[k][2]}</i>`}</button>`).join('')}</div>`
+                    ? `<div class="rk">${N.map((k) => `<button data-a="tsel:${k}" ${rEn(k) ? `data-rd="${k}"` : ''} class="${st(k)}" aria-pressed="${k == sel1}">${Plus.vuT(k, S) ? T[k][1] : '? ? ?'}${st(k) == 'done' ? '' : `<i>${T[k][2]}</i>`}</button>`).join('')}</div>`
                     : '';
                 })
                 .join('')}</div></div>`
@@ -19758,17 +20005,19 @@
           ? `<div class="fiche solo"><h3>${q[1]}<span>${S.tech[sel1] ? 'acquis' : q[2] + ' de savoir'}</span></h3><p>${q[6]}</p>${
               S.tech[sel1] || S.libre
                 ? ''
-                : rd?.id == sel1
-                  ? `<p class="s">En cours de mise au point, encore <b class="rdt">${chr9(rd.end - S.t)}</b></p>`
+                : rEn(sel1)
+                  ? `<p class="s">En cours de mise au point, encore <b class="rdt" data-rd="${sel1}">${chr9(rEn(sel1).end - S.t)}</b></p>`
                   : rOk(sel1)
                     ? btn(
                         'res:' + sel1,
-                        rd
-                          ? 'Une recherche est déjà en cours'
+                        plein
+                          ? rPl() > 1
+                            ? 'Toutes les places sont prises'
+                            : 'Une recherche est déjà en cours'
                           : S.sv < q[2]
                             ? 'Il manque ' + num(q[2] - S.sv, 0) + ' de savoir'
                             : `Mettre au point<i>${chr9(rTime(sel1))}</i>`,
-                        { go: 1, off: !!rd || S.sv < q[2] },
+                        { go: 1, off: plein || S.sv < q[2] },
                       )
                     : `<p class="s"><b>${
                         S.stage < q[5]
@@ -19860,7 +20109,7 @@
       const e = S.eng;
       if (sub == 'types') return types();
       if (!S.frame)
-        return `<h2>Il te faut un ${S.ty == 'velo' ? 'vélo' : 'châssis'}</h2><p>Tes réglages et tes post-it sont gardés.</p><div class="row">${btn('frame', (S.ty == 'velo' ? "Vélo d'occasion" : 'Châssis nu de ' + TN[S.ty].toLowerCase()) + `<i>${eur(FRAME[S.ty])}</i>`, { go: 1, off: S.money < FRAME[S.ty] })}${S.money < 90 ? btn('frame0', 'Vélo de la déchetterie, gratuit, moteur usé') : ''}</div>${((L) => (L.length ? `<h4 class="alb">Ou reprendre</h4><div class="tiles">${L.map((p) => `<button data-a="unpark:${pid(p)}"><img src="${pix9(p)}" alt=""><b>${esc(vname(p))}</b><span>${p.frame.pv ? 'collection' : p.frame.rep ? 'client' : km(p.frame.km)}</span></button>`).join('')}</div>` : ''))(S.park.filter((p) => p.frame.ty == S.ty && !p.out && !p.fs))}`;
+        return `<h2>Il te faut un ${S.ty == 'velo' ? 'vélo' : 'châssis'}</h2><p>Tes réglages et tes post-it sont gardés.</p><div class="row">${btn('frame', (S.ty == 'velo' ? "Vélo d'occasion" : 'Châssis nu de ' + TN[S.ty].toLowerCase()) + `<i>${eur(frC(S.ty))}</i>`, { go: 1, off: S.money < frC(S.ty) })}${S.money < 90 ? btn('frame0', 'Vélo de la déchetterie, gratuit, moteur usé') : ''}</div>${((L) => (L.length ? `<h4 class="alb">Ou reprendre</h4><div class="tiles">${L.map((p) => `<button data-a="unpark:${pid(p)}"><img src="${pix9(p)}" alt=""><b>${esc(vname(p))}</b><span>${p.frame.pv ? 'collection' : p.frame.rep ? 'client' : km(p.frame.km)}</span></button>`).join('')}</div>` : ''))(S.park.filter((p) => p.frame.ty == S.ty && !p.out && !p.fs))}`;
       if (busy()) return `<p>${busy()}</p>${wait()}`;
       if (e?.todo.length)
         return `<p class="c">Touche les pièces qui flottent, dans l'ordre que tu veux.</p><div class="pb"><div style="width:${100 - (e.todo.length / ORDER.length) * 100}%"></div></div><div class="strip">${e.todo.map((k) => btn('mount:' + k, 'Poser ' + pnm(k))).join('')}</div>`;
@@ -19989,7 +20238,7 @@
       return (
         (bd ? `<p class="bad c">En panne : ${CAS({ broken: bd, en: S.eng.set.en })}. Démonte pour remplacer la pièce.</p>` : '') +
         deck([
-          `<div class="fiche"><h3>Route de campagne<span>gratuite</span></h3><p>${l && l.id == e.id ? `Dernier essai : ${Math.round(l.vmax)} km/h maxi${l.hill ? ', ' + Math.round(l.hill) + ' au plus dur de la côte' : ''}${l.c ? ', ' + l.c : ''}.` : "Un tour avec du plat, des virages et la côte. Pour découvrir ce qu'elle vaut."}</p>${btn('ride', 'Prendre la route', { go: 1 })}</div>`,
+          `<div class="fiche"><h3>Route de campagne<span>gratuite</span></h3><p>${l && l.id == e.id ? `Dernier essai : ${Math.round(l.vmax)} km/h maxi${l.hill ? ', ' + Math.round(l.hill) + ' au plus dur de la côte' : ''}${l.c ? ', ' + l.c : ''}.${l.mv ? ` ${kgT(l.mv.kg)}, ${l.mv.db} dB, confort ${num(l.mv.cf, 1)} sur 10.` : ''}` : "Un tour avec du plat, des virages et la côte. Pour découvrir ce qu'elle vaut."}</p>${btn('ride', 'Prendre la route', { go: 1 })}</div>`,
           piUI(),
           `<div class="fiche"><h3>La vallée<span>${S.st.liv || 0} livraisons</span></h3><p>Conduite libre, huit lieux, et tes modèles vendus dans la circulation.</p>${btn('roam', 'Se balader', { go: 1, off: bd })}</div>`,
           ...jobs().map(
@@ -20056,7 +20305,7 @@
                       !nrNo(c, p.eng.set),
                   )
                 : null;
-            return `<div class="fiche bon"><h3>${c.n}<span>${c.nr ? nrB(c.nr.k, '', 'ico') : ''}${eur(c.pay)}</span></h3>${c.mem ? `<p class="ok"><b>Habitué, déjà ${c.mem} achat${c.mem > 1 ? 's' : ''} chez toi.</b></p>` : c.rec ? `<p class="ok"><b>Vient de la part de ${esc(c.rec)}.</b></p>` : ''}<p>« ${c.t}${c.nr?.t ? ' ' + c.nr.t : ''} »</p>${(S.stage > 1 && nrConnu().length > 1) || c.nr ? nrTx(c) : ''}<p class="s"><b>${TN[c.ty]}, ${km(c.km)}${c.load > 14 ? ', ' + c.load + ' kg' : ''}${c.wx ? ', sur la neige' : ''}${c.conso ? ', moins de ' + num(c.conso, 1) + ' L aux 100' : ''}${c.ray ? ', ' + c.ray + ' km par ' + (c.nr.k == 'el' ? 'charge' : 'plein') : ''}</b>${c.gen ? `<br>Il attend ${c.flat ? c.flat + ' km/h au plat' : ''}${c.flat && c.hill ? ' et ' : ''}${c.hill ? c.hill + ' km/h en côte' : ''}.` : ''}</p>${btn('sell:' + k, ok ? `Livrer la V${S.eng.id}<i>${km(S.eng.km)}</i>` : c.ty != S.ty ? 'Il veut ' + unT(c.ty) : no9 ? 'Le tien est ' + NRN[NRJ(S.eng.set)][1] + ", il n'en veut pas" : 'Rien de prêt', { go: ok, off: !ok })}${pk9 ? btn('unpark:' + pid(pk9), 'Sortir ' + esc(vname(pk9)) + ', qui peut lui convenir', { c: 'wide' }) : ''}${c.gen ? `<div class="row mini">${btn('nope:' + k, 'Décliner')}${tec('nego') && !c.hag ? btn('hag:' + k, 'Négocier') : ''}</div>` : ''}</div>`;
+            return `<div class="fiche bon"><h3>${c.n}<span>${c.nr ? nrB(c.nr.k, '', 'ico') : ''}${eur(c.pay)}</span></h3>${c.pr ? `<p class="prf"><b>${Plus.PRO[c.pr].n}</b></p>` : ''}${c.his ? `<p class="ok"><b>Habitué. ${Plus.HIS[c.his[0]].t}, ${c.his[1] + 1} sur ${Plus.HIS[c.his[0]].c.length}.</b></p>` : c.mem ? `<p class="ok"><b>Habitué, déjà ${c.mem} achat${c.mem > 1 ? 's' : ''} chez toi.</b></p>` : c.rec ? `<p class="ok"><b>Vient de la part de ${esc(c.rec)}.</b></p>` : ''}<p>« ${c.t}${c.nr?.t ? ' ' + c.nr.t : ''} »</p>${(S.stage > 1 && nrConnu().length > 1) || c.nr ? nrTx(c) : ''}<p class="s"><b>${TN[c.ty]}, ${km(c.km)}${c.load > 14 ? ', ' + c.load + ' kg' : ''}${c.wx ? ', sur la neige' : ''}${c.conso ? ', moins de ' + num(c.conso, 1) + ' L aux 100' : ''}${c.ray ? ', ' + c.ray + ' km par ' + (c.nr.k == 'el' ? 'charge' : 'plein') : ''}</b></p>${besUI(c, rd)}${btn('sell:' + k, ok ? `Livrer la V${S.eng.id}<i>${km(S.eng.km)}</i>` : c.ty != S.ty ? 'Il veut ' + unT(c.ty) : no9 ? 'Le tien est ' + NRN[NRJ(S.eng.set)][1] + ", il n'en veut pas" : 'Rien de prêt', { go: ok, off: !ok })}${pk9 ? btn('unpark:' + pid(pk9), 'Sortir ' + esc(vname(pk9)) + ', qui peut lui convenir', { c: 'wide' }) : ''}${c.gen ? `<div class="row mini">${btn('nope:' + k, 'Décliner')}${tec('nego') && !c.hag ? btn('hag:' + k, 'Négocier') : ''}</div>` : ''}</div>`;
           }),
           ...(S.stage > 2 && S.facs?.length ? ctrCards() : []),
           ...sold.filter((q) => q[0]).map((q) => q[1]),
@@ -20195,9 +20444,14 @@
             ? terCard() +
               remCard() +
               agrUI().replace('class="fiche"', 'class="fiche solo"') +
-              (q
-                ? `<div class="fiche solo"><h3>${q[0]}<span>${eur(q[1])}</span></h3><p>${q[2]}</p>${ok ? btn('stage', "S'agrandir", { go: S.money >= q[1], off: S.money < q[1] }) + (S.money < q[1] ? `<p class="d s">Il manque ${eur(q[1] - S.money)}.</p>` : '') : `<p class="bad">${q[4]}</p>`}</div>`
-                : '<p class="c">Ton usine est à son maximum. Reste à la remplir.</p>')
+              (n == 4 && CHA[S.cha | 0]
+                ? ((c) =>
+                    `<div class="fiche solo"><h3>${c[0]}<span>${eur(c[1])}</span></h3><p class="s">Chantier ${(S.cha | 0) + 1} sur 4 vers la voiture. Ensuite : ${[...CHA.slice((S.cha | 0) + 1).map((x) => x[0].toLowerCase()), "l'atelier automobile"].join(', ')}.</p><div class="pb"><div style="width:${((S.cha | 0) / 4) * 100}%"></div></div><p>${c[2]}</p>${btn('stage', 'Lancer le chantier', { go: S.money >= c[1], off: S.money < c[1] })}${S.money < c[1] ? `<p class="d s">Il manque ${eur(c[1] - S.money)}.</p>` : ''}</div>`)(
+                    CHA[S.cha | 0],
+                  )
+                : q
+                  ? `<div class="fiche solo"><h3>${q[0]}<span>${eur(q[1])}</span></h3><p>${q[2]}</p>${ok ? btn('stage', "S'agrandir", { go: S.money >= q[1], off: S.money < q[1] }) + (S.money < q[1] ? `<p class="d s">Il manque ${eur(q[1] - S.money)}.</p>` : '') : `<p class="bad">${q[4]}</p>`}</div>`
+                  : '<p class="c">Ton usine est à son maximum. Reste à la remplir.</p>')
             : deck(items(SG.achats == 'trav' ? 1 : 0)))
       );
     },
@@ -21379,6 +21633,13 @@
     sav1: (x) => sav(x, 1),
     sav0: (x) => sav(x, 0),
     stage: nextStage,
+    vgall() {
+      S.vg = 1;
+      Snd.fx('tap');
+      say('Tous les réglages sont là.', 1);
+      save();
+      draw();
+    },
     ty: setType,
     park: parkIt,
     unpark: (x) => unpark(+x),
@@ -22850,9 +23111,10 @@
         S.rep0 = S.rep;
       }
     }
-    if (S.rd) {
+    if (S.rch.length) {
       rdTick();
-      if (S.t > S.rd.end) rdEnd();
+      const f9 = S.rch.find((q) => S.t > q.end);
+      if (f9) rdEnd(f9.id);
     }
     if (S.prest && S.t > S.prest.end) {
       if (S.prest.o) lendBack();

@@ -56,10 +56,10 @@ const Terrain = (() => {
     bur: {
       n: "Bureau d'études",
       s: [2, 2],
-      c: 110000,
+      c: 32000,
       up: 30,
-      max: 2,
-      d: 'Tu embauches des ingénieurs et tu choisis leur domaine : les recherches y vont bien plus vite.',
+      max: 4,
+      d: 'Un labo de recherche. Chaque bureau mène une recherche de plus en même temps que les autres, deux à partir de quatre ingénieurs, et va plus vite dans son domaine.',
     },
     des: {
       n: 'Studio de design',

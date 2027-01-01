@@ -1700,8 +1700,233 @@ const Plus = (() => {
     if (f.en) f.g = Sim.tt({ velo: 14, mob: 10, moto: 7.5, auto: 6.5 }, ty, 'g') * (a.f == 'hill' ? 1.15 : 0.95);
     return f;
   }
-  function* client(ty, T, rep, tr) {
-    const A = AR.filter((a) => a.ty.split(' ').includes(ty) && (!a.need || T[a.need]));
+  /* ---- ce qui compte vraiment pour celui qui passe la porte. Les profils se contredisent : aucune machine ne plaît à tous ----
+     pq : combien il paie, kq : la distance, vq : la part de vitesse qu'il garde, l : poids dans le tirage */
+  const LEG = ['velo', 'mob', 'moto', 'auto', 'sup', 'mono', 'bug', 'quad', 'scoot', 'side', 'trip'];
+  const PRO = {
+    presse: {
+      n: 'Pressé',
+      l: 1.3,
+      pq: 1.12,
+      kq: 0.6,
+      vq: 1.04,
+      ok: () => 1,
+      t: [
+        'Le reste, je ne regarde même pas. La vitesse, oui.',
+        "J'ai un pari à gagner avec mon beau-frère. Il roule vite, mon beau-frère.",
+        'Si on me double, je vous la ramène.',
+        'Elle peut être bruyante, raide et laide. Pas lente.',
+        'Je paie pour arriver avant les autres, pas pour le voyage.',
+        "J'ai chronométré la précédente. Je ne dirai pas le temps, j'ai honte.",
+      ],
+    },
+    leger: {
+      n: 'Léger',
+      l: 1,
+      pq: 1.08,
+      kq: 0.8,
+      vq: 0.9,
+      ok: (ty) => LEG.includes(ty),
+      t: [
+        ['Le soir, je la porte sur mon dos, deux étages. Chaque kilo compte.', 'velo'],
+        'Je la charge seule sur une remorque. Plus elle est légère, mieux je me porte.',
+        ['Je la pousse à la main dans une cour pavée. Enlevez tout ce qui ne sert à rien.', 'velo mob moto scoot trip side quad'],
+        'Je prends le bac, et le passeur pèse tout. Il fait payer au kilo.',
+        "Un pont de bois, un vieux pont. Je préfère ne pas faire l'expérience.",
+        'Mon ancienne était une enclume. Faites-moi une plume.',
+      ],
+    },
+    calme: {
+      n: 'Silencieux',
+      l: 1,
+      pq: 1.1,
+      kq: 1,
+      vq: 0.92,
+      ok: () => 1,
+      t: [
+        'Je pars à quatre heures du matin et les voisins ont déjà signé une pétition.',
+        'Je photographie des chevreuils. Ils ont de bonnes oreilles.',
+        "Le petit dort enfin. Si vous le réveillez, c'est vous qui venez le bercer.",
+        "J'habite en face du cimetière. Un peu de respect.",
+        'Je veux entendre les oiseaux, et la radio. Dans cet ordre.',
+        'Dans ma rue, le maire a mis un micro. Il note tout.',
+      ],
+    },
+    doux: {
+      n: 'Confort',
+      l: 1,
+      pq: 1.1,
+      kq: 1,
+      vq: 0.9,
+      ok: (ty) => ty != 'mono',
+      t: [
+        'Le médecin a dit : plus de secousses. Je vous transmets.',
+        'Je transporte des œufs. Vous voyez le problème.',
+        "La dernière m'a fait tomber un plombage.",
+        ['Ma mère monte avec moi. Elle a quatre-vingt-deux ans et elle donne son avis.', 'moto auto side util camp bus sup'],
+        'Après une heure, je veux encore sentir mes mains.',
+        "Je livre des gâteaux de mariage. À l'arrivée, il faut qu'ils aient encore trois étages.",
+      ],
+    },
+    costaud: {
+      n: 'Increvable',
+      l: 1.1,
+      pq: 1.16,
+      kq: 1.9,
+      vq: 0.9,
+      ok: () => 1,
+      t: [
+        "Je n'ai pas de garage, pas d'outils, et aucune envie d'apprendre.",
+        'Je la veux pour dix ans. Après, on verra pour la suivante.',
+        "Mon père a gardé la sienne trente ans. J'ai une réputation à tenir.",
+        'Peu importe sa vitesse. Le jour où elle me laisse en plan, je change de crèmerie.',
+        'Là où je vais, le premier mécanicien est à deux jours de marche.',
+        "Je ne fais pas l'entretien. Je vous le dis tout de suite, comme ça c'est dit.",
+      ],
+    },
+    sobre: {
+      n: 'Économe',
+      l: 0.9,
+      pq: 1.08,
+      kq: 1.2,
+      vq: 0.88,
+      ok: () => 1,
+      t: [
+        "J'ai fait le compte : la précédente a bu le prix d'une vache.",
+        "La pompe est à vingt kilomètres. J'aimerais y aller moins souvent.",
+        'Je note chaque plein dans un cahier depuis 1971.',
+        "Une goutte, c'est une goutte. Et mille gouttes, c'est un plein.",
+        'Le pompiste connaît mon prénom. Ça doit cesser.',
+      ],
+    },
+    budget: {
+      n: 'Petit budget',
+      l: 1.1,
+      pq: 0.6,
+      kq: 0.7,
+      vq: 0.78,
+      ok: (ty) => !['sup', 'mono'].includes(ty),
+      t: [
+        "J'ai cassé la tirelire. Il y avait surtout des boutons.",
+        "Je n'ai pas beaucoup, mais je paie tout de suite.",
+        'Du simple, du solide, du pas cher. Deux sur trois, ça me va.',
+        "Elle n'a pas besoin d'être belle. Elle a besoin d'être dans mes moyens.",
+        "C'est mon premier salaire. Il est petit.",
+        'Gardez le chrome pour les autres.',
+      ],
+    },
+    neige: {
+      n: 'Hiver',
+      l: 0.7,
+      pq: 1.14,
+      kq: 0.9,
+      vq: 0.88,
+      ok: (ty, T) => !!T.gom && ty != 'velo' && ty != 'mono' && ty != 'sup',
+      t: [
+        'Chez moi, la neige reste cinq mois. Le facteur, lui, ne reste pas.',
+        "L'an dernier, on m'a retrouvé au printemps. Presque.",
+        "Le chasse-neige passe après moi. C'est tout le problème.",
+        'De la glace le matin, de la neige le soir, et du travail entre les deux.',
+      ],
+    },
+  };
+  /* ---- les habitués : chaque visite est un chapitre. q : ce qui compte ce jour-là ---- */
+  const HIS = [
+    {
+      t: 'Le petit grandit',
+      c: [
+        ['doux', "Mon fils a neuf ans et il monte derrière moi. Sa mère m'a dit une seule chose : doucement."],
+        ['budget', 'Le petit a seize ans. Il veut la sienne. Son compte en banque a seize ans aussi.'],
+        ['presse', "Il s'est inscrit à une course sans me le dire. Je suis furieux. Faites-la rapide."],
+        ['costaud', "Il part faire le tour du pays. Je dors mieux si je sais qu'elle ne s'arrête pas."],
+      ],
+      f: 'est rentré de son tour du pays, sans une panne. Son père raconte ça à tout le marché.',
+    },
+    {
+      t: 'La boutique',
+      c: [
+        ['budget', "J'ouvre ma boutique lundi. J'ai trois clients et un emprunt."],
+        ['calme', 'Ça marche ! Je livre avant le lever du jour maintenant, et la rue dort encore.'],
+        ['sobre', "Je fais quatre tournées par jour. L'essence mange mon bénéfice."],
+        ['costaud', "J'embauche. Celle-là, ce sera pour mon employé, et il n'est pas tendre."],
+      ],
+      f: 'ouvre une deuxième boutique. Sur la devanture, il y a une de tes machines.',
+    },
+    {
+      t: 'Le vieux rival',
+      c: [
+        ['presse', "Gérard m'a battu dimanche. Devant tout le monde. Devant ma sœur."],
+        ['leger', "J'ai regagné trois secondes. Il en manque deux. Enlevez du poids."],
+        ['neige', "Il me défie sur la neige, maintenant. Il croit que j'ai peur."],
+        ['presse', 'Dernière manche. Après ça, on se serre la main. Ou pas.'],
+      ],
+      f: 'a battu Gérard. Ils mangent ensemble tous les dimanches, maintenant.',
+    },
+    {
+      t: 'Le grand voyage',
+      c: [
+        ['costaud', "J'ai tracé une ligne sur la carte. Elle traverse quatre pays. Il me faut du sérieux."],
+        ['leger', 'Le prochain départ se fait en bateau, puis en barque. On la portera à deux.'],
+        ['doux', "J'ai le dos cassé par les pistes, mais j'y retourne. Avec des ressorts, cette fois."],
+        ['sobre', 'Le désert. Deux stations en mille kilomètres, et une des deux ment.'],
+      ],
+      f: 'a envoyé une carte postale du bout du monde. Ta machine est dessus, avec un chameau.',
+    },
+    {
+      t: 'Les oiseaux',
+      c: [
+        ['calme', 'Je compte les oiseaux du marais. À chaque fois que je démarre, il y en a moins.'],
+        ['leger', "Le marais est mou. Ce qui est lourd y reste. J'y ai déjà laissé une botte."],
+        ['calme', "La grue cendrée est revenue. Une seule. Encore moins de bruit, s'il vous plaît."],
+        ['neige', "Je les suis l'hiver, maintenant. Dans la neige, et sur la pointe des roues."],
+      ],
+      f: 'a compté deux cents grues cet hiver. La réserve porte le nom de ton garage sur un petit panneau.',
+    },
+    {
+      t: 'La retraite',
+      c: [
+        ['doux', 'Je prends ma retraite vendredi. Je ne veux plus jamais être secoué.'],
+        ['sobre', 'La pension est petite. Le réservoir aussi, du coup.'],
+        ['calme', 'Je vais à la pêche. Les poissons ne supportaient pas la précédente.'],
+        ['presse', "Je m'ennuie. Voilà, c'est dit. Refaites-moi quelque chose de dangereux."],
+      ],
+      f: "a pris un contrôle de vitesse, à soixante-dix ans. Il l'a fait encadrer.",
+    },
+  ];
+  const COUL = [
+    ['rouge', [0, 6]],
+    ['bleue', [1, 7]],
+    ['verte', [2, 9]],
+    ['jaune ou orange', [3, 8]],
+    ['noire', [4]],
+    ['blanche', [5]],
+  ];
+  const tirePro = (ty, T) => {
+    if (Math.random() < 0.1) return null;
+    const L = Object.keys(PRO).filter((k) => PRO[k].ok(ty, T));
+    let x = Math.random() * L.reduce((q, k) => q + PRO[k].l, 0);
+    for (const k of L) if ((x -= PRO[k].l) <= 0) return k;
+    return L[0];
+  };
+  /* ce qu'il refuse : la mesure, la limite et le sens. 'kg', 'db' au plus, 'cf' au moins */
+  const MES = {
+    kg: (ty, s) => Sim.poids(ty, s),
+    db: (ty, s) => Sim.bruit(ty, s),
+    cf: (ty, s) => Sim.confort(ty, s),
+  };
+  const manque = (c, s) =>
+    Object.keys(MES).filter((k) => c[k] != null && (k == 'cf' ? MES.cf(c.ty, s) < c.cf - 0.001 : MES[k](c.ty, s) > c[k] + 0.001));
+  function* client(ty, T, rep, tr, his) {
+    let pr = his ? his.q : tirePro(ty, T);
+    if (pr && !PRO[pr].ok(ty, T)) pr = 'costaud';
+    const Q9 = pr ? PRO[pr] : { pq: 1, kq: 1, vq: 0.95 };
+    let A = AR.filter(
+      (a) =>
+        a.ty.split(' ').includes(ty) &&
+        (!a.need || T[a.need]) &&
+        (!pr || ((a.sport || a.km[1] < 200) && !['tond', 'bug'].includes(ty) ? pr == 'presse' || pr == 'leger' : !a.eco && !a.wx)),
+    );
+    if (!A.length) A = AR.filter((a) => a.ty.split(' ').includes(ty) && (!a.need || T[a.need]));
     let best = null,
       a,
       w9;
@@ -1709,42 +1934,89 @@ const Plus = (() => {
       a = best ? best.a : pick(A);
       if (!best) w9 = wish(a, T, tr);
       const load = best ? best.load : Math.round(rand(...a.load) * (ty == 'velo' ? 0.7 : 1)),
-        km = best ? best.km : Math.round(rand(...a.km) / 50) * 50,
-        s = trial(ty, T, a, w9?.k);
+        km = best ? best.km : Math.max(50, Math.round((rand(...a.km) * Q9.kq) / 50) * 50),
+        wx = a.wx || (pr == 'neige' ? { sn: 0.75 } : null),
+        s = trial(ty, T, wx == a.wx ? a : { ...a, wx }, w9?.k);
+      if (!s.en) {
+        /* la machine d'essai va dans son sens : la demande reste faisable, mais serrée */
+        if (pr == 'calme') {
+          s.ke = 2;
+          s.r = Math.round((s.r * rand(0.78, 0.95)) / 50) * 50;
+        }
+        if (pr == 'doux' || pr == 'sobre') s.r = Math.round((s.r * rand(0.74, 0.92)) / 50) * 50;
+        if (pr == 'presse') s.r = Math.round((s.r * rand(1, 1.14)) / 50) * 50;
+        if (pr == 'leger') {
+          s.f = Math.max(1, s.f - Math.round(rand(0, 3)));
+          s.cc = Math.round(s.cc * rand(0.55, 0.85));
+        }
+      }
+      if (pr == 'doux') s.sp = rand(2, 4) | 0;
       s.d = Math.max(1, Math.min(10, Sim.hard(s.su, s.nc)));
-      const o = yield* Sim.useG(ty, s, Sim.fresh(), Sim.ROUTE[a.r], load, km * 0.3, a.wx);
+      const o = yield* Sim.useG(ty, s, Sim.fresh(), Sim.ROUTE[a.r], load, km * 0.3, wx);
       yield;
       if (
         o.broken ||
         Math.max(...Object.values(o.w)) > 0.27 ||
-        (a.f != 'flat' && o.hill < REF[ty][1] * (Sim.TYPES[ty].b ? (a.r == 'chemin' ? 0.05 : 0.3) : a.r == 'chemin' || a.req ? 0.3 : 0.55)) ||
-        (a.f != 'hill' && o.flat < REF[ty][0] * (Sim.TYPES[ty].b ? 0.5 : 0.72))
+        (a.f != 'flat' &&
+          o.hill < REF[ty][1] * Math.min(1, Q9.vq) * (Sim.TYPES[ty].b ? (a.r == 'chemin' ? 0.05 : 0.3) : a.r == 'chemin' || a.req ? 0.3 : 0.55)) ||
+        (a.f != 'hill' && o.flat < REF[ty][0] * Math.min(1, Q9.vq) * (Sim.TYPES[ty].b ? 0.5 : 0.72))
       )
         continue;
-      const v = a.eco ? -o.conso : a.f == 'flat' ? o.flat : a.f == 'hill' ? o.hill : o.flat + o.hill * 1.4;
-      if (!best || v > best.v) best = { v, a, load, km, o, w: w9 };
+      const v =
+        pr == 'leger'
+          ? -Sim.poids(ty, s)
+          : pr == 'calme'
+            ? -Sim.bruit(ty, s)
+            : pr == 'doux'
+              ? Sim.confort(ty, s)
+              : a.eco || pr == 'sobre'
+                ? -o.conso
+                : a.f == 'flat'
+                  ? o.flat
+                  : a.f == 'hill'
+                    ? o.hill
+                    : o.flat + o.hill * 1.4;
+      if (!best || v > best.v) best = { v, a, load, km, o, w: w9, s, wx };
     }
     if (!best) return null;
     a = best.a;
     const R = REF[ty],
-      c = { ty, gen: 1, n: who(pick(a.j)), t: pick(a.t), route: a.r, load: best.load, km: best.km };
-    if (a.f != 'hill') c.flat = Math.floor(best.o.flat * 0.95);
-    if (a.f != 'flat') c.hill = Math.floor(best.o.hill * 0.93);
+      c = {
+        ty,
+        gen: 1,
+        n: his ? his.n : who(pick(a.j)),
+        t: his
+          ? his.t
+          : (pr && Math.random() < 0.45 ? '' : pick(a.t) + ' ') +
+            (pr ? pick(Q9.t.filter((x) => !x.pop || x[1].split(' ').includes(ty)).map((x) => (x.pop ? x[0] : x))) : ''),
+        route: a.r,
+        load: best.load,
+        km: best.km,
+      };
+    c.t = c.t.trim();
+    if (pr) c.pr = pr;
+    if (a.f != 'hill') c.flat = Math.floor(best.o.flat * 0.95 * Q9.vq);
+    if (a.f != 'flat') c.hill = Math.floor(best.o.hill * 0.93 * Q9.vq);
+    if (pr == 'leger') c.kg = +(Sim.poids(ty, best.s) * 1.015).toFixed(Sim.poids(ty, best.s) < 100 ? 1 : 0);
+    if (pr == 'calme') c.db = Math.ceil(Sim.bruit(ty, best.s) + 1);
+    if (pr == 'doux') c.cf = Math.max(2, Math.floor((Sim.confort(ty, best.s) - 0.25) * 2) / 2);
+    if (Math.random() < 0.22) c.co = (Math.random() * COUL.length) | 0;
     if (best.w) {
       c.nr = best.w;
       if ('el ai va'.includes(best.w.k) && best.w.s && Math.random() < 0.6) c.ray = Math.max(20, Math.floor((best.o.ray * 0.85) / 5) * 5);
     }
-    if (a.wx) c.wx = a.wx;
+    if (best.wx) c.wx = best.wx;
     if (a.req) c.req = a.req;
-    if (a.eco) {
-      c.conso = +(best.o.conso * 1.07).toFixed(1);
-      c.flat = Math.floor(best.o.flat * 0.9);
+    if (a.eco || pr == 'sobre') {
+      c.conso = +(best.o.conso * 1.045).toFixed(1);
+      if (a.eco) c.flat = Math.floor(best.o.flat * 0.9);
     }
-    const d = Math.max((c.flat || 0) / R[0], (c.hill || 0) / R[1]);
+    const d = Math.max((c.flat || 0) / R[0], (c.hill || 0) / R[1]) / Math.min(1, Q9.vq);
     c.pay =
       Math.round(
         (R[3] *
           (0.45 + 0.42 * Math.min(1.7, d) + (0.22 * c.km) / R[2] + (a.wx ? 0.15 : 0) + (a.req ? 0.1 : 0) + (a.eco ? 0.12 : 0)) *
+          Q9.pq *
           (1 + (c.nr?.s ? NRM[c.nr.k] : 0)) *
           (1 + Math.min(0.35, rep * 0.0025))) /
           5,
@@ -1752,6 +2024,6 @@ const Plus = (() => {
     return c;
   }
   const LIV = ['Unie', 'Bandes', 'Deux tons', 'Camouflage', 'Damier', 'Numéro', 'Flammes', 'Dégradé', 'Éclair', 'Liserés', 'Rallye'];
-  return { vuT, TREE, BR, FAM, FB, famA, depth, BIZ, DIV, RN, DX, event, RULE, legal, client, NRK, NRM, NRT, LIV, sr };
+  return { vuT, TREE, BR, FAM, FB, famA, depth, BIZ, DIV, RN, DX, event, RULE, legal, client, PRO, HIS, COUL, manque, MES, NRK, NRM, NRT, LIV, sr };
 })();
 if (typeof module !== 'undefined') module.exports = Plus;

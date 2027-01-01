@@ -54,7 +54,7 @@ with sync_playwright() as p:
     nav('usine');click('fcat:log');click('tool:belt');n0=A("TEST.S.fac.e.length");pg.mouse.move(120,330);pg.mouse.down();[pg.mouse.move(120+i*9,330+i*3) for i in range(12)];pg.mouse.up();print('tapis',A("TEST.S.fac.e.length")-n0);pg.click('#back')
     A("TEST.S.own.hsol=TEST.S.own.hmur=1;TEST.fix();0");T(120);snap('usinepropre')
     # voiture
-    A("TEST.S.fac.n=55;TEST.S.money=400000;TEST.S.own.sol=TEST.S.own.murs=TEST.S.own.mob=1;0");nav('achats');T(2);click('stage');T(3);nav('atelier');click('frame');T(2);part('chas');T(20);snap('chassis');part('tole');T(5);snap('matieres');part('forme');T(40);snap('corps')
+    A("TEST.S.fac.n=55;TEST.S.money=400000;TEST.S.own.sol=TEST.S.own.murs=TEST.S.own.mob=1;0");nav('achats');T(2);click('stage');click('stage');click('stage');click('stage');T(3);nav('atelier');click('frame');T(2);part('chas');T(20);snap('chassis');part('tole');T(5);snap('matieres');part('forme');T(40);snap('corps')
     bx=pg.locator('#pts button').nth(3).bounding_box();print('point',bx);y=A("TEST.S.draft.auto.p[3]");pg.mouse.move(bx['x']+22,bx['y']+22);pg.mouse.down();pg.mouse.move(bx['x']+22,bx['y']+44,steps=4);pg.mouse.up();print('toit',y,A("TEST.S.draft.auto.p[3]"));
     A("TEST.S.draft.auto.p=[.6,.72,1.05,1.12,.8,.7,.52];Object.assign(TEST.S.draft.auto,{cc:1100,c:8.5,r:6000,g:5.2});TEST.rebuild();TEST.draw()");T(20);snap('corps2');click('build');mount();part('peint');click('col:3');T(30);snap('auto')
     nav('essai');click('race');pg.wait_for_timeout(4500);T(2);print('course auto',A("auto(30)"));snap('autoroute');print(A("auto(300)"));pg.wait_for_timeout(100);T(3);print(A("TEST.S.last.race"),A("TEST.S.stage"),A("document.getElementById('but').textContent"))
