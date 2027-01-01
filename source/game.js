@@ -1455,7 +1455,12 @@
   };
 
   const RAPID = ['moto', 'side', 'auto', 'sup', 'mono', 'bug', 'util', 'cam', 'semi', 'quad'],
-    TL9 = { pistev: 2, pistet: 2 };
+    /* longueur d'une course : [nom, secondes visées, prime, tours au moins, jauges] */
+    FOR9 = [
+      ['Sprint', 55, 0.7, 2, 0],
+      ['Course', 160, 1, 3, 1],
+      ['Endurance', 560, 2.6, 5, 2],
+    ];
   for (const t of TYX) {
     ORDERS[t] ??= [];
     const d = Sim.TYPES[t].def;
@@ -1678,13 +1683,23 @@
     return o;
   }
   /* un tour couru par un adversaire, exactement comme il roulera en course, sans la route à l'écran */
-  function tourR(ty, set, tr, sk) {
+  /* le temps qu'il fait pendant ces tours simulés : sec, sauf quand on compare à un vrai tour sous la pluie */
+  let MT9 = [0, 0];
+  const parTemps = (q, f) => {
+    MT9 = [q.wet || 0, q.sn || 0];
+    try {
+      return f();
+    } finally {
+      MT9 = [0, 0];
+    }
+  };
+  function tourR(ty, set, tr, sk, o = null, lance = 0) {
     const T = Roads.trace(tr),
       s = Sim.full(ty, set),
       k = Sim.prep(ty, s),
       e = Sim.start(),
       w = Sim.fresh(),
-      g = Sim.grip(s, 0, 0, T.terre),
+      g = Sim.grip(s, MT9[0], MT9[1], T.terre),
       pi = tr.startsWith('piste') && !T.terre,
       dt = 0.1,
       C = T.cur,
@@ -1692,10 +1707,20 @@
       N = T.N,
       I = (p) => Math.floor(p / T.ds) % N;
     e.te = T.terre;
+    [e.wet, e.sn] = MT9;
     let v = 0,
       p = 6,
       t = 0;
-    while (p < T.L + 6 && t < 700) {
+    /* lance : un tour d'élan d'abord, puis on chronomètre le suivant */
+    const fin = T.L * (lance ? 2 : 1) + (lance ? 0 : 6);
+    let t0 = 0,
+      f0 = 0;
+    if (o) {
+      o.t = [];
+      o.v = [];
+      o.b = [];
+    }
+    while (p < fin && t < 1400) {
       const al = sk * latR(k, g, v, pi),
         bf = freinR(k, s, g, v);
       let lim = 1e9;
@@ -1703,10 +1728,28 @@
         lim = Math.min(lim, Math.sqrt(al / Math.max(0.0015, Math.abs(C[I(p + d)])) + 2 * bf * Math.max(0, d - 5)));
       v = Sim.step(ty, s, w, e, v, H[I(p)], 0, v < lim ? 1 : 0, v > lim * 1.05, dt);
       for (const q in w) w[q] = 0;
+      if (lance && p < T.L && p + v * dt >= T.L) {
+        t0 = t + dt;
+        f0 = e.fuel;
+      }
       p += v * dt;
       t += dt;
+      if (o && (!lance || p >= T.L)) {
+        /* le temps du pas est partagé entre les tronçons traversés */
+        const d = v * dt,
+          b0 = Math.floor(((p - d) % T.L) / 10),
+          b1 = Math.floor((p % T.L) / 10),
+          n = b1 >= b0 ? b1 - b0 + 1 : 1;
+        for (let j = 0; j < n; j++) {
+          const i = b1 >= b0 ? b0 + j : b1;
+          o.t[i] = (o.t[i] || 0) + dt / n;
+          o.v[i] = v;
+          if (v > lim * 1.05) o.b[i] = 1;
+        }
+      }
     }
-    return t;
+    if (o) o.f = e.fuel - f0;
+    return t - t0;
   }
   /* Trois écuries, trois machines à elles. La force vient d'une échelle fixe : elle monte avec tes victoires, pas avec ta machine.
    Des bornes la gardent jouable : jamais plus de 12 % de moteur en plus que toi, jamais mieux pilotée que ce qu'un bon tour permet */
@@ -6314,6 +6357,7 @@
           s.m2 = 'Panne à ' + km(s.km) + ' : ' + CAS(s) + '.';
           s.sav = 1;
           mood(c, -1.5);
+          if (SPO9().cur?.pa) say(spoFin(0, 'un de tes clients est tombé en panne, le contrat est rompu.'), 0, 9000);
           suite(c, 0);
           S.brk[s.broken] = 1;
           know(8);
@@ -6401,7 +6445,11 @@
     D = { th: 0, br: 0, st: 0, keys: {} };
   let EV = null;
   const chS = (t) => (S.ch[t] ??= { div: 0, sais: 1, ev: 0, pts: [0, 0, 0, 0], log: [] }),
-    evt = () => Plus.event(S.ty, chS(S.ty));
+    evt = () => {
+      const v = Plus.event(S.ty, chS(S.ty));
+      v.laps = tours9(S.ty, v.tr, 1);
+      return v;
+    };
   function champ() {
     const v = evt(),
       c = chS(S.ty);
@@ -6678,45 +6726,82 @@
   /* ---------- chronos : seul contre son propre fantôme ---------- */
   let CHR = null; /* circuits de course par véhicule : [nom, victoires pour y entrer, prime] */
   const TRK = (ty) =>
-    ty == 'velo'
+    ({
+      velo: [
+        ['village', 0, 1],
+        ['pistek', 0, 0.9],
+        ['bois', 1, 1.3],
+      ],
+      tond: [
+        ['pistek', 0, 1],
+        ['pisteq', 1, 1.3],
+        ['village', 3, 1.6],
+      ],
+      quad: [
+        ['pisteq', 0, 1],
+        ['pistek', 1, 1.15],
+        ['bois', 3, 1.6],
+      ],
+      bug: [
+        ['pisteq', 0, 1],
+        ['pistet', 2, 1.4],
+        ['plaine', 4, 1.7],
+      ],
+      trac: [
+        ['pisteq', 0, 1],
+        ['pisteo', 2, 1.4],
+      ],
+      util: [
+        ['pisteo', 0, 1],
+        ['col', 1, 1.15],
+        ['pistet', 2, 1.4],
+        ['plaine', 4, 1.6],
+      ],
+    })[ty] ||
+    (['mob', 'scoot', 'trip'].includes(ty)
       ? [
           ['village', 0, 1],
-          ['bois', 1, 1.3],
+          ['pistek', 0, 1],
+          ['bois', 1, 1.25],
+          ['corniche', 3, 1.7],
         ]
-      : ['mob', 'scoot', 'trip', 'tond'].includes(ty)
+      : ['cam', 'bus', 'camp', 'semi'].includes(ty)
         ? [
-            ['village', 0, 1],
-            ['bois', 1, 1.25],
-            ['corniche', 3, 1.7],
+            ['pisteo', 0, 1],
+            ['pistev', 2, 1.4],
+            ['pistel', 5, 1.9],
           ]
         : ty == 'mono' || ty == 'sup'
           ? [
               ['pistev', 0, 1],
               ['pistet', 0, 1.1],
+              ['pisteo', 1, 1.1],
               ['pistel', 3, 1.5],
-              ['col', 1, 0.9],
-              ['plaine', 2, 1],
-              ['corniche', 4, 1.3],
+              ['pistew', 5, 2],
             ]
           : [
               ['col', 0, 1],
               ['village', 0, 0.8],
+              ['pistet', 1, 1.2],
               ['bois', 1, 1.15],
               ['plaine', 2, 1.4],
-              ...(RAPID.includes(ty) ? [['pistet', 3, 1.6]] : []),
               ['corniche', 4, 1.7],
-              ...(RAPID.includes(ty)
-                ? [
-                    ['pistev', 5, 1.9],
-                    ['pistel', 7, 2.3],
-                  ]
-                : []),
-            ];
+              ['pistev', 5, 1.9],
+              ['pistel', 7, 2.3],
+              ['pistew', 9, 2.8],
+            ]);
+  /* combien de tours : on vise une durée, et chaque circuit a la sienne */
+  const forN = () => clamp(S.rf ?? 1, 0, 2),
+    tours9 = (ty, tr, f) => {
+      const T = refT(tr, ty)[1],
+        q = FOR9[f];
+      return clamp(Math.round(q[1] / T), T > 170 ? [2, 2, 4][f] : q[3], 40);
+    };
   const trkOf = (ty) => {
     const L = TRK(ty),
       k = S.trc?.[ty],
       q = L.find((x) => x[0] == k);
-    return q && (S.libre || (S.wins[ty] || 0) >= q[1]) ? q : L.find((x) => x[0] == (ty == 'mono' || ty == 'sup' ? 'pistev' : RACE[ty][3])) || L[0];
+    return q && (S.libre || (S.wins[ty] || 0) >= q[1]) ? q : L[0];
   };
   /* plus les adversaires sont forts, plus la prime monte */
   const primeK = (ty) => 1 + 0.15 * Math.max(0, gri(ty)),
@@ -6724,8 +6809,9 @@
     courseP = (ty) => {
       const [f, a, b] = RACE[ty],
         [tr, , k] = trkOf(ty),
-        p = primeK(ty);
-      return [rdN(f * k), rdN(a * k * p), rdN(b * k * p), tr];
+        z = FOR9[forN()][2],
+        p = primeK(ty) * z;
+      return [rdN(f * k * z), rdN(a * k * p), rdN(b * k * p), tr];
     };
   const TRN = {
       bois: ['Le bois', 'Étroit et sinueux entre les arbres. La reprise compte plus que la vitesse.'],
@@ -6736,6 +6822,10 @@
       pistev: ['Circuit de Corvane', "Large et rapide : une ligne droite de 700 m, puis des courbes à fond. La puissance et l'air décident."],
       pistet: ['Circuit de Vallombre', "Court, en forêt, tout en enchaînements. L'appui, les pneus et les freins font la différence."],
       pistel: ['Grand Prix de Brisco', 'Le plus long, avec du relief. Il faut tout à la fois, et une machine qui tient.'],
+      pistek: ['Karting de la gare', 'Tout petit, tout serré. La reprise et la maniabilité font tout, la vitesse rien.'],
+      pisteo: ['Ovale des routiers', "Immense et large : même un semi-remorque y double. Il faut de l'élan, et des freins qui tiennent."],
+      pisteq: ['La carrière', 'Une piste en terre, avec des montées et des bosses. Les crampons y sont rois.'],
+      pistew: ["L'anneau des Crêtes", 'Presque cinq kilomètres de relief et de courbes rapides. Le circuit que les grosses machines attendaient.'],
       piste: ["Piste d'essai", 'Enrobé neuf. Il faut louer la séance.'],
       pistec: ['Ton circuit', 'Celui que tu as dessiné.'],
     },
@@ -6841,8 +6931,21 @@
     }
   }
   const secs1 = (t) => (t < 60 ? num(t, 1) + ' s' : Math.floor(t / 60) + ':' + num(t % 60, 1).padStart(4, '0'));
+  /* la grille de départ : ton temps contre celui que font les trois machines adverses */
+  const qlOk = (tr) => S.qf && S.qf.ty == S.ty && S.qf.tr == tr && S.qf.id == S.eng?.id;
+  function qualFin(t) {
+    const tr = D.ch.k,
+      G9 = grille(D.ty, S.eng.real, tr, { win: gri(D.ty), div: 0, plus: 0, cc: 0 }),
+      L = G9.map((g) => tourR(D.ty, g.s, tr, g.sk));
+    S.qf = { ty: D.ty, tr, id: S.eng.id, t: Math.round(t * 100) / 100, p: 1 + L.filter((x) => x < t).length };
+    const b = Math.min(...L);
+    return S.qf.p == 1
+      ? 'Pole position, ' + secs1(t) + ', ' + num(b - t, 1) + ' s devant le deuxième. Inscris-toi à la course.'
+      : 'Qualifié ' + S.qf.p + 'e en ' + secs1(t) + ', à ' + num(t - b, 1) + ' s de la pole. Inscris-toi à la course.';
+  }
   function chrFin(full) {
     const q = D.ch;
+    if (q.ql && full) q.qt = qualFin(q.t);
     if (q.gm) World.trash(q.gm);
     if (!full) {
       S.crm = 'Tour abandonné.';
@@ -6970,7 +7073,7 @@
         ...(Sim.car(T) || T == 'moto' ? ['plaine'] : []),
         ...(T == 'velo' ? [] : ['corniche']),
         ...TRK(T)
-          .filter((x) => TL9[x[0]] || x[0] == 'pistel')
+          .filter((x) => x[0].startsWith('piste'))
           .filter((x) => (S.wins[T] || 0) >= x[1] || S.libre)
           .map((x) => x[0]),
         ...(pisOk() ? ['piste'] : []),
@@ -7521,7 +7624,7 @@
         ', ' +
         (EV.laps > 1 ? EV.laps + ' tours.' : 'un tour.')
       : race
-        ? COURSE[S.ty] + (TL9[rc[3]] ? ' : ' + TL9[rc[3]] + ' tours' : ' : un tour') + ', trois adversaires.'
+        ? COURSE[S.ty] + ' : ' + ((n) => (n > 1 ? n + ' tours' : 'un tour'))(tours9(S.ty, rc[3], forN())) + ', trois adversaires.'
         : CHR
           ? 'Le chrono part quand tu démarres.' + (S.gho?.[gkey(CHR.k, S.ty)] ? ' Ton fantôme roule devant toi.' : '')
           : PIS
@@ -7531,9 +7634,9 @@
       ev: EV,
       ow: EV && { r: EV.wx == 'pluie' || EV.wx == 'neige' ? 0.85 : 0, sn: EV.wx == 'neige' ? 1 : 0, n: EV.wx == 'nuit' ? 1 : 0 },
       pi: PIS && { m: {}, t: 0, tx: 0, li: ((p) => (p ? [['V' + p.id, '']] : []))(ver()) },
-      ch: CHR && { k: CHR.k, rec: [], t: 0, n: 0, p: 0, gh: S.gho?.[gkey(CHR.k, S.ty)] },
+      ch: CHR && { k: CHR.k, ql: CHR.ql, rec: [], t: 0, n: 0, p: 0, gh: S.gho?.[gkey(CHR.k, S.ty)] },
       eau: PIS?.eau || 0,
-      laps: CRS?.la || EV?.laps || (PIS ? 2 : (race && TL9[rc[3]]) || 1),
+      laps: CRS?.la || EV?.laps || (PIS ? 2 : (race && tours9(S.ty, rc[3], forN())) || 1),
       conf: 100,
       free: 0,
       ty: S.ty,
@@ -7560,6 +7663,10 @@
       cam: null,
       gear: 0,
       race: race ? { cd: 3.2, r: [], place: 0 } : null,
+      cs: null,
+      ps: null,
+      pit: 0,
+      an: null,
       sm: 0,
     });
     RD.ban.visible = !!race;
@@ -7575,6 +7682,7 @@
     bk.stand.visible = false;
     if (race) {
       D.gb = gabarit(bk);
+      autoc(bk, S.ty);
       D.rp = rc;
       const GR9 = grille(S.ty, e.real, RD.name, {
         win: D.ev ? 0 : gri(S.ty),
@@ -7583,6 +7691,15 @@
         cc: D.ev?.rule == 'cc' ? D.ev.cc : 0,
         sn: D.ev?.wx == 'neige',
       });
+      /* la place sur la grille vient des qualifications */
+      const gap9 = Math.max(3.4, ((bk.L || 3) + 1.4) / 2),
+        po9 = !D.ev && !CRS && qlOk(RD.name) ? S.qf.p : 4,
+        LI9 = [0, 1, 2, 3].filter((j) => j != po9 - 1);
+      D.s = 6 + (4 - po9) * gap9;
+      D.u = po9 % 2 ? 1.4 : -1.4;
+      if (!D.ev && !CRS) S.qf = null;
+      const rf9 = D.ev ? 1 : CRS ? (D.laps > 5 ? 2 : 1) : forN();
+      D.cs = jauge(rf9, e.real, D.laps);
       GR9.forEach((G9, i) => {
         const q = G9.s,
           s = Sim.full(S.ty, q),
@@ -7606,15 +7723,18 @@
           rt: 0.1 + Math.random() * 0.3,
           w: Sim.fresh(),
           e: Sim.start(),
-          p: 6 + (i + 1) * Math.max(3.4, ((bk.L || 3) + 1.4) / 2),
+          p: 6 + (3 - LI9[i]) * gap9,
+          cs: D.cs && { pn: 0, fu: 1, lp: D.cs.lp * rand(0.9, 1.12), lf: D.cs.nf * rand(0.92, 1.1), L: 0 },
           v: 0,
-          u: ([1.3, -1.3, 1.2][i] * RD.HW) / 3,
+          u: LI9[i] % 2 ? -1.4 : 1.4,
           u0: ([1.1, -0.6, 0.4][i] * RD.HW) / 3,
           id: i,
         });
       });
     }
     D.e.te = RD.terre ? 1 : 0;
+    /* les qualifications se courent au sec, pour que la comparaison soit juste */
+    if (CHR?.ql) D.ow = { r: 0, sn: 0, n: nightT() };
     /* chez toi, le temps et l'heure sont ceux que tu as choisis */
     if (RD.name == 'pistec' && !PIS) {
       const m = cMe()[0],
@@ -8273,6 +8393,23 @@
     ]
       .filter(Boolean)
       .join(', ');
+    {
+      const c = D.cs,
+        el = $('jg');
+      el.hidden = !c;
+      $('stand').hidden = !c || c.rf < 2 || !!D.ps;
+      if (c) {
+        const p = Math.round((1 - c.pn) * 100),
+          f = Math.round(c.fu * 100);
+        el.children[0].lastChild.firstChild.style.width = p + '%';
+        el.children[1].lastChild.firstChild.style.width = f + '%';
+        el.children[0].className = p < 30 ? 'ko' : '';
+        el.children[1].className = f < 160 / c.nf ? 'ko' : '';
+        const t9 = PITN[D.pit];
+        if ($('stand').textContent != t9) $('stand').textContent = t9;
+        $('stand').className = D.pit ? 'on' : '';
+      }
+    }
     $('aig').style.transform =
       `rotate(${-120 + 240 * Math.min(1.04, S.own.tours ? x.rpm / (e.real.r * 1.18) : (Math.abs(v) * 3.6) / Sim.tt({ velo: 70, mob: 100, moto: 200, auto: 200 }, ty, 'v'))}deg)`;
     $('chaud').style.strokeDashoffset = S.own.thermo ? 100 - clamp((x.T - 40) / 200, 0, 1) * 100 : 100;
@@ -8309,19 +8446,22 @@
     const HW = RD.HW,
       k0 = Sim.prep(ty, e.real),
       st = (D.sy = (D.sy || 0) + (s0 - (D.sy || 0)) * (1 - Math.exp(-dt / (k0.ta || 0.06))));
-    for (let i = 0; i < 3; i++) {
+    const tb9 = Math.floor(D.s / RD.L);
+    if (D.ps) standTick(dt);
+    for (let i = 0; i < (D.ps ? 0 : 3); i++) {
       const h = dt / 3,
         g = Math.abs(D.u) > HW;
       if (hold) {
         D.e.rpm += ((th ? e.real.r * 0.8 : 1300) - D.e.rpm) * h * 6;
         continue;
       }
-      D.v = Sim.step(ty, e.real, e.w, D.e, D.v, r.slope, 0, th, br, h, g);
+      const sec9 = D.cs && D.cs.fu <= 0 && D.v > 5;
+      D.v = Sim.step(ty, e.real, e.w, D.e, D.v, r.slope, 0, sec9 ? 0 : th, br, h, g);
       D.s += D.v * h;
       D.d += D.v * h;
       const grip =
         (0.46 /
-          ((k0.mu * Sim.grip(e.real, D.e.wet, D.e.sn, D.e.te) + (k0.dn * D.v * D.v) / (k0.m0 * 9.81)) * (k0.lt || 1)) /
+          ((k0.mu * Sim.grip(e.real, D.e.wet, D.e.sn, D.e.te) * (D.cs ? gomK(D.cs.pn) : 1) + (k0.dn * D.v * D.v) / (k0.m0 * 9.81)) * (k0.lt || 1)) /
           (RD.pi && !RD.terre ? 1.18 : 1)) *
         (br ? 1.25 : 1);
       {
@@ -8342,9 +8482,14 @@
         D.v *= 0.96;
       }
     }
+    if (!hold && !D.ps) {
+      jaugeTick(dt, r, k0, br);
+      if (D.pit && Math.floor(D.s / RD.L) > tb9 && Math.floor(D.s / RD.L) < D.laps) standIn();
+    }
+    if (!hold) anaTick(dt, th, br);
     const x = D.e,
       v = D.v,
-      off = Math.abs(D.u) > HW,
+      off = !D.ps && Math.abs(D.u) > HW,
       side = Math.abs(r.cur) * v * v;
     D.vmax = Math.max(D.vmax, v);
     if (r.slope > 0.055 && v > 0) {
@@ -8423,16 +8568,19 @@
         if (!hold && (q.fa = (q.fa ?? 6 + Math.random() * 14) - dt) < -1.3) q.fa = (8 + Math.random() * 26) * q.sk;
         const fau = q.fa < 0 && Math.abs(b2.cur) > 0.006,
           sk = q.sk * (fau ? 1.12 : 1),
-          al = sk * latR(q.k9, gq, q.v, RD.pi && !RD.terre),
+          al = sk * latR(q.k9, gq, q.v, RD.pi && !RD.terre) * (q.cs ? gomK(q.cs.pn) : 1),
           bf9 = freinR(q.k9, q.s, gq, q.v);
         let lim = 1e9;
         for (let d = 2; d < 10 + q.v * 3.2; d += 5 + q.v * 0.28)
           lim = Math.min(lim, Math.sqrt(al / Math.max(0.0015, Math.abs(RD.at(q.p + d).cur)) + 2 * bf9 * Math.max(0, d - 5)));
-        if (!hold && D.t > q.rt) {
+        const lq9 = Math.floor(q.p / RD.L);
+        if (q.ps) rivStand(q, dt);
+        else if (!hold && D.t > q.rt) {
           q.v = Sim.step(ty, q.s, q.w, q.e, q.v, a.slope, 0, q.v < lim ? 1 : 0, q.v > lim * 1.05, dt);
           q.w = Sim.fresh();
           q.v += aspi(q.p, q.u, q.v, q) * dt * 0.5;
           q.p += q.v * dt;
+          if (q.cs) rivJauge(q, dt, lq9);
         }
         const a9 = RD.at(q.p);
         let tu = q.u0 - Math.sign(b2.cur) * Math.min(1, Math.abs(b2.cur) * 60) * HW * -0.42;
@@ -8456,7 +8604,7 @@
           tu = D.u + sd * lw;
           if (Math.abs(tu) > HW - 0.7) tu = D.u - sd * lw * (gap > 5 ? 1 : -1);
         }
-        if (gap > 1 && gap < hl9 + 2.6 && Math.abs(D.u - q.u) < hw9 + 0.1 && q.v > D.v) q.v += (D.v - q.v) * Math.min(1, dt * 5);
+        if (!q.ps && !D.ps && gap > 1 && gap < hl9 + 2.6 && Math.abs(D.u - q.u) < hw9 + 0.1 && q.v > D.v) q.v += (D.v - q.v) * Math.min(1, dt * 5);
         for (const z of rc.r)
           if (z != q) {
             const g2 = z.p - q.p;
@@ -8467,7 +8615,7 @@
             n9 = Math.ceil(dt / 0.02),
             h9 = dt / n9;
           q.uv ??= 0;
-          for (let i = 0; i < n9; i++) {
+          for (let i = 0; i < (q.ps ? 0 : n9); i++) {
             q.uv += ((w9 - q.u) * 5 - q.uv * 4) * h9;
             {
               const m9 = Math.min(2.8, 0.4 * q.v);
@@ -8475,14 +8623,14 @@
             }
             q.u += q.uv * h9;
           }
-          q.u = clamp(q.u, -HW + 0.5, HW - 0.5);
+          if (!q.ps) q.u = clamp(q.u, -HW + 0.5, HW - 0.5);
         }
         {
           const gx = gap + G0.xc - G1.xc,
             dz = D.u + G0.zc - q.u - G1.zc,
             px = hl9 - Math.abs(gx),
             pz = hw9 - Math.abs(dz);
-          if (px > 0 && pz > 0) {
+          if (px > 0 && pz > 0 && !q.ps && !D.ps) {
             const dv = Math.abs(D.v - q.v),
               sg = Math.sign(dz || 1),
               bout = px < pz * 1.1;
@@ -8595,7 +8743,7 @@
       D.cu = D.u * 0.82;
     }
     D.lg += (lg - D.lg) * (1 - Math.exp(-dt * 2.5));
-    D.cu += (D.u * 0.82 - D.cu) * (1 - Math.exp(-dt * (6 + v * 0.5)));
+    D.cu += (D.u * (D.ps ? 1.06 : 0.82) - D.cu) * (1 - Math.exp(-dt * (6 + v * 0.5)));
     const back = RD.at(D.s - bd2 - D.lg);
     D.cam = back.p.clone().addScaledVector(V(-back.t.z, 0, back.t.x), D.cu);
     D.cam.y += (au ? 2.5 : 2.3) + gx * 0.5;
@@ -8610,6 +8758,422 @@
     hud(dt, v, th, off, st, pos, RD.sky, RD.sun);
     FX.render(RD.scene, rcam, view(RD));
     if (D.s >= RD.L * D.laps + 6) endRide(true);
+  }
+  /* ---------- pneus, réservoir et stand ----------
+     pn : l'usure des pneus de 0 à 1, fu : ce qui reste dans le réservoir. Les deux sont comptés en tours tenus */
+  const gomK = (p) => 1 - 0.07 * p - 0.34 * Math.max(0, (p - 0.68) / 0.32) ** 1.4;
+  function tourF(ty, set, tr) {
+    /* un tour propre : combien il dure et combien il boit */
+    const o = {};
+    const t = tourR(ty, set, tr, 0.95, o);
+    return { t, f: o.f || 0, v: o.v };
+  }
+  function jauge(rf, set, n) {
+    const q = FOR9[rf][4];
+    if (!q) return null;
+    const ty = S.ty,
+      s0 = Sim.norme(Sim.full(ty, {})),
+      us = (s) => {
+        const k = Sim.prep(ty, s, 0);
+        return (k.tw * [1.3, 1, 1.15][s.tr | 0] * k.X.wt) / Math.max(1, s.d);
+      },
+      f = tourF(ty, set, RD.name).f,
+      f0 = tourF(ty, s0, RD.name).f,
+      rp = clamp(us(s0) / us(set), 0.6, 1.8),
+      rf9 = set.en || !f || !f0 ? 1 : clamp(Sim.litres(ty, set) / f / (Sim.litres(ty, s0) / f0), 0.6, 1.9);
+    return { rf, pn: 0, fu: 1, lp: n * (q > 1 ? 0.66 : 1.45) * rp, nf: n * (q > 1 ? 0.7 : 1.4) * rf9, f: f || 1, f9: 0, en: !!set.en };
+  }
+  function jaugeTick(dt, r, k0, br) {
+    const c = D.cs;
+    if (!c) return;
+    const d = D.v * dt,
+      lat = Math.min(1.5, (Math.abs(r.cur) * D.v * D.v) / 8);
+    c.pn = Math.min(1, c.pn + (d / (c.lp * RD.L)) * (0.62 + 0.8 * lat * lat + (D.e.slip ? 2.2 : 0) + (br && D.v > 8 ? 0.5 : 0)));
+    if (c.en) c.fu = Math.max(0, c.fu - d / (c.nf * RD.L));
+    else {
+      c.fu = Math.max(0, c.fu - Math.max(0, D.e.fuel - c.f9) / c.f / c.nf);
+      c.f9 = D.e.fuel;
+    }
+    if (c.pn > 0.7 && !c.a1) {
+      c.a1 = 1;
+      say('Tes pneus sont presque finis : la machine glisse plus.' + (c.rf > 1 ? ' Pense au stand.' : ''), 1, 5000);
+    }
+    if (c.fu < 1.6 / c.nf && !c.a2 && D.s < RD.L * (D.laps - 1)) {
+      c.a2 = 1;
+      say("Plus qu'un tour d'essence.", 1, 5000);
+    }
+    if (c.fu <= 0 && !c.a3) {
+      c.a3 = 1;
+      D.pit ||= 1;
+      say("Panne sèche. Roule au pas jusqu'au stand.", 0, 6000);
+    }
+  }
+  const PITN = ['Stand', 'Pneus + plein', 'Pneus', 'Plein'],
+    PITL = () => (RD.pi ? 98 : 26),
+    PITU = () => RD.HW + (RD.pi ? 4.6 : 2.4),
+    pitT = (m, c) => (m == 1 ? 3.4 + 4.5 * (1 - c.fu) : m == 2 ? 3.4 : 1.6 + 4.5 * (1 - c.fu));
+  /* l'équipe : trois mécaniciens, une pile de pneus et un bidon, posés devant le garage */
+  function equipe(s0) {
+    const g = new THREE.Group(),
+      a = RD.at(s0),
+      n = V(-a.t.z, 0, a.t.x),
+      M = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r }),
+      bl = M(S.frame?.col ?? 0xc8432b),
+      pe = M(0xd9a582),
+      no = M(0x1b1c1e, 0.95),
+      me = (G, m, x, y, z, p) => {
+        const o = new THREE.Mesh(G, m);
+        o.position.set(x, y, z);
+        o.castShadow = true;
+        p.add(o);
+        return o;
+      };
+    g.h = [-1.1, 0.2, 1.3].map((x, i) => {
+      const h = new THREE.Group();
+      me(new THREE.CapsuleGeometry(0.2, 0.5, 3, 8), bl, 0, 1.05, 0, h);
+      for (const z of [-0.1, 0.1]) me(new THREE.CapsuleGeometry(0.085, 0.55, 2, 6), no, 0, 0.4, z, h);
+      for (const z of [-0.27, 0.27]) me(new THREE.CapsuleGeometry(0.065, 0.45, 2, 6).rotateZ(1.1), bl, 0.2, 1.1, z, h);
+      me(new THREE.SphereGeometry(0.14, 10, 8), pe, 0, 1.62, 0, h);
+      me(new THREE.SphereGeometry(0.15, 10, 6, 0, 7, 0, 1.5), bl, 0, 1.65, 0, h);
+      h.position.set(x, 0, i == 1 ? -0.2 : 0);
+      h.rotation.y = Math.PI / 2;
+      g.add(h);
+      return h;
+    });
+    for (let i = 0; i < 4; i++) me(new THREE.TorusGeometry(0.27, 0.1, 8, 18).rotateX(Math.PI / 2), no, 2.4, 0.1 + i * 0.2, 0.3, g);
+    me(new THREE.CylinderGeometry(0.22, 0.22, 0.6, 14), M(0xd9a02c), -2.1, 0.3, 0.2, g);
+    const u = PITU() + (bk.gb9 ?? 1.2);
+    g.position.copy(a.p).addScaledVector(n, u);
+    g.position.y += 0.02;
+    /* ils regardent la piste */
+    g.rotation.y = Math.atan2(-n.x, -n.z);
+    RD.scene.add(g);
+    return g;
+  }
+  function standIn() {
+    const c = D.cs,
+      m = D.pit;
+    if (!c) return;
+    const b = Math.floor(D.s / RD.L) * RD.L;
+    D.ps = { t: 0, a: clamp(PITL() / Math.max(7, D.v * 0.75), 1.8, 6), s: pitT(m, c), m, s0: D.s, s1: b + PITL(), u0: D.u, pn: c.pn, fu: c.fu };
+    bk.gb9 = (D.gb?.hw || 0.5) + 0.75;
+    D.ps.g = equipe(D.ps.s1);
+    D.pit = 0;
+    Snd.fx('tap');
+  }
+  function standTick(dt) {
+    const q = D.ps,
+      c = D.cs,
+      ss = (x) => x * x * (3 - 2 * x);
+    q.t += dt;
+    if (q.t < q.a) {
+      const x = q.t / q.a,
+        y = 1 - (1 - x) ** 2,
+        s = q.s0 + (q.s1 - q.s0) * y;
+      D.v = (s - D.s) / dt;
+      D.d += s - D.s;
+      D.s = s;
+      D.u = q.u0 + (PITU() - q.u0) * ss(x);
+    } else if (q.t < q.a + q.s) {
+      const x = (q.t - q.a) / q.s;
+      D.v = 0;
+      if (!q.f) Snd.fx('clunk');
+      q.f = 1;
+      if (q.m != 3) c.pn = q.pn * (1 - Math.min(1, x * 1.15));
+      if (q.m != 2) c.fu = q.fu + (1 - q.fu) * x;
+      q.g.h.forEach((h, i) => {
+        h.position.z = (i == 1 ? -0.2 : 0) + Math.min(0.55, x * 4) * 0.9;
+        h.rotation.x = 0;
+        h.children.forEach(() => 0);
+        h.scale.y = i == 1 ? 1 : 0.72 + 0.05 * Math.sin(S.t * 11 + i);
+      });
+      $('cd').textContent = num(Math.max(0, q.s - (q.t - q.a)), 1);
+    } else {
+      if (q.f == 1) {
+        q.f = 2;
+        $('cd').textContent = 'Go !';
+        Snd.fx('beep', 1);
+        c.a1 = c.pn > 0.7 ? 1 : 0;
+        c.a2 = c.a3 = 0;
+        if (D.e.bat != null) D.e.bat = 1;
+        c.f9 = D.e.fuel;
+      }
+      const x = Math.min(1, (q.t - q.a - q.s) / 1.6);
+      D.v = 2 + 8 * x;
+      D.s += D.v * dt;
+      D.d += D.v * dt;
+      D.u = PITU() + (RD.HW - 1.3 - PITU()) * ss(x);
+      if (x >= 1) {
+        $('cd').textContent = '';
+        World.trash(q.g);
+        D.ps = null;
+        D.ul = 0;
+        D.e.gear = 0;
+      }
+    }
+  }
+  /* les adversaires comptent leurs tours comme toi */
+  function rivJauge(q, dt, l0) {
+    const c = q.cs,
+      d = q.v * dt,
+      l = Math.floor(q.p / RD.L);
+    c.pn = Math.min(1, c.pn + d / (c.lp * RD.L));
+    c.fu = Math.max(0, c.fu - d / (c.lf * RD.L));
+    if (l > l0 && l < D.laps) {
+      const re = D.laps - l;
+      if (c.fu < Math.min(re, 1.12) / c.lf || (c.pn > 0.8 && re > 1)) {
+        q.ps = {
+          t: 0,
+          a: clamp(PITL() / Math.max(7, q.v * 0.75), 1.8, 6),
+          s: pitT(1, c) + Math.random() * 1.2,
+          s0: q.p,
+          s1: l * RD.L + PITL() + (q.id + 1) * 7,
+          u0: q.u,
+        };
+      }
+    }
+  }
+  function rivStand(q, dt) {
+    const z = q.ps,
+      ss = (x) => x * x * (3 - 2 * x);
+    z.t += dt;
+    if (z.t < z.a) {
+      const x = z.t / z.a,
+        p = z.s0 + (z.s1 - z.s0) * (1 - (1 - x) ** 2);
+      q.v = (p - q.p) / dt;
+      q.p = p;
+      q.u = z.u0 + (PITU() - z.u0) * ss(x);
+    } else if (z.t < z.a + z.s) q.v = 0;
+    else {
+      q.cs.pn = 0;
+      q.cs.fu = 1;
+      const x = Math.min(1, (z.t - z.a - z.s) / 1.6);
+      q.v = 2 + 8 * x;
+      q.p += q.v * dt;
+      q.u = PITU() + (RD.HW - 1.3 - PITU()) * ss(x);
+      if (x >= 1) {
+        q.ps = null;
+        q.uv = 0;
+        q.e.gear = 0;
+      }
+    }
+  }
+  /* ---------- le tour à la loupe ----------
+     chaque tour est découpé en tronçons de dix mètres. Après la sortie, on le compare à un tour parfait avec TA machine */
+  const AD9 = 10;
+  let AN9 = null;
+  function anaTick(dt, th, br) {
+    if (D.ps) {
+      D.an = null;
+      return;
+    }
+    const l = Math.floor(D.s / RD.L),
+      N = Math.ceil(RD.L / AD9);
+    let a = D.an;
+    if (!a || a.l != l) {
+      if (a && a.l >= 0 && a.ok && l == a.l + 1 && (!D.ab || a.T < D.ab.T)) D.ab = a;
+      a = D.an = { l, T: 0, w: 0, n: 0, ok: D.s - l * RD.L < 40, t: new Float32Array(N), v: new Float32Array(N), f: new Uint8Array(N) };
+    }
+    const i = Math.min(N - 1, Math.floor((D.s - l * RD.L) / AD9));
+    a.T += dt;
+    a.w += (D.e.wet || 0) * dt;
+    a.n += (D.e.sn || 0) * dt;
+    a.t[i] += dt;
+    a.v[i] = D.v;
+    a.f[i] |= (th ? 1 : 0) | (br ? 2 : 0) | (Math.abs(D.u) > RD.HW ? 4 : 0) | (D.e.slip ? 8 : 0);
+  }
+  function anaFin() {
+    const a = D.ab;
+    D.ab = null;
+    if (!a || !S.eng || !RD) return;
+    const q = (AN9 = {
+      tr: RD.name,
+      ty: D.ty,
+      id: S.eng.id,
+      T: a.T,
+      a,
+      set: { ...S.eng.real },
+      st: { ...S.eng.set },
+      dep: a.l == 0,
+      wet: a.w / a.T,
+      sn: a.n / a.T,
+    });
+    later(anaG(q), () => {
+      q.ok = 1;
+      if (tab == 'essai') draw();
+    });
+  }
+  function* anaG(q) {
+    const o = {},
+      B = parTemps(q, () => tourR(q.ty, q.set, q.tr, 1, o, q.dep ? 0 : 1));
+    q.R = B;
+    yield;
+    /* où : on lisse, puis on prend les trois pires passages */
+    const N = q.a.t.length,
+      P = [];
+    q.p = new Float32Array(N);
+    for (let i = 0; i < N; i++) q.p[i] = q.a.t[i] - (o.t[i] || 0);
+    const w = Math.max(5, Math.min(14, Math.round(N / 14))),
+      pr = new Uint8Array(N);
+    for (let k = 0; k < 3; k++) {
+      let b = -1,
+        m = 0.22;
+      for (let i = 0; i + w <= N; i++) {
+        let x = 0,
+          z = 0;
+        for (let j = i; j < i + w; j++) {
+          x += q.p[j];
+          z |= pr[j];
+        }
+        if (!z && x > m) {
+          m = x;
+          b = i;
+        }
+      }
+      if (b < 0) break;
+      let fl = 0,
+        vm = 1e9,
+        vr = 1e9,
+        bt = 0,
+        br = 0,
+        ng = 0,
+        cu = 0;
+      const T = Roads.trace(q.tr);
+      for (let j = b; j < b + w; j++) {
+        pr[j] = 1;
+        fl |= q.a.f[j] & 4;
+        vm = Math.min(vm, q.a.v[j]);
+        vr = Math.min(vr, o.v[j] || 1e9);
+        if (q.a.f[j] & 2) bt++;
+        if (o.b[j]) br++;
+        if (!(q.a.f[j] & 1)) ng++;
+        cu = Math.max(cu, Math.abs(T.cur[Math.floor((j * AD9) / T.ds) % T.N]));
+      }
+      P.push({
+        i: b,
+        w,
+        s: m,
+        t: fl
+          ? 'Tu es sorti de la piste.'
+          : cu > 0.006 && vr - vm > 1.2
+            ? 'Tu passes à ' + Math.round(vm * 3.6) + ' km/h, ta machine en tient ' + Math.round(vr * 3.6) + '.'
+            : bt > br + 2
+              ? 'Tu freines trop tôt, ou trop longtemps.'
+              : ng > w * 0.4
+                ? 'Tu roules sans gaz : ta machine peut accélérer ici.'
+                : 'Tu reprends les gaz trop tard, et ça se paie dans toute la ligne droite.',
+      });
+    }
+    q.P = P;
+    yield;
+    /* quoi : un petit changement à la fois, et le temps que le tour parfait y gagne */
+    const L = [],
+      R = (k) => Sim.range(q.ty, k);
+    for (const [k, d] of [
+      ['z', 1],
+      ['lw', 1],
+      ['lw', -1],
+      ['g', -0.07],
+      ['g', 0.07],
+      ['n', 1],
+      ['cc', 0.08],
+      ['r', 0.07],
+      ['wi', 2],
+      ['wi', -2],
+      ['y', 2],
+      ['am', 1],
+      ['sp', 1],
+      ['sp', -1],
+      ['ep', -0.1],
+    ]) {
+      if (!okKey(q.ty, k) || typeof q.st[k] != 'number') continue;
+      const [a, b, st] = rg(q.ty, k),
+        v = clamp(+(Math.round((q.st[k] + (Math.abs(d) < 0.5 ? q.st[k] * d : d * Math.max(1, st))) / st) * st).toFixed(3), a, b);
+      if (Math.abs(v - q.st[k]) < st * 0.5) continue;
+      const s2 = { ...q.set, [k]: q.set[k] + v - q.st[k] };
+      delete s2._t;
+      delete s2._k;
+      const g = B - parTemps(q, () => tourR(q.ty, s2, q.tr, 1, null, q.dep ? 0 : 1));
+      if (g > 0.05) L.push({ k, v, g });
+      yield;
+    }
+    L.sort((x, y) => y.g - x.g);
+    q.m = L.filter((z, i) => L.findIndex((y) => y.k == z.k) == i).slice(0, 3);
+    return q;
+  }
+  const anaUI9 = () => {
+    const q = AN9;
+    if (!q || q.ty != S.ty || q.id != S.eng?.id) return '';
+    if (!q.ok) return '<div class="fiche solo"><h3>Ton tour à la loupe<span>calcul…</span></h3></div>';
+    const e = q.T - q.R;
+    return `<div class="fiche solo"><h3>Ton tour à la loupe<span>${secs1(q.T)}</span></h3><canvas id="ana9" width="560" height="330" style="display:block;width:100%;height:auto;border-radius:10px" aria-label="Le tracé : vert où tu es au niveau de ta machine, rouge où tu perds du temps"></canvas><p class="s">Vert : tu en tires tout. Rouge : tu perds du temps.</p><p>${e < 0.3 ? '<b>Tour presque parfait pour cette machine.</b> Pour aller plus vite, il faut la changer.' : `Un tour parfait avec ta machine : <b>${secs1(q.R)}</b>. Il te reste ${num(e, 1)} s à trouver en conduisant.`}</p>${q.P.map((p, i) => `<p class="s"><b>${i + 1}. ${num(p.s, 1)} s.</b> ${p.t}</p>`).join('')}${
+      q.m?.length
+        ? `<p><b>Ce que ta machine pourrait gagner ici</b></p>${q.m.map((z) => `<button class="dg" data-a="anreg:${z.k}"><b>${SET[z.k].n} : ${SET[z.k].u(q.st[z.k])} → ${SET[z.k].u(z.v)}</b><span>${num(z.g, 1)} s de moins par tour.</span></button>`).join('')}`
+        : '<p class="s">Aucun petit réglage ne la rend plus rapide ici : elle est faite pour ce circuit.</p>'
+    }</div>`;
+  };
+  function paintAna() {
+    const c = $('ana9'),
+      q = AN9;
+    if (!c || !q?.p) return;
+    const g = c.getContext('2d'),
+      T = Roads.trace(q.tr);
+    let x0 = 1e9,
+      x1 = -1e9,
+      z0 = 1e9,
+      z1 = -1e9;
+    for (const p of T.pts) {
+      x0 = Math.min(x0, p.x);
+      x1 = Math.max(x1, p.x);
+      z0 = Math.min(z0, p.z);
+      z1 = Math.max(z1, p.z);
+    }
+    /* le plan est tourné pour prendre toute la largeur */
+    const rt = x1 - x0 > z1 - z0,
+      a = rt ? x1 - x0 : z1 - z0,
+      b = rt ? z1 - z0 : x1 - x0,
+      Z = Math.min(490 / a, 262 / b),
+      mx = (x0 + x1) / 2,
+      mz = (z0 + z1) / 2,
+      X = (p) => 280 + (rt ? p.x - mx : p.z - mz) * Z,
+      Y = (p) => 165 + (rt ? p.z - mz : -(p.x - mx)) * Z;
+    g.fillStyle = '#23262a';
+    g.fillRect(0, 0, 560, 330);
+    g.lineCap = g.lineJoin = 'round';
+    g.lineWidth = 17;
+    g.strokeStyle = '#f1efe6';
+    g.beginPath();
+    T.pts.forEach((p, i) => (i ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))));
+    g.closePath();
+    g.stroke();
+    const N = q.p.length,
+      at = (i) => T.pts[Math.floor((i * AD9) / T.ds) % T.N],
+      sm = (i) => [-2, -1, 0, 1, 2].reduce((s, j) => s + q.p[(i + j + N) % N], 0) / 5;
+    g.lineWidth = 12;
+    for (let i = 0; i < N; i++) {
+      const v = clamp(sm(i) / 0.09, 0, 1),
+        p = at(i),
+        r = at((i + 1) % N);
+      g.strokeStyle = `hsl(${Math.round(135 - 135 * v)} 62% ${Math.round(44 + 6 * v)}%)`;
+      g.beginPath();
+      g.moveTo(X(p), Y(p));
+      g.lineTo(X(r), Y(r));
+      g.stroke();
+    }
+    q.P.forEach((z, i) => {
+      const p = at(z.i + (z.w >> 1));
+      g.beginPath();
+      g.arc(X(p), Y(p), 17, 0, 7);
+      g.fillStyle = '#f2a51d';
+      g.fill();
+      g.lineWidth = 4;
+      g.strokeStyle = '#1b1b1b';
+      g.stroke();
+      g.fillStyle = '#1b1b1b';
+      g.font = '700 21px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.fillText(i + 1, X(p), Y(p) + 7);
+    });
   }
   const CAP = () => Sim.cap(S.ty, S.eng?.set),
     GOODS = [
@@ -9364,13 +9928,25 @@
       mv: k > 0.3 ? mesV(e.ty, e.real) : null,
       c: D.d > 400 ? num(((UE(e.set.en) == 'kWh' ? D.e.kwh || 0 : D.e.fuel) / k) * 100, 1) + ' ' + UE(e.set.en) + ' aux 100' : '',
     };
+    if (D.ps) {
+      World.trash(D.ps.g);
+      D.ps = null;
+    }
+    if (!D.free && !D.pi) {
+      anaTick(0, 0, 0);
+      anaFin();
+    }
+    D.ab = null;
     const PR9 = D.pr ? pratFin(full) : '';
     const CR9 = !!D.pr;
     D.pr = null;
     D.eau = D.pi ? D.eau : 0;
-    const CF = !!D.ch;
+    const CF = !!D.ch,
+      QF = D.ch?.ql;
+    let QT = '';
     if (D.ch) {
       chrFin(full);
+      QT = D.ch.qt || '';
       D.ch = null;
       $('pos').textContent = '';
     }
@@ -9389,7 +9965,7 @@
       for (const q of rc.r) World.trash(q.m);
       RD.ban.visible = false;
       $('cd').textContent = $('pos').textContent = '';
-      S.last.race = chEnd(full ? rc.pl : 4, EE);
+      S.last.race = chEnd(full ? rc.pl : 4, EE) + apresCourse(rc.pl, full);
       note('Championnat : ' + S.last.race);
     } else if (rc) {
       for (const q of rc.r) World.trash(q.m);
@@ -9412,6 +9988,7 @@
         S.rep++;
         t = 'Deuxième place, ' + eur(w2) + '.';
       } else t = full ? rc.pl + 'e. Rien à gagner, mais des choses à apprendre.' : 'Abandon.';
+      t += apresCourse(rc.pl, full);
       S.last.race = t;
       note('Course : ' + t);
     }
@@ -9444,7 +10021,7 @@
     rebuild();
     save();
     draw();
-    if (rc) say(S.last.race + (PR9 ? ' ' + PR9 : ''), 0, 8000);
+    if (rc) 0;
     else if (PR9) {
       say(PR9, 0, 8000);
       note('Ton circuit : ' + PR9);
@@ -9461,12 +10038,27 @@
       OPN.essaisortir = `Pisted'essai1`;
       goTo('essai');
     }
-    if (CF) {
+    if (QF) {
+      SG.essai = 'sortir';
+      OPN.essaisortir = 'Course1';
+      goTo('essai');
+      if (QT) say(QT, 0, 8000);
+    } else if (CF) {
       SG.essai = RD?.name == 'pistec' ? 'cir' : 'chro';
       goTo('essai');
+    } else if (rc) {
+      SG.essai = EE ? 'champ' : 'sortir';
+      if (!EE) OPN.essaisortir = 'Course1';
+      goTo('essai');
+      say(S.last.race + (PR9 ? ' ' + PR9 : ''), 0, 8000);
     }
   }
   $('rentrer').onclick = () => endRide(false);
+  /* un appui change ce qu'on fera au stand, au prochain passage devant la ligne */
+  $('stand').onclick = () => {
+    D.pit = (D.pit + 1) % 4;
+    Snd.fx('tap');
+  };
   for (const [i, k] of [
     ['gaz', 'th'],
     ['frein', 'br'],
@@ -17180,6 +17772,8 @@
     S.money = Math.max(0, S.money - UPK() * h);
     intTick(h);
     marTick();
+    reaTick(h);
+    spoTick(h);
     /* quais : un camion part quand un autre atelier attend la même pièce */
     S.trs ??= [];
     for (const t of [...S.trs])
@@ -19189,8 +19783,18 @@
     for (const q of S.pins) if (q.id != p.id && q.ty == p.ty && M1[q.id] && far1(p, q) < 0.55) t = Math.min(t, M1[q.id]);
     return (M1[p.id] = t);
   }
-  const freshK = (p) => clamp(1.06 - Math.max(0, (S.t - modelT(p)) / 2304 - 0.6) * 0.07, 0.6, 1.06),
-    rivQ = (b, ty) => Math.min(1.25, b.w[ty] + 0.028 * (S.mar?.up?.[b.n + ty] || 0));
+  const SAI = 2304,
+    culte = (p) => !!S.cul?.[p.id],
+    freshK = (p) => (culte(p) ? 0.95 : clamp(1.06 - Math.max(0, (S.t - modelT(p)) / SAI - 0.6) * 0.07, 0.6, 1.06)),
+    /* ce qu'une marque est en train de te faire sur un genre */
+    reaA = (b, ty) => (S.rea || []).find((r) => r.b == b.n && r.ty == ty && S.t < r.t1),
+    rivQ = (b, ty) => {
+      const q = Math.min(1.25, b.w[ty] + 0.028 * (S.mar?.up?.[b.n + ty] || 0)),
+        r = reaA(b, ty);
+      return !r ? q : r.k == 'prix' ? q * 1.2 : r.k == 'copie' ? Math.max(q, r.q * 0.94) : q * 1.06;
+    },
+    /* ce qui gagne le dimanche se vend le lundi */
+    aura = (ty) => S.aur?.[ty] || 0;
   function qualA(p) {
     const k = qkey(p);
     if (QM.has(k)) return QM.get(k);
@@ -19205,7 +19809,7 @@
         .filter((z) => !z.F.off)
         .map(({ F, p }) => {
           const q = qualA(p);
-          return q ? q.v * freshK(p) * (F.px || 1) ** -0.8 * pubK() * (1 + Math.min(0.2, S.rep * 0.002)) : 0;
+          return q ? q.v * freshK(p) * (1 + aura(ty)) * (F.px || 1) ** -0.8 * pubK() * (1 + Math.min(0.2, S.rep * 0.002)) : 0;
         }),
       me = Math.max(0, ...L),
       A = [me, ...BRD.map((b) => rivQ(b, ty) * (b.n.startsWith('Bri') ? 1.18 : 1))].map((v) => v ** 3.2),
@@ -19229,16 +19833,294 @@
         if (F.n && freshK(p) < 0.82) say('« ' + p.n + ' » commence à dater. Dessine sa remplaçante.', 0);
       }
   }
+  /* ---------- les rivaux répondent ----------
+     dès que tu prends trop de place, une marque réagit à sa façon. À chaque attaque, sa parade */
+  const brevet = (p) => (S.brv || []).find((b) => b.id == p.id && S.t < b.t1),
+    brvC = (p) => Math.round((Fac.PRICE[p.ty] * 14) / 100) * 100,
+    rstC = (p) => Math.round((Fac.PRICE[p.ty] * 9) / 100) * 100,
+    meil = (ty) => {
+      const L = prods(ty).filter((z) => !z.F.off);
+      return L.map((z) => ({ ...z, q: qualA(z.p)?.v || 0 })).sort((a, b) => b.q * freshK(b.p) - a.q * freshK(a.p))[0];
+    };
+  function reaTick(h) {
+    /* l'élan d'une victoire retombe en une saison à peu près */
+    for (const t in S.aur || {}) {
+      S.aur[t] *= 1 - h * 0.055;
+      if (S.aur[t] < 0.005) delete S.aur[t];
+    }
+    for (const r of S.rea || [])
+      if (S.t >= r.t1 && !r.f) {
+        r.f = 1;
+        if (r.k == 'defi') {
+          const c = r.b + r.ty;
+          (S.mar ??= { up: {}, s: seaN() }).up[c] = (S.mar.up[c] || 0) + 1.5;
+          say(r.b + ' se vante partout : tu as refusé son défi. Ses ventes montent.', 0, 7000);
+        }
+      }
+    if (S.rea) S.rea = S.rea.filter((r) => S.t < r.t1 + 60);
+    for (const b of S.brv || [])
+      if (S.t >= b.t1 && !b.f) {
+        b.f = 1;
+        /* un brevet se publie : une fois tombé, tout le monde l'a lu */
+        for (const q of BRD) {
+          const c = q.n + b.ty;
+          (S.mar ??= { up: {}, s: seaN() }).up[c] = (S.mar.up[c] || 0) + 1;
+        }
+        say('Le brevet de « ' + b.n + " » est tombé. Les trois marques s'en inspirent déjà.", 0, 7000);
+      }
+    for (const b of S.brv || []) if (S.t < b.t1) S.money += b.w * h;
+    if (S.brv) S.brv = S.brv.filter((b) => S.t < b.t1 + 60);
+    culteTick();
+    if ((S.rn = (S.rn ?? 4) - h) > 0 || S.stage < 2) return;
+    S.rn = rand(5, 9);
+    const L = mineT().filter((t) => meil(t) && share(t)[0] > 0.38 && !(S.rea || []).some((r) => r.ty == t));
+    if (!L.length) return;
+    const ty = pick1(L),
+      z = meil(ty),
+      K = brevet(z.p) ? ['prix', 'defi'] : ['prix', 'copie', 'defi'],
+      k = pick1(K),
+      b = { prix: 'Brisco & Filles', copie: 'Vallombre', defi: 'Corvane' }[k];
+    (S.rea ??= []).push({ b, k, ty, t0: S.t, t1: S.t + { prix: 420, copie: 1500, defi: 540 }[k], q: z.q, n: z.p.n });
+    const T9 = {
+      prix: [b + ' casse ses prix', 'Ses ' + TN[ty].toLowerCase() + 's sont soldées. Baisse les tiens, ou attends que ça passe.'],
+      copie: [
+        b + ' copie « ' + z.p.n + ' »',
+        "Même allure, mêmes réglages, un peu moins bien. Un brevet l'aurait empêché. Un nouveau modèle la démode.",
+      ],
+      defi: [b + ' te défie', 'Gagne une course en ' + TN[ty].toLowerCase() + ' dans les neuf minutes, ou elle dira que tu as eu peur.'],
+    }[k];
+    press(...T9);
+    say(T9[0] + '. ' + T9[1], 0, 9000);
+    Snd.fx('paper');
+  }
+  /* un modèle beaucoup vendu, longtemps, et qui tient la route finit par devenir un classique */
+  function culteTick() {
+    for (const F of S.facs || [])
+      for (const p of modsOf(F)) {
+        if (culte(p)) continue;
+        const n = (S.facs || []).reduce((a, f) => a + (f.np?.[p.id] || 0), 0),
+          q = qualA(p);
+        if (n < 200 || (S.t - modelT(p)) / SAI < 2 || !q || q.v < 0.8 || q.life < 0.85) continue;
+        (S.cul ??= {})[p.id] = S.t;
+        S.rep += 6;
+        press('« ' + p.n + ' » devient un classique', n + ' exemplaires, et toujours pas une ride. On se la passe de père en fille.');
+        say('« ' + p.n + ' » est devenue un classique : elle ne se démode plus.', 0, 9000);
+        Snd.fx('done');
+      }
+  }
+  const agem = (p) => {
+      const a = (S.t - modelT(p)) / SAI;
+      return culte(p) ? 'un classique' : a < 0.6 ? 'nouveauté' : freshK(p) > 0.92 ? 'bien installée' : freshK(p) > 0.8 ? 'vieillissante' : 'démodée';
+    },
+    reaUI = (ty) =>
+      (S.rea || [])
+        .filter((r) => r.ty == ty && S.t < r.t1)
+        .map(
+          (r) =>
+            `<p class="bad"><b>${{ prix: r.b + ' casse ses prix.', copie: r.b + ' a copié « ' + esc(r.n) + ' ».', defi: r.b + ' te défie.' }[r.k]}</b> ${{ prix: 'Baisse les tiens au pupitre, ou attends', copie: 'Un modèle vraiment nouveau la démode. Sinon, ça dure encore', defi: 'Gagne une course en ' + TN[ty].toLowerCase() + '. Il te reste' }[r.k]} ${Math.max(1, Math.ceil((r.t1 - S.t) / 60))} min.</p>`,
+        )
+        .join(''),
+    vieUI = (ty) =>
+      prods(ty)
+        .filter((z, i, L) => L.findIndex((y) => y.p.id == z.p.id) == i)
+        .map(({ F, p }) => {
+          const b = brevet(p),
+            r = S.rst?.[p.id],
+            n = (S.facs || []).reduce((a, f) => a + (f.np?.[p.id] || 0), 0);
+          return `<div class="fiche"><h3>${esc(p.n)}<span>${agem(p)}</span></h3><p>${n} vendues, ${num((S.t - modelT(p)) / SAI, 1)} saison${S.t - modelT(p) >= SAI * 2 ? 's' : ''}. ${culte(p) ? 'Elle ne se démode plus. Ne la touche pas : un autre réglage serait un autre modèle.' : 'Son attrait : ' + Math.round(freshK(p) * 94) + ' sur 100.'}</p>${b ? `<p class="ok"><b>Brevet, encore ${num((b.t1 - S.t) / SAI, 1)} saison${b.t1 - S.t >= SAI * 2 ? 's' : ''}.</b> Les licences rapportent ${eur(b.w)} par minute.</p>` : btn('brv:' + p.id, `Déposer un brevet<i>${eur(brvC(p))}, 80 de savoir</i>`, { c: 'wide', off: S.money < brvC(p) || S.sv < 80 || (S.brv || []).filter((q) => S.t < q.t1).length > 1 }) + '<p class="s">Deux saisons sans copie, et des licences. Mais un brevet se publie : quand il tombe, tes rivaux l\'ont lu. Deux à la fois au plus.</p>'}${culte(p) || (S.t - modelT(p)) / SAI < 1 ? '' : r ? '<p class="s">Déjà restylée une fois. Il faut maintenant une remplaçante.</p>' : btn('rst:' + p.id, `Restyler<i>${eur(rstC(p))}</i>`, { c: 'wide', off: S.money < rstC(p) }) + '<p class="s">Une seule fois par modèle : elle rajeunit de moitié, et l\'atelier s\'arrête une minute.</p>'}</div>`;
+        });
+  /* ---------- les sponsors ----------
+     ils paient chaque course, mais ils veulent leurs couleurs et des résultats */
+  const SPN = [
+      ['Huiles Balou', 3, 'Une goutte, et ça repart.'],
+      ['Pneus Mistral', 4, 'On ne vend pas du vent.'],
+      ['Café Lorette', 0, 'Le patron vient à toutes les courses. Il crie fort.'],
+      ['Banque du Col', 1, 'Ils comptent tout, même les sourires.'],
+      ['Limonade Bulline', 2, 'Des bulles et des drapeaux.'],
+      ['Montres Tavel', 5, 'À la seconde près, sinon rien.'],
+    ],
+    SPO9 = () => (S.spo ??= { L: [], nx: 0, cur: null, n: 0 });
+  function spoTick(h) {
+    const P = SPO9(),
+      w = Object.values(S.wins).reduce((a, b) => a + b, 0);
+    if (S.stage < 2 && !S.libre) return;
+    if ((P.nx -= h) > 0) return;
+    P.nx = 7;
+    if (P.cur) return;
+    const T9 = mineT();
+    P.L = [0, 1].map((i) => {
+      const s = (Math.random() * SPN.length) | 0,
+        ty = i == 0 && ouvert(S.ty) ? S.ty : pick1(T9),
+        m = 3 + ((Math.random() * 3) | 0),
+        du = Math.random() < 0.3 + Math.min(0.4, w * 0.02),
+        a = RACE[ty][1];
+      return {
+        s,
+        ty,
+        m,
+        o: du ? 1 : 2,
+        k: Math.max(1, Math.round(m * (du ? 0.5 : 0.6))),
+        p: rdN(a * (du ? 0.55 : 0.35)),
+        b: rdN(a * m * (du ? 1.1 : 0.6)),
+        co: Math.random() < 0.7 ? 1 : 0,
+        pa: Math.random() < 0.4 ? 1 : 0,
+      };
+    });
+  }
+  const spoCond = (q) =>
+      [
+        (q.o == 1 ? 'gagner ' : 'finir dans les deux premiers ') + q.k + ' fois sur ' + q.m + ' courses',
+        q.co ? 'une machine ' + Plus.COUL[SPN[q.s][1]][0] : '',
+        q.pa ? 'aucun client en panne pendant le contrat' : '',
+      ]
+        .filter(Boolean)
+        .join(', '),
+    spoUI = () => {
+      const P = SPO9(),
+        c = P.cur;
+      if (S.stage < 2 && !S.libre) return [];
+      if (c)
+        return [
+          `<div class="fiche bon"><h3>${SPN[c.s][0]}<span>${c.d} course${c.d > 1 ? 's' : ''} sur ${c.m}</span></h3><p>${TN[c.ty]} : ${spoCond(c)}.</p><div class="pb"><div style="width:${(c.d / c.m) * 100}%"></div></div><p><b>${c.r} résultat${c.r > 1 ? 's' : ''} sur ${c.k} demandé${c.k > 1 ? 's' : ''}.</b> ${eur(c.p)} par course, prime de ${eur(c.b)} à la fin.</p>${c.co && S.ty == c.ty && S.frame && !couOk({ co: SPN[c.s][1] }, S.frame) ? `<p class="bad">Ta machine n'est pas ${Plus.COUL[SPN[c.s][1]][0]} : la course ne comptera pas.</p>` : ''}${btn('spno', 'Rompre le contrat, −3 de réputation', { c: 'wide' })}</div>`,
+        ];
+      return P.L.map(
+        (q, i) =>
+          `<div class="fiche"><h3>${SPN[q.s][0]}<span>${eur(q.p)} par course</span></h3><p>« ${SPN[q.s][2]} »</p><p>${TN[q.ty]} : ${spoCond(q)}.</p><p class="s">Prime de ${eur(q.b)} si tu réussis. Sinon, pas de prime et 2 de réputation en moins.</p>${btn('spok:' + i, 'Signer', { c: 'wide' })}</div>`,
+      );
+    };
+  function spoFin(ok, t) {
+    const P = SPO9(),
+      c = P.cur;
+    P.cur = null;
+    P.nx = 1.5;
+    if (ok) {
+      pay(-c.b);
+      P.n++;
+      S.rep += 3;
+      Snd.fx('done');
+      press(SPN[c.s][0] + ' fête son pilote', 'Contrat rempli en ' + TN[c.ty].toLowerCase() + '. Prime de ' + eur(c.b) + '.');
+    } else S.rep = Math.max(0, S.rep - 2);
+    return SPN[c.s][0] + ' : ' + t + (ok ? ' Prime de ' + eur(c.b) + '.' : '');
+  }
+  /* après chaque course : l'élan des ventes, le défi d'un rival, et le sponsor */
+  function apresCourse(pl, full) {
+    const ty = S.ty,
+      o = [];
+    if (full && pl == 1) {
+      (S.aur ??= {})[ty] = Math.min(0.22, aura(ty) + 0.07);
+      const r = (S.rea || []).find((x) => x.k == 'defi' && x.ty == ty && S.t < x.t1);
+      if (r) {
+        r.t1 = S.t;
+        r.f = 1;
+        S.aur[ty] = Math.min(0.3, aura(ty) + 0.12);
+        S.rep += 4;
+        press('Défi gagné contre ' + r.b, 'La vallée ne parle que de ta ' + TN[ty].toLowerCase() + '.');
+        o.push('Défi de ' + r.b + ' gagné.');
+      }
+    }
+    const P = SPO9(),
+      c = P.cur;
+    if (c && c.ty == ty) {
+      if (c.co && !couOk({ co: SPN[c.s][1] }, S.frame)) o.push(SPN[c.s][0] + " n'a pas reconnu ses couleurs : ça ne compte pas.");
+      else {
+        c.d++;
+        if (full) pay(-c.p);
+        if (full && pl <= c.o) c.r++;
+        if (c.r >= c.k) o.push(spoFin(1, 'contrat rempli !'));
+        else if (c.m - c.d < c.k - c.r) o.push(spoFin(0, 'objectif manqué, le contrat est rompu.'));
+        else o.push(SPN[c.s][0] + ' : ' + (full ? eur(c.p) + ', ' : '') + c.r + ' sur ' + c.k + '.');
+      }
+    }
+    return o.length ? ' ' + o.join(' ') : '';
+  }
+  /* le nom du sponsor, peint sur les flancs pendant la course */
+  function autoc(m, ty) {
+    const c = SPO9().cur;
+    if (!c || c.ty != ty) return;
+    const cv = document.createElement('canvas');
+    cv.width = 384;
+    cv.height = 96;
+    const x = cv.getContext('2d'),
+      bg = ['#c8432b', '#2f6f9c', '#2d5a44', '#e0a62c', '#1d1f22', '#f1eee4'][SPN[c.s][1]],
+      cl = SPN[c.s][1] == 5 || SPN[c.s][1] == 3;
+    x.fillStyle = cl ? '#1b1c1e' : '#f4f0e4';
+    x.fillRect(0, 0, 384, 96);
+    x.fillStyle = bg;
+    x.fillRect(6, 6, 372, 84);
+    x.fillStyle = cl ? '#1b1c1e' : '#f4f0e4';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    let f = 62;
+    do {
+      x.font = `700 ${f}px "Barlow Semi Condensed",sans-serif`;
+      f -= 3;
+    } while (x.measureText(SPN[c.s][0]).width > 350);
+    x.fillText(SPN[c.s][0], 192, 51);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    m.updateMatrixWorld(true);
+    /* on sonde le flanc pour poser l'autocollant dessus, même incliné ou bombé */
+    const two = World.DLT[ty][2] < 0.4,
+      [x0, y0, w] =
+        {
+          cam: [-1.1, 1.75, 2.2],
+          bus: [-0.05, 0.95, 2.1],
+          camp: [-0.6, 1.1, 2],
+          semi: [-3, 2.1, 3],
+          util: [-0.7, 0.85, 1.6],
+          trac: [0.6, 1.08, 0.75],
+          tond: [0.5, 0.66, 0.5],
+          quad: [0.08, 0.76, 0.36],
+          mono: [0.35, 0.37, 0.95],
+          bug: [0.05, 0.44, 0.7],
+          side: [-0.55, 0.9, 0.42],
+          scoot: [-0.6, 0.75, 0.42],
+          velo: [0.1, 1.02, 0.42],
+          mob: [-0.45, 0.82, 0.4],
+          trip: [0.8, 0.85, 0.6],
+        }[ty] || (two ? [-0.55, 0.9, 0.42] : [-0.15, 0.56, 1.25]),
+      rc = new THREE.Raycaster(),
+      sonde = (a, s) => {
+        const o = m.localToWorld(V(a, y0, s * 4)),
+          d = m
+            .localToWorld(V(a, y0, 0))
+            .sub(o)
+            .normalize();
+        rc.set(o, d);
+        rc.far = 4 * m.scale.x + 1;
+        const h = rc
+          .intersectObject(m, true)
+          .find((q) => q.object.isMesh && q.object.visible && !dans(q.object, m.rider) && !dans(q.object, m.stand));
+        return h ? Math.abs(m.worldToLocal(h.point.clone()).z) : null;
+      },
+      dans = (o, g) => {
+        for (let q = o; q; q = q.parent) if (q === g) return true;
+        return false;
+      };
+    for (const s of [-1, 1]) {
+      const A = [-0.42, 0, 0.42].map((u) => sonde(x0 + u * w, s)),
+        L = A.filter((v) => v != null);
+      const z = L.length ? Math.max(...L) : World.DLT[ty][2],
+        pe = A[0] != null && A[2] != null ? clamp((A[2] - A[0]) / (0.84 * w), -0.25, 0.25) : 0,
+        g = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+      g.position.set(x0, y0, s * (Math.abs(pe) > 0.02 ? (A[0] + A[2]) / 2 + 0.02 : z + 0.012));
+      g.rotation.y = s > 0 ? -Math.atan(pe) : Math.PI + Math.atan(pe);
+      m.add(g);
+    }
+  }
   const marUI = () => {
     const L = mineT();
     return (
-      `<p class="c">Un modèle récent attire, puis il vieillit. Les autres marques en sortent un nouveau chaque saison ou presque.</p>` +
+      `<p class="c">Un modèle récent attire, puis il vieillit. Quand tu prends trop de place, les autres marques répondent. Gagner des courses fait vendre.</p>` +
       deck(
-        L.map((ty) => {
+        L.flatMap((ty) => {
           const a = share(ty),
             N = ['Toi', ...BRD.map((b) => b.n)],
             p = prods(ty)[0]?.p;
-          return `<div class="fiche"><h3>${TN[ty]}s<span>${Math.round(a[0] * 100)} % pour toi</span></h3>${N.map((n, i) => `<div class="part ${i ? '' : 'moi'}"><span>${n}</span><i style="width:${a[i] * 58}%"></i><b>${Math.round(a[i] * 100)} %</b></div>`).join('')}<p class="s">${p ? `« ${esc(p.n)} » a ${num((S.t - modelT(p)) / 2304, 1)} saison${S.t - modelT(p) >= 4608 ? 's' : ''}. ${freshK(p) > 0.98 ? 'Elle est encore toute fraîche.' : freshK(p) > 0.82 ? 'Elle tient encore.' : 'Elle date : un modèle vraiment différent relancerait les ventes.'}` : 'Tu ne produis rien de ce genre.'}</p></div>`;
+          return [
+            `<div class="fiche"><h3>${TN[ty]}s<span>${Math.round(a[0] * 100)} % pour toi</span></h3>${N.map((n, i) => `<div class="part ${i ? '' : 'moi'}"><span>${n}</span><i style="width:${a[i] * 58}%"></i><b>${Math.round(a[i] * 100)} %</b></div>`).join('')}${reaUI(ty)}${aura(ty) > 0.01 ? `<p class="ok">Tes victoires attirent ${Math.round(aura(ty) * 100)} % de plus.</p>` : ''}<p class="s">${p ? `« ${esc(p.n)} » a ${num((S.t - modelT(p)) / 2304, 1)} saison${S.t - modelT(p) >= 4608 ? 's' : ''}. ${freshK(p) > 0.98 ? 'Elle est encore toute fraîche.' : freshK(p) > 0.82 ? 'Elle tient encore.' : 'Elle date : un modèle vraiment différent relancerait les ventes.'}` : 'Tu ne produis rien de ce genre.'}</p></div>`,
+            ...vieUI(ty),
+          ];
         }),
       )
     );
@@ -20235,13 +21117,13 @@
           ['val', 'Terrains'],
         ]) +
         (SG.essai == 'cir' && hasB('cir')
-          ? (S.crm ? `<p class="c"><b>${S.crm}</b></p>` : '') + deck([cirRoul(), ...cirUI()])
+          ? (S.crm ? `<p class="c"><b>${S.crm}</b></p>` : '') + anaUI9() + deck([cirRoul(), ...cirUI()])
           : SG.essai == 'chro'
-            ? chrUI()
+            ? anaUI9() + chrUI()
             : SG.essai == 'ecu'
               ? ecuUI()
               : SG.essai == 'champ'
-                ? champUI() + avecUI()
+                ? anaUI9() + champUI() + deck(spoUI()) + avecUI()
                 : SG.essai == 'val'
                   ? landUI()
                   : SCR.sortir())
@@ -20262,6 +21144,7 @@
       const rc = courseP(S.ty),
         nw = S.wins[S.ty] || 0;
       return (
+        anaUI9() +
         (bd ? `<p class="bad c">En panne : ${CAS({ broken: bd, en: S.eng.set.en })}. Démonte pour remplacer la pièce.</p>` : '') +
         deck([
           `<div class="fiche"><h3>Route de campagne<span>gratuite</span></h3><p>${l && l.id == e.id ? `Dernier essai : ${Math.round(l.vmax)} km/h maxi${l.hill ? ', ' + Math.round(l.hill) + ' au plus dur de la côte' : ''}${l.c ? ', ' + l.c : ''}.${l.mv ? ` ${kgT(l.mv.kg)}, ${l.mv.db} dB, confort ${num(l.mv.cf, 1)} sur 10.` : ''}` : "Un tour avec du plat, des virages et la côte. Pour découvrir ce qu'elle vaut."}</p>${btn('ride', 'Prendre la route', { go: 1 })}</div>`,
@@ -20278,7 +21161,7 @@
             )
             .join(
               '',
-            )}</div><p>${TRN[rc[3]][1]} ${num(Roads.trace(rc[3]).L / 1000, 1)} km.</p><p>${TL9[rc[3]] ? 'Deux tours' : 'Un tour'} contre trois écuries, chacune avec sa machine. Elles progressent à chacune de tes victoires, et la prime aussi. Deuxième place : ${eur(rc[2])}.${S.wins[S.ty] ? ' Gagnée ' + S.wins[S.ty] + ' fois.' : ''}</p>${btn('race', `S'inscrire<i>${eur(rc[0])}</i>`, { off: S.money < rc[0] || bd })}</div>`,
+            )}</div><p>${TRN[rc[3]][1]} ${num(Roads.trace(rc[3]).L / 1000, 1)} km.</p><p class="s">La longueur</p><div class="pars z">${FOR9.map((q, i) => `<button data-a="rf:${i}" aria-pressed="${i == forN()}">${q[0]}<i>${tours9(S.ty, rc[3], i)} t.</i></button>`).join('')}</div><p class="s">${['Trop court pour user quoi que ce soit. À fond du début à la fin.', "Les pneus s'usent, sans arrêt au stand. Ménage-les pour la fin.", "Ni les pneus ni le réservoir ne tiennent jusqu'au bout : il faut passer au stand, au bon moment. Un gros réservoir ou des pneus durs peuvent t'éviter un arrêt."][forN()]}</p><p>Trois écuries, chacune avec sa machine. Elles progressent à chacune de tes victoires, et la prime aussi. Deuxième place : ${eur(rc[2])}.${S.wins[S.ty] ? ' Gagnée ' + S.wins[S.ty] + ' fois.' : ''}</p>${qlOk(rc[3]) ? `<p class="ok"><b>Qualifié ${S.qf.p == 1 ? 'premier, tu pars en pole' : S.qf.p + 'e'}, en ${secs1(S.qf.t)}.</b></p>` : '<p class="s">Sans qualifications, tu pars dernier.</p>'}${btn('qualif', qlOk(rc[3]) ? 'Refaire un tour de qualification' : 'Qualifications, un tour', { c: 'wide', off: bd })}${btn('race', `S'inscrire<i>${eur(rc[0])}</i>`, { off: S.money < rc[0] || bd })}</div>`,
           `<div class="fiche"><h3>Prêter au voisin<span>${LKM[S.ty]} km</span></h3><p>Il roule une minute de jeu et l'use pour toi. Ensuite, démonte et lis les pièces.</p>${btn('lend', `Prêter<i>${eur(lfee())}</i>`, { off: S.money < lfee() || bd })}</div>`,
           S.frame.rep
             ? `<div class="fiche"><h3>Machine d'un client</h3><p>Range-la si tu veux travailler sur autre chose.</p>${btn('park', 'Ranger')}</div>`
@@ -20617,6 +21500,7 @@
     inset();
     paintDial();
     paintCir();
+    paintAna();
     paintTot();
     hots();
     tip();
@@ -20963,6 +21847,68 @@
       ACT.part(p);
       par = k;
       draw();
+    },
+    brv(x) {
+      const p = S.pins.find((q) => q.id == x);
+      if (!p || brevet(p) || S.money < brvC(p) || S.sv < 80) return;
+      pay(brvC(p));
+      S.sv -= 80;
+      (S.brv ??= []).push({ id: p.id, ty: p.ty, n: p.n, t1: S.t + SAI * 2, w: Math.round(Fac.PRICE[p.ty] * 0.35) });
+      /* une copie en cours devient illégale */
+      if (S.rea) S.rea = S.rea.filter((r) => !(r.k == 'copie' && r.ty == p.ty));
+      Snd.fx('paper');
+      say('Brevet déposé pour « ' + p.n + ' ». Plus personne ne peut la copier.', 0, 6000);
+      save();
+      draw();
+    },
+    rst(x) {
+      const p = S.pins.find((q) => q.id == x);
+      if (!p || S.rst?.[p.id] || S.money < rstC(p)) return;
+      pay(rstC(p));
+      (S.rst ??= {})[p.id] = 1;
+      S.mod[p.id] = S.t - (S.t - modelT(p)) * 0.5;
+      for (const F of S.facs || []) if (modsOf(F).some((q) => q.id == p.id)) F.set = Math.max(F.set || 0, 60);
+      Snd.fx('done');
+      say('« ' + p.n + " » est restylée. L'atelier change ses outils pendant une minute.", 0, 6000);
+      save();
+      draw();
+    },
+    spok(i) {
+      const P = SPO9(),
+        q = P.L[+i];
+      if (!q || P.cur) return;
+      P.cur = { ...q, d: 0, r: 0 };
+      P.L = [];
+      Snd.fx('paper');
+      say(SPN[q.s][0] + ' te fait confiance. ' + spoCond(q).replace(/^./, (c) => c.toUpperCase()) + '.', 0, 7000);
+      save();
+      draw();
+    },
+    spno() {
+      if (!SPO9().cur) return;
+      SPO9().cur = null;
+      SPO9().nx = 3;
+      S.rep = Math.max(0, S.rep - 3);
+      save();
+      draw();
+    },
+    rf(x) {
+      S.rf = +x;
+      Snd.fx('tap');
+      save();
+      draw();
+    },
+    qualif() {
+      const tr = courseP(S.ty)[3];
+      if (!ready()) return say('Il faut un véhicule prêt.', 1);
+      CHR = { k: tr, tr, p: 0, ql: 1 };
+      ride(0);
+    },
+    anreg(k) {
+      const q = AN9?.m?.find((z) => z.k == k);
+      if (!q || !S.eng) return;
+      S.eng.dg = { ...(S.eng.dg || {}), sg: [{ k: q.k, v: q.v }] };
+      ACT.dgo(k);
     },
     trc(x) {
       (S.trc ??= {})[S.ty] = x;

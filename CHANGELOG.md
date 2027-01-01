@@ -1,5 +1,26 @@
 # Nouveautés
 
+## 1.73 : Les rivaux répondent
+
+*1er janvier 2027*
+
+- Sponsors, dans Route, Course : ils paient chaque course et une prime à la fin, mais ils veulent leur couleur, des résultats, parfois aucun client en panne. Leur nom est peint sur ta machine.
+- Ce qui gagne le dimanche se vend le lundi : chaque victoire attire des acheteurs pour ce genre de véhicule.
+- Rivaux : quand tu prends trop de place, Brisco casse ses prix, Vallombre copie ton modèle et Corvane te défie en course. Chacun a sa parade.
+- Brevets, dans Marchés : deux saisons sans copie, et des licences qui rapportent. Mais quand le brevet tombe, tes rivaux l'ont lu.
+- Vie des modèles : nouveauté, installée, vieillissante, démodée. Tu peux restyler une fois, et un modèle très vendu et solide peut devenir un classique qui ne vieillit plus.
+
+## 1.72 : De vraies courses
+
+*1er janvier 2027*
+
+- Courses : plusieurs tours, et trois longueurs au choix. Sprint, Course ou Endurance, avec une prime qui suit.
+- Quatre nouveaux circuits : un karting, un immense ovale pour les camions et les bus, une carrière en terre pour le quad, le buggy et le tracteur, et l'anneau des Crêtes, presque 5 km, pour les grosses machines.
+- Chaque véhicule a maintenant des circuits à sa taille : plus de monoplace ni de semi-remorque sur une petite route.
+- Qualifications : un tour seul, au sec, et ton temps décide de ta place au départ.
+- Pneus et essence s'usent pendant la course. En endurance, il faut passer au stand : touche « Stand » pour choisir pneus, plein ou les deux. Tes adversaires s'arrêtent aussi.
+- Après chaque sortie, « Ton tour à la loupe » : le tracé montre en rouge où tu perds du temps, pourquoi, et quel réglage te ferait gagner des secondes ici.
+
 ## 1.71 : Des conseils qui tiennent debout
 
 *1er janvier 2027*

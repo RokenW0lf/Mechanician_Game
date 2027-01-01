@@ -1047,14 +1047,22 @@ const Plus = (() => {
       big = ty == 'moto' || Sim.car(ty),
       L9 =
         ty == 'velo'
-          ? ['village', 'bois']
-          : ty == 'mono' || ty == 'sup'
-            ? ['pistev', 'pistet', 'col', 'pistel', 'plaine']
-            : big && c.sais % 2
-              ? ['col', 'pistet', 'plaine', 'pistev', 'corniche']
-              : big
-                ? ['col', 'bois', 'plaine', 'village', 'corniche']
-                : ['village', 'bois', 'corniche'],
+          ? ['village', 'pistek', 'bois']
+          : ['mob', 'scoot', 'trip'].includes(ty)
+            ? ['pistek', 'village', 'bois', 'corniche']
+            : ty == 'tond'
+              ? ['pistek', 'pisteq', 'village']
+              : ty == 'quad' || ty == 'bug'
+                ? ['pisteq', 'pistek', 'pisteq', 'bois']
+                : ['trac', 'cam', 'bus', 'camp', 'semi'].includes(ty)
+                  ? ['pisteo', ty == 'trac' ? 'pisteq' : 'pistev', 'pisteo']
+                  : ty == 'mono' || ty == 'sup'
+                    ? ['pistev', 'pistet', 'pistew', 'pistel', 'pisteo']
+                    : ty == 'util'
+                      ? ['pisteo', 'col', 'pistet', 'plaine']
+                      : c.sais % 2
+                        ? ['col', 'pistet', 'plaine', 'pistev', 'corniche']
+                        : ['pistet', 'bois', 'pistel', 'col', 'pistew'],
       tr = L9[(c.ev + c.sais) % L9.length],
       wx = a < 0.42 ? 'sec' : a < 0.64 ? 'pluie' : a < 0.82 ? 'nuit' : 'neige',
       CC =
