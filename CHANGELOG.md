@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.63 : Le grand contrôle
+
+*1er janvier 2027*
+
+- Vapeur : galerie, phares de toit, fanions et valises se posent enfin sur le véhicule, plus sur la chaudière. Le top-case et la malle sont refusés là où la chaudière prend la place, et le jeu te le dit.
+- Deux-roues, scooter et triporteur : quatre types de roues (à rayons, à bâtons, pleines, rayons croisés) et quatre formes de guidon.
+- Scooter et triporteur : la selle et l'arrière ont maintenant leurs propres dessins.
+- Vélo : pneus, freins et matière des jantes se règlent quand l'atelier a grandi.
+- Tout se voit : matière des jantes sur tous les véhicules, éclairage des électriques, différentiel du quad, du buggy et des poids lourds, cylindres refroidis par eau, taille du réservoir sous la caisse, feux arrière de la tondeuse.
+- Un seul nom par réglage : plus de « Arrière », « Modèle » ou « Matière » répétés partout. Chaque matière dit sa pièce, et se règle toujours à part.
+- Le code du jeu est rangé, et sa source lisible est sur GitHub.
+
 ## 1.62 : Aileron de buggy soudé
 
 *31 décembre 2026*

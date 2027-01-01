@@ -28,4 +28,6 @@ La partie est gardée dans le navigateur. Pour la déplacer : **Bureau**, onglet
 | `threads.js`, `sound.js` | calculs en parallèle, sons |
 | `sw.js`, `manifest.webmanifest` | installation et jeu hors réseau |
 
+Ces fichiers sont fabriqués : on ne les modifie pas à la main. La source lisible est dans `source/`, et `python3 source/fabrique.py <dossier>` construit le jeu (il faut `esbuild`). Les contrôles faits avant chaque version sont dans `source/essais/`.
+
 Bibliothèque 3D : [three.js](https://threejs.org) (licence MIT). Polices : Barlow Semi Condensed et Caveat (licence SIL OFL).
