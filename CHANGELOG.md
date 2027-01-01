@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 1.69 : Enlever les sacoches
+
+*1er janvier 2027*
+
+- Accessoires et autres réglages : ce qui est déjà monté sur ta machine n'est plus jamais caché. Tu peux toujours revenir à « Aucun » ou à la pièce d'origine, sur tous les véhicules.
+
 ## 1.68 : De vraies têtes de sport
 
 *1er janvier 2027*

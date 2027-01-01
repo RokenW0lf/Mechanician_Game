@@ -1045,7 +1045,14 @@
     .forEach((k) => (VAG[k] = 2));
   const vagN = (ty) =>
       S.libre || S.vg || S.stage > rk(ty) + 1 || (S.stage > 3 && Sim.TYPES[ty].b) ? 9 : (S.sat[ty] || 0) > 2 ? 2 : (S.sat[ty] || 0) > 0 ? 1 : 0,
-    vagOk = (ty, k) => !(VAG[k] > vagN(ty));
+    /* un réglage déjà changé sur la machine, ou sur le projet, n'est jamais caché : il faut pouvoir le remettre d'origine */
+    VAB0 = {},
+    vagOk = (ty, k) => {
+      if (!(VAG[k] > vagN(ty))) return true;
+      const o = (VAB0[ty] ??= Sim.norme(Sim.full(ty, {})))[k] ?? 0,
+        dif = (q) => q && Math.abs((q[k] ?? 0) - o) > 0.001;
+      return dif(S.draft[ty]) || (S.eng?.ty == ty && dif(S.eng.set));
+    };
   const okKey = (ty, k) => vagOk(ty, k) && okKey9(ty, k),
     vagR = (ty) => Object.keys(VAG).filter((k) => VAG[k] == vagN(ty) + 1 && SET[k] && okKey9(ty, k)).length,
     /* un cap est passé : on dit ce qui s'ouvre */
