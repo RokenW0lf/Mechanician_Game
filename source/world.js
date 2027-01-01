@@ -45,9 +45,11 @@ const World = (() => {
     }
   }
   const PC9 = new THREE.Vector3();
-  let FEL = '',
+  let VT9 = 0,
+    FEL = '',
     XF9 = null;
   function put(G, role, g, m, k, sz) {
+    if (VT9 && role == 'glassd' && !EN9) role = 'vo' + VT9;
     if (FEL && (role == 'glass' || (role == 'led' && FEL != 'phdio'))) role = FEL;
     if (XF9) {
       g.computeBoundingBox();
@@ -761,6 +763,25 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     gomJ: std({ color: 0xe3b01f, roughness: 0.8 }),
     gomV: std({ color: 0x3fa35a, roughness: 0.8 }),
     gomB: std({ color: 0xece7da, roughness: 0.8 }),
+    /* vitres teintées : vt se voit au travers, vo est pleine, pour les cabines sans intérieur */
+    ...Object.fromEntries(
+      [
+        [0x0d1114, 0.78, 0.25],
+        [0xa8611a, 0.55, 0.2],
+        [0x1f5f9a, 0.52, 0.25],
+        [0x2f7a52, 0.46, 0.2],
+        [0xc4d2da, 0.9, 0.96],
+        [0x050607, 0.97, 0.3],
+        [0xd9a437, 0.82, 0.92],
+        [0xcfd6d2, 0.32, 0],
+      ].flatMap(([c, o, m], i) => [
+        [
+          'vt' + (i + 1),
+          std({ color: c, transparent: true, opacity: o, roughness: i == 7 ? 0.3 : 0.05, metalness: m, side: THREE.DoubleSide, depthWrite: false }),
+        ],
+        ['vo' + (i + 1), std({ color: i == 7 ? 0x56615f : c, roughness: i == 7 ? 0.35 : 0.07, metalness: Math.max(0.3, m) })],
+      ]),
+    ),
     shl: std({ color: 0x30353a, roughness: 0.4 }),
     cable: std({ color: 0xf07a18, roughness: 0.5 }),
     win: std({ color: 0x1a262b, roughness: 0.1, metalness: 0.5, emissive: 0xffb45a, emissiveIntensity: 0 }),
@@ -5656,19 +5677,25 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     }
   }
   /* roue de deux-roues. hw : demi-largeur du pneu, qui s'élargit sans changer de diamètre ; la bande de couleur du flanc dit la dureté */
+  /* les pièces à dessin des quatre-roues vivent dans carrosserie.js */
+  let CAR9 = null;
+  const car9 = () =>
+    (CAR9 ??= Carrosserie({ THREE, Sim, box, cyl, tor, bar, ball, pipe, coque, pan, put, sph, T, TS, V, grp, smooth, rayon, leve: leve9 }));
   function wheel2(...a) {
     RIM = RJ;
     const w = wheel20(...a);
     RIM = null;
     return w;
   }
-  function wheel20(B, p, R, hw, o = {}) {
+  function wheel20(B, p, R, hw0, o = {}) {
+    const hw = hw0 * [1, 1.1, 1, 1.03, 1.16, 0.66][FR9?.tp | 0];
     const w = grp(B, T(p.x, p.y, 0));
     B.wheels.push(w);
     const sc = o.tr ?? 1,
       du = o.d ?? 5,
-      sh = 0.058 + hw * 0.42,
-      n = 2.05 + hw * 7,
+      /* le profil : un deux-roues se couche, son pneu est rond. n est l'arrondi de la coupe : 2 fait un demi-cercle */ tp = FR9?.tp | 0,
+      sh = [0.05 + hw * 0.68, 0.05 + hw * 0.84, 0.045 + hw * 0.86, 0.056 + hw * 0.24, 0.1 + hw * 0.82, 0.05 + hw * 0.66][tp],
+      n = [1.92, 1.96, 1.36, 5, 2.15, 1.75][tp],
       bu = ((10 - du) / 9) * 0.2,
       ax = T(0, 0, 0, H),
       r0 = R - sh,
@@ -5742,7 +5769,19 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     } else if (sc == 1 && hw > 0.045) {
       const M = 44,
         l = (PI * 2 * R) / M;
-      for (const k of [-1, 1]) pav(M, 0.016, l * 0.8, k * hw * (hw > 0.085 ? 0.7 : 0.62), hw * (hw > 0.085 ? 0.36 : 0.44), k > 0 ? 0.5 : 0, k * 0.35);
+      /* des pavés étroits, rangée par rangée : ils suivent l'arrondi au lieu de l'aplatir */
+      for (const k of [-1, 1])
+        for (const [u, w9, d9] of hw > 0.085
+          ? [
+              [0.6, 0.13, 0],
+              [0.74, 0.12, 0.25],
+              [0.87, 0.1, 0.5],
+            ]
+          : [
+              [0.55, 0.19, 0],
+              [0.78, 0.17, 0.35],
+            ])
+          pav(M, 0.011, l * 0.74, k * hw * u, hw * w9, (k > 0 ? 0.5 : 0) + d9, k * 0.35);
     }
     /* jante en gorge, à la largeur du pneu */
     const MJ = RIM || o.rim || 'metal',
@@ -5762,6 +5801,10 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
       [r0 - 0.026, -rw + 0.008],
       [r0 + 0.016, -rw],
     ]);
+    if (jr > 3) {
+      const d9 = [8, 3, 4, 9, 12, 13, 14][jr - 4];
+      for (const z of [-1, 1]) car9().jante(w, r0 - 0.03, z * Math.max(0.03, rw * 0.5), z, RIM, 'alu', d9);
+    }
     const sp = jr == 3 ? Math.round((o.sp || 14) * 0.8) * 2 : jr ? 0 : o.sp || 14,
       zh = Math.max(0.05, hw * 0.55),
       zf = o.zf || 0.1;
@@ -5788,7 +5831,13 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
       const t = (i * PI * 2) / sp,
         u = t + (i % 2 ? 0.5 : -0.5) * (jr == 3 ? (i % 4 < 2 ? 2.4 : -2.4) : 1),
         z = i % 2 ? zh : -zh;
-      bar(w, RIM || 'metal', V(Math.cos(u) * 0.05, Math.sin(u) * 0.05, z), V(Math.cos(t) * (r0 - 0.04), Math.sin(t) * (r0 - 0.04), z * 0.3), jr == 3 ? 0.008 : 0.006);
+      bar(
+        w,
+        RIM || 'metal',
+        V(Math.cos(u) * 0.05, Math.sin(u) * 0.05, z),
+        V(Math.cos(t) * (r0 - 0.04), Math.sin(t) * (r0 - 0.04), z * 0.3),
+        jr == 3 ? 0.008 : 0.006,
+      );
     }
     cyl(w, 'metal', 0.06, zf * 2, T(0, 0, 0, H));
     if (o.drum) {
@@ -6586,26 +6635,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     const h = tw / 2;
     pneu4(w, s, R, h, rr, o.lug || (s.tr == 2 ? 1 : 0));
     const f = sg * h * 0.7,
-      J = s.ja | 0;
+      J = FR9?.d6 | 0;
     tor(w, 'chrome', rr * 0.97, (0.012 * R) / 0.29, T(0, 0, sg * h * 0.84));
     cyl(w, 'dark', rr * 0.98, tw * 0.7, ax, rr * 0.98, 32);
-    if (J == 1) {
-      for (let i = 0; i < 5; i++)
-        box(
-          w,
-          'steel',
-          rr * 0.24,
-          rr * 0.92,
-          tw * 0.18,
-          T(-Math.sin(i * 1.2566) * rr * 0.48, Math.cos(i * 1.2566) * rr * 0.48, f, 0, 0, i * 1.2566),
-          0.01,
-        );
-      cyl(w, 'chrome', rr * 0.22, tw * 0.2, T(0, 0, f * 1.12, H));
-    } else if (J == 2) {
-      for (let i = 0; i < 22; i++)
-        bar(w, 'chrome', V(0, 0, f * 1.3), V(Math.cos(i * 0.2856) * rr * 0.95, Math.sin(i * 0.2856) * rr * 0.95, f), (0.0045 * R) / 0.29);
-      ball(w, 'chrome', 0, 0, f * 1.45, rr * 0.2, rr * 0.2, 0.04);
-    } else if (EN9 == 1) {
+    if (J) car9().jante(w, rr * 0.97, sg * tw * 0.37, sg, RIM, C, J);
+    else if (EN9 == 1) {
       const e = f * (o.cr || 1);
       cyl(w, 'glassd', rr * 0.94, 0.024, T(0, 0, e, H), rr * 0.94, 36);
       for (let i = 0; i < 6; i++)
@@ -6995,8 +7029,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         5,
       );
       for (const z of [-1, 1]) box(U, 'lampr', 0.03, 0.05, 0.08, T(xr - 0.245, 0.545, z * 0.22), 0.01);
-      box(U, 'leather', 0.3, 0.1, 0.36, T(xr + 0.02, 0.7, 0), 0.04);
-      box(U, 'leather', 0.09, 0.32, 0.34, T(xr - 0.15, 0.85, 0, 0, 0, 0.18), 0.04);
+      if (FR9?.d7) car9().siege(U, C, xr + 0.02, 0.69, 0, 0.36, 0.32, FR9.d7 | 0);
+      else {
+        box(U, 'leather', 0.3, 0.1, 0.36, T(xr + 0.02, 0.7, 0), 0.04);
+        box(U, 'leather', 0.09, 0.32, 0.34, T(xr - 0.15, 0.85, 0, 0, 0, 0.18), 0.04);
+      }
       bar(U, 'dark', V(xf - 0.38, 0.62, 0), V(xf - 0.5, 0.92 + hy, 0), 0.025);
       volant(U, xf - 0.52, 0.94 + hy, 0, 0.13, 0.5);
       g.seat = [xr + 0.06, 0.74, 0, 0.4];
@@ -7095,16 +7132,18 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         6,
       );
       cyl(U, 'chrome', 0.04, 0.03, T(0.1, 0.94 + dy, 0));
-      coque(
-        U,
-        'leather',
-        [
-          [-0.72, 0.74 + dy, 0.84 + dy, 0.12, 0.06, 0.03],
-          [-0.45, 0.74 + dy, 0.86 + dy, 0.17, 0.08, 0.03],
-          [-0.14, 0.72 + dy, 0.84 + dy, 0.13, 0.07, 0.03],
-        ],
-        5,
-      );
+      if (DZ('ps')) selle9(U, C, -0.43, 0.79 + dy, 0.66, 0.34, DZ('ps'), 0.76 + dy);
+      else
+        coque(
+          U,
+          'leather',
+          [
+            [-0.72, 0.74 + dy, 0.84 + dy, 0.12, 0.06, 0.03],
+            [-0.45, 0.74 + dy, 0.86 + dy, 0.17, 0.08, 0.03],
+            [-0.14, 0.72 + dy, 0.84 + dy, 0.13, 0.07, 0.03],
+          ],
+          5,
+        );
       coque(
         U,
         C,
@@ -7238,6 +7277,10 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         for (const e of [-0.33, 0.33])
           if (z > 0) {
             box(U, 'dark', 0.3, 0.1, 0.28, T(-0.12, 0.31, e), 0.01);
+            if (FR9?.d7) {
+              car9().siege(U, C, -0.1, 0.38, e, 0.4, 0.56, FR9.d7 | 0);
+              continue;
+            }
             box(U, 'leather', 0.4, 0.1, 0.38, T(-0.1, 0.38, e), 0.04);
             box(U, 'leather', 0.1, 0.58, 0.38, T(-0.34, 0.68, e, 0, 0, 0.16), 0.05);
             box(U, 'red', 0.03, 0.4, 0.05, T(-0.27, 0.68, e - 0.08, 0, 0, 0.16), 0.005);
@@ -7373,8 +7416,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         box(U, ['white', 'hv', 'bleu'][EN9], 0.7 * lf, 0.05, 0.012, T(0.42 * lf, hy - 0.12, z * 0.252), 0.003);
       }
 
-      box(U, 'leather', 0.4, 0.1, 0.44, T(xr + 0.06, 1.18, 0), 0.045);
-      box(U, 'leather', 0.1, 0.3, 0.42, T(xr - 0.15, 1.34, 0, 0, 0, 0.16), 0.045);
+      if (FR9?.d7) car9().siege(U, C, xr + 0.06, 1.18, 0, 0.44, 0.36, FR9.d7 | 0);
+      else {
+        box(U, 'leather', 0.4, 0.1, 0.44, T(xr + 0.06, 1.18, 0), 0.045);
+        box(U, 'leather', 0.1, 0.3, 0.42, T(xr - 0.15, 1.34, 0, 0, 0, 0.16), 0.045);
+      }
       bar(U, 'dark', V(xr + 0.1, 0.9, 0), V(xr + 0.06, 1.14, 0), 0.05);
       bar(U, 'dark', V(xr + 0.72, 0.98, 0), V(xr + 0.5, 1.42, 0), 0.022);
       volant(U, xr + 0.48, 1.45, 0, 0.18, 0.55);
@@ -7506,8 +7552,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         box(U, 'dark', 0.008, 1.2, 0.012, T(0.6, 1.2, z * 0.945), 0.002);
         box(U, 'chrome', 0.13, 0.03, 0.03, T(0.7, 1.28, z * 0.965), 0.008);
         box(U, 'dark', 0.5, 0.05, 0.26, T(0.86, 0.5, z * 0.8), 0.012);
-        bar(U, 'dark', V(1.24, 1.6, z * 0.9), V(1.4, 1.75, z * 1.12), 0.012);
-        box(U, 'chrome', 0.05, 0.26, 0.16, T(1.4, 1.72, z * 1.14), 0.02);
+        if (FR9?.d3) car9().retro(U, C, [1.24, 1.6, 0.9], [1.4, 1.72, 1.12], z, 1.9, FR9.d3 | 0);
+        else {
+          bar(U, 'dark', V(1.24, 1.6, z * 0.9), V(1.4, 1.75, z * 1.12), 0.012);
+          box(U, 'chrome', 0.05, 0.26, 0.16, T(1.4, 1.72, z * 1.14), 0.02);
+        }
         phare(U, s, xf + 0.5, 0.98, z * 0.72, 0.1);
         box(U, 'lampr', 0.04, 0.1, 0.16, T(x0 - 0.02, 0.72, z * 0.62), 0.01);
         box(U, 'lamp', 0.04, 0.05, 0.08, T(0.8, t + 0.05, z * 0.5), 0.01);
@@ -7521,7 +7570,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         box(U, 'dark', 0.04, 0.36, 0.66, T(2.17, 0.94, 0), 0.02);
         for (let i = 0; i < 7; i++) box(U, 'chrome', 0.05, 0.016, 0.66, T(2.185, 0.8 + i * 0.047, 0), 0.004);
       }
-      box(U, 'chrome', 0.1, 0.14, 1.86, T(2.28, 0.56, 0), 0.04);
+      if (!FR9?.d2) box(U, 'chrome', 0.1, 0.14, 1.86, T(2.28, 0.56, 0), 0.04);
       box(U, 'white', 0.012, 0.1, 0.4, T(2.335, 0.56, 0), 0.003);
       for (const z of [-1, 1]) {
         if (EN9 == 1) {
@@ -7727,8 +7776,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         phare(U, s, x1 - 0.06, 0.84 + up, z * (E == 1 ? 0.68 : 0.56), 0.085);
         box(U, 'lampr', 0.03, 0.24, 0.1, T(x0 - 0.005, 0.92 + up, z * 0.82), 0.02);
         box(U, 'lamp', 0.03, 0.06, 0.1, T(x0 - 0.005, 1.12 + up, z * 0.82), 0.01);
-        bar(U, 'dark', V(xc + 0.5, 1.42 + up, z * 0.92), V(xc + 0.62, 1.5 + up, z * 1.12), 0.013);
-        box(U, 'dark', 0.06, 0.24, 0.14, T(xc + 0.62, 1.52 + up, z * 1.15), 0.02);
+        if (FR9?.d3) car9().retro(U, C, [xc + 0.5, 1.44 + up, 0.92], [xc + 0.62, 1.5 + up, 1.14], z, 1.8, FR9.d3 | 0);
+        else {
+          bar(U, 'dark', V(xc + 0.5, 1.42 + up, z * 0.92), V(xc + 0.62, 1.5 + up, z * 1.12), 0.013);
+          box(U, 'dark', 0.06, 0.24, 0.14, T(xc + 0.62, 1.52 + up, z * 1.15), 0.02);
+        }
         put(U, 'dark', new THREE.TorusGeometry(R * 1.14, 0.03, 6, 22, PI), TS(xr, R, z * w * 0.99, 1, 1, 1));
       }
       /* porte, marchepied, auvent roulé du côté droit */
@@ -7755,9 +7807,9 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         bar(U, 'chrome', V(x0 - 0.06, y9, 0.4), V(x0 - 0.06, y9, 0.72), 0.012);
       }
       box(U, 'glassd', 0.02, 0.42, 0.8, T(x0 - 0.002, 1.7 + up, -0.3), 0.05);
-      box(U, 'dark', 0.1, 0.14, 1.86, T(x0 - 0.03, b0 + 0.02, 0), 0.03);
+      if (!FR9?.d2) box(U, 'dark', 0.1, 0.14, 1.86, T(x0 - 0.03, b0 + 0.02, 0), 0.03);
       box(U, 'white', 0.012, 0.1, 0.36, T(x0 - 0.085, b0 + 0.02, 0), 0.003);
-      box(U, 'chrome', 0.1, 0.13, 1.6, T(x1 + 0.01, b0 + 0.02, 0), 0.04);
+      if (!FR9?.d2) box(U, 'chrome', 0.1, 0.13, 1.6, T(x1 + 0.01, b0 + 0.02, 0), 0.04);
       if (!cal(U, C, x1 - 0.005, 0.72 + up, 0.24, 0.7)) {
         box(U, 'dark', 0.03, 0.24, 0.7, T(x1 - 0.005, 0.72 + up, 0), 0.02);
         for (let i = 0; i < 5; i++) box(U, 'chrome', 0.04, 0.013, 0.7, T(x1, 0.63 + up + i * 0.045, 0), 0.003);
@@ -7921,7 +7973,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         box(U, 'dark', 0.04, 0.62, 1.3, T(3.73, 1.12, 0), 0.03);
         for (let i = 0; i < 9; i++) box(U, 'chrome', 0.05, 0.022, 1.3, T(3.74, 0.86 + i * 0.066, 0), 0.005);
       }
-      box(U, 'chrome', 0.16, 0.26, 1.96, T(3.76, 0.62, 0), 0.05);
+      if (!FR9?.d2) box(U, 'chrome', 0.16, 0.26, 1.96, T(3.76, 0.62, 0), 0.05);
       box(U, 'white', 0.012, 0.1, 0.4, T(3.845, 0.62, 0), 0.003);
       for (const z of [-1, 1]) {
         phare(U, s, 3.74, 0.8, z * 0.74, 0.1);
@@ -7930,8 +7982,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         box(U, 'dark', 0.012, 1.2, 0.012, T(3.36, 1.35, z * 0.978), 0.002);
         box(U, 'chrome', 0.14, 0.035, 0.03, T(2.78, 1.52, z * 0.995), 0.008);
         for (const y of [0.62, 0.92]) box(U, 'steel', 0.5, 0.04, 0.14, T(2.98, y, z * 0.97), 0.01);
-        bar(U, 'dark', V(3.42, 2.3, z * 0.95), V(3.6, 2.36, z * 1.12), 0.014);
-        box(U, 'dark', 0.07, 0.5, 0.18, T(3.6, 2.1, z * 1.14), 0.03);
+        if (FR9?.d3) car9().retro(U, C, [3.42, 2.2, 0.95], [3.6, 2.16, 1.14], z, 2.2, FR9.d3 | 0);
+        else {
+          bar(U, 'dark', V(3.42, 2.3, z * 0.95), V(3.6, 2.36, z * 1.12), 0.014);
+          box(U, 'dark', 0.07, 0.5, 0.18, T(3.6, 2.1, z * 1.14), 0.03);
+        }
         if (ECH(s)) {
           pipe(U, 'chrome', [V(2.35, 0.78, z * 0.3), V(2.02, 0.97, z * 0.52), V(1.94, 1.1, z * 0.7), V(1.94, 1.26, z * 0.7)], 0.055);
           B.out = silencieux(U, s, V(1.94, 1.25, z * 0.7), V(0, 1, 0), 0.078, 1.72, 0.055);
@@ -8223,8 +8278,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         phare(U, s, x1 + 0.0, 0.82, z * 0.66, 0.1);
         box(U, 'lampr', 0.04, 0.2, 0.1, T(x0 + 0.0, 0.86, z * 0.74), 0.015);
         box(U, 'lamp', 0.03, 0.06, 0.1, T(x1 - 0.1, t - 0.1, z * 0.5), 0.01);
-        bar(U, 'dark', V(x1 - 0.32, 1.82, z * 0.93), V(x1 + 0.16, 1.74, z * 1.12), 0.016);
-        box(U, 'chrome', 0.05, 0.28, 0.16, T(x1 + 0.16, 1.62, z * 1.13), 0.02);
+        if (FR9?.d3) car9().retro(U, C, [x1 - 0.32, 1.78, 0.93], [x1 + 0.1, 1.68, 1.13], z, 2, FR9.d3 | 0);
+        else {
+          bar(U, 'dark', V(x1 - 0.32, 1.82, z * 0.93), V(x1 + 0.16, 1.74, z * 1.12), 0.016);
+          box(U, 'chrome', 0.05, 0.28, 0.16, T(x1 + 0.16, 1.62, z * 1.13), 0.02);
+        }
       }
       {
         const xd = x1 - 0.62 + 0.0;
@@ -8238,8 +8296,10 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         box(U, 'dark', 0.03, 0.3, 0.8, T(x1 + 0.03, 0.82, 0), 0.03);
         for (let i = 0; i < 6; i++) box(U, 'chrome', 0.04, 0.014, 0.8, T(x1 + 0.035, 0.71 + i * 0.045, 0), 0.004);
       }
-      box(U, 'chrome', 0.1, 0.12, 1.7, T(x1 + 0.08, 0.5, 0), 0.04);
-      box(U, 'chrome', 0.1, 0.12, 1.6, T(x0 - 0.05, 0.5, 0), 0.04);
+      if (!FR9?.d2) {
+        box(U, 'chrome', 0.1, 0.12, 1.7, T(x1 + 0.08, 0.5, 0), 0.04);
+        box(U, 'chrome', 0.1, 0.12, 1.6, T(x0 - 0.05, 0.5, 0), 0.04);
+      }
       box(U, 'dark', 0.1, 0.2, 0.94, T(x1 - 0.22, t + (dd ? 0.02 : -0.02), 0), 0.03);
       box(U, 'lamp', 0.02, 0.12, 0.8, T(x1 - 0.165, t + (dd ? 0.02 : -0.02), 0), 0.01);
       for (let i = 0; i < 6; i++) box(U, 'dark', 0.03, 0.014, 0.9, T(x0 - 0.002, 0.66 + i * 0.045, 0), 0.003);
@@ -8339,8 +8399,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         for (const z of [-1, 1]) patte(U, at(z * 0.82, 0.3), V(0.12, 0.6 + h, z * 0.24), 0.007);
       }
       for (const z of [-1, 1]) {
-        bar(U, 'chrome', V(0.2, 0.57 + h, z * 0.25), V(0.24, 0.74 + h, z * 0.44), 0.009);
-        ball(U, 'chrome', 0.24, 0.76 + h, z * 0.46, 0.03, 0.045, 0.06);
+        if (FR9?.d3) car9().retro(U, C, [0.2, 0.57 + h, 0.25], [0.24, 0.75 + h, 0.45], z, 0.85, FR9.d3 | 0);
+        else {
+          bar(U, 'chrome', V(0.2, 0.57 + h, z * 0.25), V(0.24, 0.74 + h, z * 0.44), 0.009);
+          ball(U, 'chrome', 0.24, 0.76 + h, z * 0.46, 0.03, 0.045, 0.06);
+        }
       }
       volant(U, 0.14, 0.66 + h, 0, 0.13, 0.25);
       pipe(U, 'chrome', [V(-0.4, 0.5, -0.2), V(-0.44, 0.86 + h, -0.18), V(-0.44, 0.96 + h, 0), V(-0.44, 0.86 + h, 0.18), V(-0.4, 0.5, 0.2)], 0.022);
@@ -9242,7 +9305,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     ENG[ty](B, U, F, s, C, g, 1 + ((s.ln ?? 5) - 5) * 0.045, 1 + (HA9(ty, s) - 5) * 0.045);
     OWN = 1;
     {
-      const K9 = Sim.pieces(ty).filter((k) => k != 'pm');
+      const K9 = Sim.pieces(ty).filter((k) => !Sim.sansM(k) && k != 'ps');
       if (!K9.some((k) => FR9?.[k])) {
         if (STY) parure(B, U, ty, s, C, g);
       } else {
@@ -10920,10 +10983,10 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
       prof: Array.from({ length: N }, (_, i) => [a0 + (i + 0.5) * da, top[i]]).filter((q) => q[1] > -9),
     };
   }
-  function rayon(B, plus) {
+  function rayon(B, sans) {
     const L = [],
       t9 = (m, M) => {
-        if (['floor', 'verre'].includes(m.userData.r)) return;
+        if (['floor', 'verre'].includes(m.userData.r) || sans?.(m.userData.r)) return;
         const P = m.geometry.attributes.position.array,
           e = M.elements,
           o = new Float32Array(P.length);
@@ -10938,9 +11001,6 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         L.push(o);
       };
     tole9(B, t9);
-    if (plus) {
-      plus.updateMatrix();
-    }
     return (p, d, max = 9) => {
       let best = max;
       const [ox, oy, oz] = [p.x, p.y, p.z],
@@ -11616,6 +11676,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     INV = EXV = 1;
     SC9 = !!(sc || taille9(s, ty));
     TY9 = ty;
+    VT9 = s && Sim.pieces(ty).includes('d4') ? s.d4 | 0 : 0;
     FR9 = s;
     FEL = s ? ['phamp', 'phhal', 'phxen', 'phdio'][s.fe | 0] : '';
     STY = s ? s.bs | 0 : 0;
@@ -11624,7 +11685,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     try {
       return f();
     } finally {
-      INV = EXV = STY = SGB = 0;
+      INV = EXV = STY = SGB = VT9 = 0;
       FR9 = null;
       FEL = '';
       XF9 = null;
@@ -11721,6 +11782,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         habits9(B, ty, s, o.role || 'veh');
         signes9(B, ty, s, o.role || 'veh');
         yeux9(B, ty, s);
+        pieces9(B, ty, s, o.role || 'veh');
       }
       if (accs(s)) accessoires(B, ty, s, o.role || 'veh');
       if (s && Sim.car(ty)) plancher(B, [B.acc, (s.hc ?? 5) < 5 && B.shell, (s.hc ?? 5) < 5 && B.hab9]);
@@ -11730,7 +11792,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
   /* l'atelier garde les dernières caisses en moule. Changer la largeur, la hauteur ou un accessoire ne refait que la coulée et l'accessoire.
    ed : on sculpte en ce moment. de : le moule que la page a déjà à l'écran ; dans ce cas seuls les points déplacés repartent */
   const MO9 = new Map(),
-    HX9 = /^(x[hwi]|o[atcq]$|d[acq]$)/;
+    HX9 = /^(x[hwi]|o[atcq]$|d[acq15]$)/;
   /* la première fois, la page reçoit tout ; ensuite, seulement les tôles déplacées depuis le dernier envoi */
   const sig9 = (F, g) => {
     if (!g.bx) {
@@ -11786,13 +11848,17 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     }
     const { B, mo } = c;
     coule(B, ty, s, mo);
-    const h9 = (Sim.car(ty) && ['pt', 'pf', 'pq'].some((k) => s[k] > 5)) || !!nrj9(s) || (s.bs == 3 && ['quad', 'tond', 'bus', 'camp'].includes(ty));
+    const h9 =
+      (Sim.car(ty) && (['pt', 'pf', 'pq'].some((k) => s[k] > 5) || s.d1 > 0 || s.d2 > 0 || s.d5 > 0)) ||
+      !!nrj9(s) ||
+      (s.bs == 3 && ['quad', 'tond', 'bus', 'camp'].includes(ty));
     if (accs(s) || h9) {
       const na = B.art?.children.length;
       dans9(ty, s, o, () => {
         habits9(B, ty, s, o.role || 'veh');
         signes9(B, ty, s, o.role || 'veh');
         yeux9(B, ty, s);
+        pieces9(B, ty, s, o.role || 'veh');
         if (accs(s)) accessoires(B, ty, s, o.role || 'veh');
         if (Sim.car(ty)) plancher(B, [B.acc, B.hab9]);
       });
@@ -14885,6 +14951,21 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     OWN = 0;
     bake(G);
   }
+  /* capot, toit et pare-chocs : posés sur la tôle une fois la caisse sculptée */
+  function pieces9(B, ty, s, C) {
+    if (!Sim.car(ty) || !['d1', 'd2', 'd5'].some((k) => s[k] > 0 && Sim.pieces(ty).includes(k))) return;
+    const G0 = (B.hab9 ??= grp(B)),
+      G = grp(G0);
+    G0.fx9 = 1;
+    B.hors = s.en == 4 ? B.nrg : null;
+    const q = sonde(B, ty),
+      RY = rayon(B);
+    B.hors = null;
+    OWN = 1;
+    neutre(() => car9().pose(B, G, ty, s, C, q, RY));
+    OWN = 0;
+    bake(G);
+  }
   /* un nez fuselé avale les phares d'origine : on les repose sur la peau, là où elle est vraiment */
   function yeux9(B, ty, s) {
     if (s.oe > 0 || EN9 == 1 || PS('pt') != 3 || !['quad', 'tond', 'bus', 'camp'].includes(ty)) return;
@@ -15043,6 +15124,69 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
             0.018 * k,
           );
       }
+      if (f > 5) {
+        const w = wf * (f == 8 ? 0.7 : 0.64),
+          h = 0.22 * k,
+          y = Math.max(q.lo + h / 2 + 0.04, ay - (s.nz > 0 && !s.bs ? 0 : 0.1) * k),
+          fond = (m = 'dark') => {
+            for (let i = 0; i < 13; i++) {
+              const z = ((i - 6) / 6.5) * w;
+              box(G, m, 0.04, h, (w * 2) / 12.4, T(XA(y, z) + 0.01, y, z), 0.004);
+            }
+          },
+          ligne = (m, yy, r, u0 = -1, u1 = 1) =>
+            pipe(
+              G,
+              m,
+              Array.from({ length: 9 }, (_, i) => {
+                const z = (u0 + ((u1 - u0) * i) / 8) * w;
+                return V(Math.max(XA(yy, z), XA(y, z)) + 0.036, yy, z);
+              }),
+              r,
+            );
+        if (f == 6) {
+          fond();
+          for (let i = 0; i < 6; i++) ligne('chrome', y - h / 2 + ((i + 0.5) * h) / 6, 0.011 * k);
+        }
+        if (f == 7) {
+          fond();
+          for (const v of Z) ligne('steel', y + (v * h) / 2, 0.011 * k);
+          for (const v of Z)
+            pipe(
+              G,
+              'chrome',
+              [-1, -0.5, 0, 0.5, 1].map((u) => V(XA(y, u * w) + 0.045, y + (u * v * h) / 2, u * w)),
+              0.02 * k,
+            );
+          cyl(G, 'chrome', 0.05 * k, 0.02, T(XA(y, 0) + 0.06, y, 0, 0, 0, H), 0.05 * k, 24);
+          cyl(G, 'body2', 0.036 * k, 0.024, T(XA(y, 0) + 0.062, y, 0, 0, 0, H), 0.036 * k, 24);
+        }
+        if (f == 8)
+          for (const u of [-0.72, 0, 0.72]) {
+            const z = u * w,
+              x = XA(y, z),
+              r = 0.1 * k;
+            cyl(G, 'dark', r, 0.05, T(x + 0.005, y, z, 0, 0, H), r, 28);
+            tor(G, 'chrome', r, 0.013 * k, T(x + 0.03, y, z, 0, H));
+            for (const o of [-0.4, 0, 0.4]) bar(G, 'steel', V(x + 0.03, y + o * r, z - r * 0.9), V(x + 0.03, y + o * r, z + r * 0.9), 0.005 * k);
+          }
+        if (f == 9) {
+          fond();
+          const x = XA(y, 0) + 0.05;
+          for (const g of Z)
+            for (let i = 0; i < 3; i++)
+              pipe(
+                G,
+                'chrome',
+                [0.08, 0.4, 0.75, 0.96 - i * 0.1].map((u, j) =>
+                  V(XA(y, g * u * w) + 0.045, y + h * (0.2 - i * 0.2) + h * 0.16 * Math.sin(j * 0.9), g * u * w),
+                ),
+                (0.016 - i * 0.002) * k,
+              );
+          cyl(G, 'chrome', 0.062 * k, 0.02, T(x, y, 0, 0, 0, H), 0.062 * k, 26);
+          cyl(G, 'red', 0.046 * k, 0.026, T(x, y, 0, 0, 0, H), 0.046 * k, 26);
+        }
+      }
       const hy = Math.min(q.lo + 0.42 * k, (q.lo + q.yb) / 2 + 0.2 * k),
         yr = B.anc?.avant ? ay : hy;
       if (a == 1)
@@ -15117,6 +15261,50 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
             for (const z of Z) bar(G, 'dark', V(x, y - 0.05, z * w * 0.9), V(x, y + 0.05 * k, z * w * 0.9), 0.01);
             box(G, 'dark', 0.1 * k, 0.012, w * 2, T(x, y + 0.05 * k, 0, 0, 0, 0.3), 0.003);
           }
+      }
+      if (a == 6) {
+        const y = q.lo + 0.16 * k,
+          x = XR(y, 0);
+        box(G, 'dark', 0.05, 0.17 * k, 0.42 * k, T(x - 0.01, y, 0), 0.03);
+        for (const z of Z) {
+          cyl(G, 'chrome', 0.07 * k, 0.16 * k, T(x - 0.05 * k, y, z * 0.095 * k, 0, 0, H), 0.07 * k, 28);
+          cyl(G, 'dark', 0.056 * k, 0.166 * k, T(x - 0.052 * k, y, z * 0.095 * k, 0, 0, H), 0.056 * k, 26);
+        }
+      }
+      if (a == 7)
+        for (const z of Z)
+          for (let i = 0; i < 4; i++) {
+            const y = yr + (i - 1) * 0.085 * k,
+              x = XR(y, z * wr * 0.78);
+            box(G, 'sombre', 0.04, 0.08 * k, 0.1 * k, T(x - 0.01, y, z * wr * 0.78), 0.012);
+            box(G, i == 1 ? 'hv' : 'lampr', 0.03, 0.062 * k, 0.078 * k, T(x - 0.026, y, z * wr * 0.78), 0.012);
+          }
+      if (a == 8) {
+        const y = yr - 0.02 * k,
+          h = 0.16 * k,
+          w = wr * 0.66;
+        for (let i = 0; i < 13; i++) {
+          const z = ((i - 6) / 6.5) * w;
+          box(G, 'dark', 0.03, h, (w * 2) / 12.4, T(XR(y, z) - 0.008, y, z), 0.004);
+        }
+        for (let j = 0; j < 4; j++)
+          pipe(
+            G,
+            'steel',
+            [-1, -0.5, 0, 0.5, 1].map((u) => V(XR(y, u * w) - 0.028, y - h / 2 + ((j + 0.5) * h) / 4, u * w)),
+            0.007 * k,
+          );
+      }
+      if (a == 9) {
+        pipe(
+          G,
+          'chrome',
+          [-0.85, -0.45, 0, 0.45, 0.85].map((u) => V(XR(yr + 0.1 * k, u * wr) - 0.014, yr + 0.1 * k, u * wr)),
+          0.014 * k,
+        );
+        const x = XR(yr + 0.1 * k, 0);
+        cyl(G, 'chrome', 0.06 * k, 0.03, T(x - 0.02, yr + 0.1 * k, 0, 0, 0, H), 0.06 * k, 26);
+        cyl(G, 'body2', 0.044 * k, 0.036, T(x - 0.021, yr + 0.1 * k, 0, 0, 0, H), 0.044 * k, 26);
       }
       if (c) {
         const R = B.wheels.map((w) => {
@@ -15203,6 +15391,72 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
               smooth(g9);
               put(G, 'body2', g9);
             }
+            if (c == 6) {
+              const m9 = Math.max(6, Math.round((xb - xa) / (0.085 * k)));
+              for (let i = 0; i < m9; i++)
+                for (const j of [0, 1]) {
+                  const ya = (y0 + y1) / 2 + (j - 1) * 0.085 * k,
+                    xA = xa + ((xb - xa) * i) / m9,
+                    xB = xa + ((xb - xa) * (i + 1)) / m9,
+                    S = [
+                      [xA, ya],
+                      [xB, ya],
+                      [xB, ya + 0.085 * k],
+                      [xA, ya + 0.085 * k],
+                    ].map(([x, y]) => V(x, y, z * (ZT(x, y, z) + 0.006))),
+                    P = [];
+                  for (const n9 of z > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) P.push(...S[n9].toArray());
+                  const g9 = new THREE.BufferGeometry();
+                  g9.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+                  g9.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(12), 2));
+                  g9.computeVertexNormals();
+                  put(G, (i + j) % 2 ? 'white' : 'dark', g9);
+                }
+            }
+            if (c == 7)
+              for (const [o, r9, m9] of [
+                [0.04, 0.009, 'white'],
+                [0, 0.005, 'gold'],
+              ])
+                pipe(G, m9, L((y0 + y1) / 2 + o * k, z, 0.004), r9 * k);
+            if (c == 8)
+              for (let i = 0; i < 4; i++) {
+                const x = xb - (0.05 + i * 0.075) * k,
+                  y = (y0 + y1) / 2 + 0.05 * k,
+                  zz = z * ZT(x, y, z);
+                box(G, 'dark', 0.032 * k, 0.17 * k, 0.02, T(x, y, zz, 0, 0, 0.25), 0.01);
+                box(G, C, 0.014 * k, 0.17 * k, 0.03, T(x + 0.022 * k, y, zz, 0, 0, 0.25), 0.005);
+              }
+            if (c == 9)
+              [
+                [0.1, 0.62, 0.05],
+                [0.02, 0.8, 0.055],
+                [-0.06, 0.5, 0.045],
+              ].forEach(([o, l9, e9], h9) => {
+                for (const [m9, f9, g8] of [
+                  ['red', 1, 0.006],
+                  ['body2', 0.52, 0.01],
+                ]) {
+                  const P = [],
+                    N9 = 12,
+                    bord9 = (i, v) => {
+                      const u = i / N9,
+                        x = xb - 0.01 - Math.min(l9 * k, (xb - xa) * 0.9) * u * (f9 < 1 ? 0.8 : 1),
+                        y = (y0 + y1) / 2 + (o + 0.035 * Math.sin(u * 5 + h9)) * k + v * e9 * k * f9 * (1 - u) ** 0.8;
+                      return V(x, y, z * (ZT(x, y, z) + g8));
+                    };
+                  for (let i = 0; i < N9; i++) {
+                    const S = [bord9(i, -1), bord9(i + 1, -1), bord9(i + 1, 1), bord9(i, 1)];
+                    for (const n9 of z > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) P.push(...S[n9].toArray());
+                  }
+                  const g9 = new THREE.BufferGeometry();
+                  g9.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+                  g9.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+                  g9.computeVertexNormals();
+                  put(G, m9, g9);
+                }
+              });
+            if (c == 10) for (let i = 0; i < 6; i++) pipe(G, C, L(y0 + ((i + 0.5) * (y1 - y0)) / 6, z, 0.004), 0.017 * k);
             if (c == 5) {
               plaq('alu', y0, y0 + 0.2 * k, z, 0.008);
               for (const y of [y0 + 0.02, y0 + 0.18 * k]) for (const p of L(y, z, 0.012)) sph(G, 'steel', 0.009 * k, T(p.x, p.y, p.z));
@@ -19443,7 +19697,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
       let g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(geo[k], 3));
       s.mt === 0 || STY == 1 || STY == 4 ? g.computeVertexNormals() : smooth(g);
-      put(U, k == 'body' ? C : k == 'ciel' || k == 'moq' ? k : s.cb ? 'pbris' : PLN ? 'vitre' : 'glassd', g);
+      put(U, k == 'body' ? C : k == 'ciel' || k == 'moq' ? k : VT9 && (s.cb || PLN) ? 'vt' + VT9 : s.cb ? 'pbris' : PLN ? 'vitre' : 'glassd', g);
     }
     joints9(U, s, o, sec, VI);
     B.toitY = toitY;
@@ -19540,22 +19794,22 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         pneu4(w, s, 0.29, tw / 2, 0.17, s.tr == 2 ? 1 : 0);
         const f = z * (tw / 2 + 0.012);
         RIM = RJ;
-        if (s.ja == 1) {
-          cyl(w, 'dark', 0.18, tw + 0.01, T(0, 0, 0, H));
-          tor(w, 'chrome', 0.175, 0.014, T(0, 0, f));
-          for (let i = 0; i < 5; i++)
-            box(w, 'steel', 0.045, 0.17, 0.03, T(-Math.sin(i * 1.2566) * 0.09, Math.cos(i * 1.2566) * 0.09, f, 0, 0, i * 1.2566), 0.01);
-          cyl(w, 'chrome', 0.04, tw + 0.06, T(0, 0, 0, H));
-        } else if (s.ja == 2) {
-          cyl(w, 'dark', 0.18, tw - 0.02, T(0, 0, 0, H));
-          tor(w, 'chrome', 0.178, 0.012, T(0, 0, f));
-          for (let i = 0; i < 22; i++) bar(w, 'chrome', V(0, 0, f * 1.15), V(Math.cos(i * 0.2856) * 0.175, Math.sin(i * 0.2856) * 0.175, f), 0.0045);
-          ball(w, 'chrome', 0, 0, f * 1.3, 0.04, 0.04, 0.03);
+        if (s.d6 > 0) {
+          cyl(w, 'dark', 0.178, tw - 0.02, T(0, 0, 0, H));
+          car9().jante(w, 0.172, f * 0.97, z, RIM, C, s.d6 | 0);
         } else if (EN9 == 1) {
           cyl(w, 'dark', 0.178, tw - 0.01, T(0, 0, 0, H));
           cyl(w, 'glassd', 0.176, 0.012, T(0, 0, f, H), 0.176, 36);
           for (let i = 0; i < 5; i++)
-            box(w, RIM || C, 0.05, 0.11, 0.01, T(-Math.sin(i * 1.2566) * 0.108, Math.cos(i * 1.2566) * 0.108, f + z * 0.007, 0, 0, i * 1.2566 + 0.4), 0.004);
+            box(
+              w,
+              RIM || C,
+              0.05,
+              0.11,
+              0.01,
+              T(-Math.sin(i * 1.2566) * 0.108, Math.cos(i * 1.2566) * 0.108, f + z * 0.007, 0, 0, i * 1.2566 + 0.4),
+              0.004,
+            );
           cyl(w, C, 0.034, 0.014, T(0, 0, f + z * 0.006, H), 0.034, 18);
           tor(w, 'hv', 0.17, 0.004, T(0, 0, f + z * 0.008));
         } else {
@@ -19641,14 +19895,26 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     for (const z of [-1, 1]) {
       const ly = Math.max(0.52, ny - 0.03),
         lz = z * LZ;
-      ball(U, 'chrome', 0.62, belt(0.62) + 0.05, z * ((STY ? zAt(0.62, belt(0.62) - 0.02) : Wd) + 0.05), 0.035, 0.045, 0.06);
-      bar(
-        U,
-        'dark',
-        V(0.6, belt(0.6) - 0.03, z * ((STY ? zAt(0.6, belt(0.6) - 0.03) : Wd) - 0.05)),
-        V(0.62, belt(0.62) + 0.04, z * ((STY ? zAt(0.62, belt(0.62) - 0.02) : Wd) + 0.04)),
-        0.012,
-      );
+      if (FR9?.d3)
+        car9().retro(
+          U,
+          C,
+          [0.6, belt(0.6) - 0.03, (STY ? zAt(0.6, belt(0.6) - 0.03) : Wd) - 0.05],
+          [0.62, belt(0.62) + 0.05, (STY ? zAt(0.62, belt(0.62) - 0.02) : Wd) + 0.07],
+          z,
+          1,
+          FR9.d3 | 0,
+        );
+      else {
+        ball(U, 'chrome', 0.62, belt(0.62) + 0.05, z * ((STY ? zAt(0.62, belt(0.62) - 0.02) : Wd) + 0.05), 0.035, 0.045, 0.06);
+        bar(
+          U,
+          'dark',
+          V(0.6, belt(0.6) - 0.03, z * ((STY ? zAt(0.6, belt(0.6) - 0.03) : Wd) - 0.05)),
+          V(0.62, belt(0.62) + 0.04, z * ((STY ? zAt(0.62, belt(0.62) - 0.02) : Wd) + 0.04)),
+          0.012,
+        );
+      }
       if (STY && !EN9) continue;
       if (EN9 == 2) halo(U, 1.712, ly, lz, 0.098);
       if (EN9 == 1) {
@@ -19674,7 +19940,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     }
     XF9 = null;
     if (OE || OF || NR) optiques(U, C, s, p, sec, OE, OF);
-    if (!o.mid && (!STY || EN9)) {
+    if (!o.mid && (!STY || EN9) && !s.d2) {
       const pc = EN9 ? 'glassd' : 'chrome',
         pe = EN9 ? 0.045 : 0.07;
       if (NZ) optiques(U, C, s, p, sec, 0, 0, { T: [[pc, 0.33, Math.max(0.2, bz9(1.62, 0.33) - 0.05), 0.032, 0.045]] });

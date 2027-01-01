@@ -1331,17 +1331,124 @@ const Sim = (() => {
       ['Carbone', "La plus légère et la plus raide. Un trottoir, et c'est fini.", 0, { mv: -0.034, sw: 1.22, mu: 0.01, ch: 0.04 }, 'jcar', 50],
     ],
     /* deux-roues : comment la jante tient au moyeu */
+    /* deux-roues : la forme du pneu vu de face. C'est elle qui dit comment la machine se couche */
+    tp: [
+      ['De série', 'Rond, comme il faut pour se coucher dans un virage.', 0, {}],
+      [
+        'Rond large',
+        'Un demi-cercle bien plein : la même gomme au sol, droit ou couché. Sûr et prévisible, un peu lourd à lancer.',
+        0,
+        { mu: 0.01, mv: 0.005, cx: 1.006 },
+        'gom',
+        6,
+      ],
+      [
+        'Pointu de course',
+        "Étroit au milieu, large sur les flancs. Il bascule d'un coup et s'accroche couché. Le milieu s'use vite en ligne droite.",
+        0,
+        { mu: 0.026, wt: 1.16, mv: -0.002 },
+        'radi',
+        14,
+      ],
+      [
+        'Carré',
+        'Plat comme un pneu de voiture. Il tient des années et tire droit, mais il faut le forcer pour tourner.',
+        0,
+        { mu: -0.022, wt: 0.8, tl: 0.05 },
+        'gom',
+        5,
+      ],
+      [
+        'Ballon',
+        "Haut et gonflé, à l'ancienne. Il avale les pavés et ménage le cadre. Il roule lourd et flotte un peu.",
+        0,
+        { sw: 0.86, mu: -0.008, mv: 0.01, cx: 1.014, ch: 0.012 },
+        'gom',
+        7,
+      ],
+      ['Étroit', 'Une lame : peu de vent, peu de poids, peu de gomme par terre.', 0, { cx: 0.984, mv: -0.007, mu: -0.016, wt: 1.06 }, 'gom', 4],
+    ],
     jr: [
       ['À rayons', 'Légères et souples : elles boivent les trous.', 0, {}],
-      ['À bâtons', 'Cinq branches moulées, toujours droites. Plus raides et plus lourdes : chaque trou remonte dans le guidon.', 0, { mu: 0.012, mv: 0.012, sw: 1.04, ch: 0.012 }, 'berc', 9],
-      ['Pleines', "Un disque lisse que l'air contourne. Par vent de côté, la machine se dandine.", 0, { cx: 0.968, mu: -0.012, mv: 0.02, ch: 0.016 }, 'acc2', 14],
-      ['Rayons croisés', 'Deux fois plus de rayons, entrelacés. Presque increvables, et le vent y siffle.', 0, { sw: 0.88, mv: 0.009, cx: 1.01 }, 'acce', 7],
+      [
+        'À bâtons',
+        'Cinq branches moulées, toujours droites. Plus raides et plus lourdes : chaque trou remonte dans le guidon.',
+        0,
+        { mu: 0.012, mv: 0.012, sw: 1.04, ch: 0.012 },
+        'berc',
+        9,
+      ],
+      [
+        'Pleines',
+        "Un disque lisse que l'air contourne. Par vent de côté, la machine se dandine.",
+        0,
+        { cx: 0.968, mu: -0.012, mv: 0.02, ch: 0.016 },
+        'acc2',
+        14,
+      ],
+      [
+        'Rayons croisés',
+        'Deux fois plus de rayons, entrelacés. Presque increvables, et le vent y siffle.',
+        0,
+        { sw: 0.88, mv: 0.009, cx: 1.01 },
+        'acce',
+        7,
+      ],
+      [
+        'Trois branches',
+        'Trois bras épais et un évidement. Raides, et lourdes au bord.',
+        0,
+        { mu: 0.014, mv: 0.014, sw: 1.05, ch: 0.018 },
+        'berc',
+        12,
+      ],
+      [
+        'Turbine',
+        "Quatorze pales qui brassent l'air sur les freins. Elles sifflent et prennent le vent.",
+        0,
+        { cx: 1.008, mv: 0.01, wt: 0.97, ch: 0.02 },
+        'acc2',
+        16,
+      ],
+      ['Étoile', 'Cinq bras qui se dédoublent vers le bord. Solides sans peser.', 0, { mv: 0.006, sw: 0.98, ch: 0.022 }, 'acc2', 18],
+      [
+        'Grille',
+        'Un treillis serré, comme sur une berline de course. Solide, et un enfer à nettoyer.',
+        0,
+        { mv: 0.008, sw: 0.93, ch: 0.024, cx: 1.004 },
+        'acc2',
+        20,
+      ],
+      ['Bois', 'Douze rayons de frêne et un moyeu de laiton. Superbes, et elles craquent.', 0, { mv: 0.016, sw: 1.1, ch: 0.04 }, 'acc2', 15],
+      ['Pétales', 'Sept pétales pleins. Douces au regard, moyennes partout.', 0, { mv: 0.009, ch: 0.018, cx: 0.996 }, 'acce', 9],
+      [
+        'Néon',
+        'Un disque noir et un cercle de lumière. Lisses, lourdes, et on ne voit que toi la nuit.',
+        0,
+        { cx: 0.975, mu: -0.008, mv: 0.022, ch: 0.034 },
+        'led',
+        24,
+      ],
     ],
     gf: [
       ["D'origine", 'Un tube cintré, ni haut ni bas.', 0, {}],
-      ['Bracelets', "Deux poignées basses, serrées sur la fourche. On se couche dessus : l'air passe mieux, les demi-tours sont pénibles.", 0, { cx: 0.962, mu: -0.006, ch: 0.01 }, 'acce', 7],
+      [
+        'Bracelets',
+        "Deux poignées basses, serrées sur la fourche. On se couche dessus : l'air passe mieux, les demi-tours sont pénibles.",
+        0,
+        { cx: 0.962, mu: -0.006, ch: 0.01 },
+        'acce',
+        7,
+      ],
       ['Cornes', 'Les mains à hauteur des épaules. Confortable, et face au vent.', 0, { cx: 1.036, sw: 0.97, mv: 0.004, ch: 0.018 }, 'acce', 6],
-      ['Renforcé', 'Large, avec une barre et sa mousse. Du levier pour se rattraper, un peu de prise au vent.', 0, { mu: 0.012, cx: 1.014, mv: 0.004 }, 'acce', 8],
+      [
+        'Renforcé',
+        'Large, avec une barre et sa mousse. Du levier pour se rattraper, un peu de prise au vent.',
+        0,
+        { mu: 0.012, cx: 1.014, mv: 0.004 },
+        'acce',
+        8,
+      ],
     ],
     fi: [
       ['Brillante', 'Une laque simple.', 0, {}],
@@ -1571,7 +1678,7 @@ const Sim = (() => {
       ['Aucun', "Les flancs d'origine.", 0, {}],
       ['Marchepieds', 'Un tube chromé de chaque côté.', 0, { cx: 1.01, mv: 0.011, ch: 0.012 }, A1, 6],
       ['Bas de caisse', "Des jupes peintes : l'air ne passe plus dessous.", 0, { cx: 0.975, mv: 0.009, ch: 0.016 }, A1, 9],
-      ["Arches boulonnées", 'Des arches larges autour des roues, comme en course.', 0, { cx: 1.018, mu: 0.008, mv: 0.006, ch: 0.018 }, A2, 12],
+      ['Arches boulonnées', 'Des arches larges autour des roues, comme en course.', 0, { cx: 1.018, mu: 0.008, mv: 0.006, ch: 0.018 }, A2, 12],
       ['Joncs chromés', 'De longues baguettes brillantes sur les flancs.', 0, { mv: 0.003, ch: 0.016 }, A2, 9],
     ],
     oq: [
@@ -2304,6 +2411,13 @@ const Sim = (() => {
     pa: [0, 15, 1],
     pb: [0, 15, 1],
     pm: [0, 13, 1],
+    d1: [0, 10, 1],
+    d2: [0, 9, 1],
+    d3: [0, 9, 1],
+    d4: [0, 8, 1],
+    d5: [0, 8, 1],
+    d6: [0, 14, 1],
+    d7: [0, 9, 1],
     ws: [0, 7, 1],
   };
   /* matières et pièces : les valeurs de départ sont neutres, un ancien véhicule garde son comportement */
@@ -2433,6 +2547,7 @@ const Sim = (() => {
     ts: 0,
     jm: 0,
     jr: 0,
+    tp: 0,
     gf: 0,
     fi: 0,
     fe: 0,
@@ -2905,6 +3020,8 @@ const Sim = (() => {
       for (const k of ['pa', 'pb']) if (ok && w.includes(k[1]) && (v < 11 || !o[k])) o[k] = v;
     }
     o.wa = 0;
+    /* les trois anciens styles de jantes sont devenus des dessins */ if (o.ja > 0 && !o.d6 && PTY[t]?.includes('d6')) o.d6 = o.ja;
+    o.ja = 0;
     if (o.en) {
       const q = elec0(t);
       o.p0 = q.P;
@@ -3058,10 +3175,25 @@ const Sim = (() => {
   ];
   /* chaque pièce de carrosserie se choisit à part. 0 : comme le modèle ; 1 à 5 : la pièce d'un des cinq modèles ; ensuite, les dessins du studio.
      un dessin : [nom, texte, kilos en part du véhicule, prise au vent, attrait]. Le cache moteur ajoute le refroidissement et l'usure de la bougie */
-  const PIE = { pt: 'Tête', pr: 'Réservoir', ps: 'Selle', pf: 'Flancs', pq: 'Arrière', pa: 'Aile avant', pb: 'Aile arrière', pm: 'Cache moteur' },
-    PIEV = { pt: 'Avant', pf: 'Flancs', pq: 'Arrière', pa: 'Ailes avant', pb: 'Ailes arrière', pm: 'Cache moteur' };
+  /* les pièces sans modèle : 0 est celle d'origine, puis viennent directement les dessins du studio */
+  const SM = new Set(['pm', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']),
+    sansM = (k) => SM.has(k),
+    NV = { d1: 'Capot', d2: 'Pare-chocs', d3: 'Rétroviseurs', d4: 'Vitres', d5: 'Toit', d6: 'Jantes', d7: 'Siège' };
+  const PIE = {
+      pt: 'Tête',
+      pr: 'Réservoir',
+      ps: 'Selle',
+      pf: 'Flancs',
+      pq: 'Arrière',
+      pa: 'Aile avant',
+      pb: 'Aile arrière',
+      pm: 'Cache moteur',
+      ...NV,
+    },
+    PIEV = { pt: 'Avant', pf: 'Flancs', pq: 'Arrière', ps: 'Selle', pa: 'Ailes avant', pb: 'Ailes arrière', pm: 'Cache moteur', ...NV };
   const D2 = ['pt', 'pr', 'ps', 'pf', 'pq', 'pa', 'pb', 'pm'],
-    D4 = ['pt', 'pf', 'pq', 'pa', 'pb'],
+    D5 = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'],
+    D4 = ['pt', 'pf', 'pq', 'pa', 'pb', ...D5],
     PTY = {
       velo: D2,
       mob: D2,
@@ -3072,15 +3204,15 @@ const Sim = (() => {
       auto: D4,
       util: D4,
       sup: D4,
-      cam: ['pt', 'pf', 'pa', 'pb'],
-      bus: ['pt', 'pf', 'pa', 'pb'],
-      camp: ['pt', 'pf', 'pa', 'pb'],
-      semi: ['pt', 'pf', 'pa'],
-      quad: ['pa', 'pb', 'pm'],
-      bug: ['pa', 'pb', 'pm'],
-      mono: ['pm'],
-      tond: ['pa', 'pb'],
-      trac: ['pa', 'pb'],
+      cam: ['pt', 'pf', 'pa', 'pb', ...D5],
+      bus: ['pt', 'pf', 'pa', 'pb', ...D5.slice(1)],
+      camp: ['pt', 'pf', 'pa', 'pb', ...D5],
+      semi: ['pt', 'pf', 'pa', ...D5.slice(1)],
+      quad: ['pa', 'pb', 'ps', 'pm', 'd1', 'd2', 'd6'],
+      bug: ['pa', 'pb', 'pm', 'd1', 'd2', 'd7', 'd6'],
+      mono: ['pm', 'd1', 'd3', 'd6'],
+      tond: ['pa', 'pb', 'd1', 'd2', 'd7', 'd6'],
+      trac: ['pa', 'pb', 'd1', 'd2', 'd7', 'd6'],
     },
     /* où ces dessins se posent : a l'avant, b l'arrière */ WAX = {
       auto: 'ab',
@@ -3220,6 +3352,10 @@ const Sim = (() => {
         ["Nid d'abeille", 'Une bouche noire à mailles serrées. Le moteur respire.', 0.003, 1.01, 0.013],
         ['Bouche ovale', 'Un grand ovale cerclé, comme sur une vieille sportive.', 0.003, 1.005, 0.014],
         ['Dents de chrome', 'Une rangée de dents. Elle sourit, ou elle mord.', 0.006, 1.015, 0.013],
+        ['Persiennes', 'De longues lames de chrome, du haut en bas.', 0.004, 1.01, 0.014],
+        ['Croix', 'Deux bras de métal qui se croisent sur une grille noire.', 0.004, 1.008, 0.015],
+        ['Trois bouches', 'Trois ouvertures rondes. Le radiateur aime, le vent moins.', 0.002, 1.018, 0.016],
+        ['Moustaches', "Deux ailes de chrome de part et d'un blason.", 0.003, 1.004, 0.014],
       ],
       pf: [
         ['Bois', 'Des panneaux de bois verni dans leur cadre.', 0.01, 1.005, 0.016],
@@ -3227,6 +3363,11 @@ const Sim = (() => {
         ['Bas de caisse', "Une jupe basse qui tient l'air dessous.", 0.005, 0.985, 0.013],
         ['Flèche', 'Une flèche en deux tons.', 0.001, 1, 0.011],
         ['Alu riveté', "Une bande d'aluminium et ses rivets.", 0.004, 1, 0.012],
+        ['Damier', 'Une bande à carreaux, comme un drapeau.', 0.0005, 1, 0.014],
+        ['Double filet', 'Deux traits de peinture tirés à la main.', 0.0002, 1, 0.008],
+        ['Ouïes', 'Quatre fentes derrière la roue avant. Les freins respirent.', 0.001, 1.004, 0.013],
+        ['Flammes', 'Des langues de feu qui partent de la roue avant.', 0.0005, 1, 0.02],
+        ['Tôle ondulée', 'Des nervures sur toute la longueur. Raide et lourd.', 0.007, 1.008, 0.012],
       ],
       pq: [
         ['Ailerons fifties', 'Deux ailerons pointus et leurs feux en obus.', 0.006, 1.01, 0.017],
@@ -3234,14 +3375,100 @@ const Sim = (() => {
         ['Bandeau rouge', 'Une ligne de feu sur toute la largeur.', 0.001, 1, 0.013],
         ['Diffuseur', "Des lames noires sous le pare-chocs. L'air sort plus vite.", 0.004, 0.985, 0.013],
         ['Persiennes', 'Des lames noires sur le coffre.', 0.003, 0.995, 0.011],
+        ['Canons au milieu', "Deux gros canons d'échappement au centre.", 0.002, 1.002, 0.017],
+        ['Colonnes de feux', 'Des feux tout en hauteur, un de chaque côté.', 0.001, 1, 0.013],
+        ['Grille noire', "Une grille sur toute la largeur. L'arrière respire.", 0.002, 1.004, 0.012],
+        ['Jonc et blason', 'Un trait de chrome et un rond gravé.', 0.0015, 1, 0.01],
+      ],
+      /* capot : poids, vent, attrait, puis ce qu'il fait au refroidissement */
+      d1: [
+        ['Bandes de course', 'Deux bandes blanches. Elle ne va pas plus vite, mais on le croit.', 0.0002, 1, 0.012],
+        ["Prise d'air", "Une bouche ouverte vers l'avant. Le moteur respire, le vent s'y prend.", 0.0015, 1.01, 0.014, 1.05],
+        ['Double bosse', 'Deux bosses parallèles, comme sur une course des années 60.', 0.002, 1.004, 0.016],
+        ['Ouïes', "Des fentes de chaque côté : l'air chaud s'échappe.", 0, 1.006, 0.012, 1.04],
+        ['Nervures', 'Quatre plis dans la tôle. Plus raide, un rien plus lourd.', 0.0012, 1, 0.009],
+        ['Panneau noir mat', 'Du composite, tenu par quatre attaches rapides. Léger, mais il garde la chaleur.', -0.0045, 1, 0.012, 0.985],
+        ['Sangles de cuir', 'Deux sangles et leurs boucles. Il ne se lèvera pas tout seul.', 0.0006, 1.003, 0.015],
+        ['Boîte à air', 'Elle dépasse du capot, deux bouches devant. Beaucoup de frais, beaucoup de vent.', 0.003, 1.022, 0.024, 1.08],
+        ['Lames chromées', 'Neuf joncs en travers, qui renvoient la lumière.', 0.0018, 1.003, 0.014],
+        ['Figure de proue', 'Une arête de chrome et une petite figure ailée au bout.', 0.0015, 1.004, 0.022],
+      ],
+      d2: [
+        ['Lame chromée', 'Une lame bombée, un jonc au-dessus.', 0.006, 1.004, 0.014],
+        ['Double tube', 'Deux tubes et quatre montants. Simple, costaud.', 0.005, 1.006, 0.012],
+        ['Butoirs', 'Une lame et deux gros butoirs de caoutchouc.', 0.008, 1.007, 0.015],
+        ['Massif noir', "Un bloc de caoutchouc. Il encaisse tout, et il n'est pas beau.", 0.009, 1.008, 0.004],
+        ['Intégré', 'Peint comme la caisse, bouche noire au milieu. Il fait glisser le vent.', 0.004, 0.99, 0.013],
+        ['Poutre de bois', 'Une vraie planche, tenue par quatre ferrures.', 0.007, 1.01, 0.015],
+        ['Poutre percée', "De l'acier allégé de trous, avec deux anneaux de remorquage.", 0.01, 1.008, 0.014],
+        ['En deux quarts', 'Un morceau à chaque coin, le milieu à nu. Léger.', 0.002, 1.002, 0.016],
+        ['Expédition', 'Un arceau de tubes et un treuil devant. Lourd, et prêt à tout.', 0.016, 1.02, 0.02],
+      ],
+      d3: [
+        ['Ronds chromés', 'Une glace ronde cerclée de chrome.', -0.0002, 1, 0.008],
+        ['Obus', "Un obus de chrome, étroit : l'air glisse dessus.", 0, 0.997, 0.013],
+        ['Carrés noirs', 'Grands, utiles, et pas un regard.', 0.0004, 1.004, 0.003],
+        ['Lames', 'Deux fines tiges et une coque effilée.', -0.0003, 0.995, 0.014],
+        ['Ailes de carbone', "Le bras est une aile. L'air ne le voit presque pas.", -0.0008, 0.993, 0.018],
+        ['Grands bras', 'Deux glaces par côté, loin de la caisse. On voit tout, et le vent aussi.', 0.0014, 1.012, 0.009],
+        ['Caméras', 'Deux petites gouttes noires avec un œil bleu. Rien ne dépasse.', -0.0006, 0.988, 0.015],
+        ['Gouttes', 'Rondes et peintes comme la caisse.', 0.0002, 1.001, 0.01],
+        ['Anneaux', 'Un anneau de lumière de chaque côté.', 0.0002, 1.002, 0.016],
+      ],
+      d4: [
+        ['Fumées', 'On voit dehors, on ne te voit pas dedans.', 0.0006, 1, 0.012],
+        ['Ambrées', 'Tout paraît être le soir.', 0.0006, 1, 0.011],
+        ['Bleutées', 'Comme sur un autocar de luxe.', 0.0006, 1, 0.01],
+        ['Vertes', 'Le vieux verre athermique : il garde un peu de frais.', 0.0009, 1, 0.009],
+        ['Miroir', 'Elles renvoient le ciel. Personne ne saura qui conduit.', 0.0008, 1, 0.018],
+        ['Noires', 'Opaques. La nuit, bonne chance.', 0.0008, 1, 0.014],
+        ['Or', 'Une fine couche dorée, comme sur un casque de pilote.', 0.0008, 1, 0.022],
+        ['Plastique', 'Bien plus léger que le verre. Il se raye au premier chiffon.', -0.006, 1, 0.002],
+      ],
+      d5: [
+        ['Deux bandes', 'Les bandes de course, jusque sur le toit.', 0.0002, 1, 0.01],
+        ['Deux tons', 'Le toit dans la seconde couleur.', 0.0003, 1, 0.014],
+        ['Vinyle', 'Tendu comme du cuir, avec ses coutures. Il pèse, et il garde la pluie.', 0.003, 1.003, 0.016],
+        ['Nervures', 'Cinq plis dans la tôle : plus raide.', 0.0015, 1.001, 0.008],
+        ['Vitré', 'Un toit de verre cerclé de chrome. Lourd, et placé tout en haut.', 0.008, 1, 0.024],
+        ['Barres', 'Deux barres de chrome, de quoi attacher quelque chose.', 0.002, 1.008, 0.011],
+        ['Damier', 'Des carreaux peints un par un.', 0.0003, 1, 0.016],
+        ['Feux de gabarit', 'Cinq petits feux orange alignés devant.', 0.0006, 1.004, 0.012],
+      ],
+      d6: [
+        ['Cinq branches', 'Simples et solides. Elles vont à tout le monde.', -0.0006, 1, 0.01],
+        ['Fil', 'Vingt-huit rayons et un moyeu brillant. Fines, longues à nettoyer.', -0.001, 1.003, 0.016],
+        ['Turbine', "Quatorze pales : elles tirent l'air des freins.", 0.0006, 1.003, 0.016, 1.006],
+        ['Étoile', 'Cinq bras qui se dédoublent vers le bord.', -0.0003, 1, 0.018],
+        ['Pleines', "Presque lisses. L'air glisse, les freins ont chaud.", 0.0012, 0.988, 0.01, 0.99],
+        ['Enjoliveurs', 'Tout en chrome, le cœur à la couleur de la caisse.', 0.0016, 0.997, 0.016],
+        ['Dix bâtons', 'Dix bras fins. Légères.', -0.0016, 1.002, 0.014],
+        ['Trois branches', 'Trois bras larges, très années 80.', 0.0004, 1, 0.014],
+        ['Grille', 'Un treillis serré, un cœur doré et des vis tout autour.', 0.0002, 1.003, 0.024],
+        ['Cerclées', 'Le pneu est pris sous un anneau boulonné. Il ne déjantera jamais.', 0.0034, 1.006, 0.016],
+        ['Trous ronds', 'Un disque percé de huit trous, comme sur un vieux coupé.', 0.0008, 0.998, 0.014],
+        ['Bois', 'Douze rayons de frêne, un moyeu de laiton.', 0.0022, 1.006, 0.03],
+        ['Pétales', 'Sept pétales pleins autour du moyeu.', 0.0004, 0.999, 0.015],
+        ['Néon', 'Un disque noir et un cercle de lumière.', 0.0014, 0.992, 0.024],
+      ],
+      d7: [
+        ['Baquet', 'Une coque peinte, deux mousses. On ne glisse plus.', -0.002, 0.998, 0.014],
+        ['Cousu', 'Du cuir à grosses coutures et deux accoudoirs chromés.', 0.002, 1, 0.018],
+        ['Tôle à trous', 'Un siège de ferme sur un ressort. Il rend fou de mal au dos.', -0.004, 1, 0.01],
+        ['Appui-tête', 'Un tissu épais et un appui-tête.', 0.003, 1.004, 0.014],
+        ['Lattes', 'Un banc de jardin, à une place.', 0, 1, 0.014],
+        ['Tubes et lanières', 'Deux tubes chromés, des lanières de cuir tendues.', -0.003, 0.999, 0.018],
+        ['Rayé', 'Deux couleurs, trois bandes blanches.', 0.001, 1, 0.013],
+        ['Course', 'Des flancs hauts et un harnais rouge.', 0.001, 0.996, 0.02],
+        ['Fauteuil', 'Un vrai fauteuil de salon, capitonné. Il pèse son poids.', 0.008, 1.008, 0.026],
       ],
     },
   };
   const fam9 = (t) => (BT(t) == 'auto' || t == 'auto' ? 'v' : 'd'),
     dessins = (t, k) =>
       PTY[t]?.includes(k)
-        ? k == 'pm'
-          ? DES.d.pm
+        ? k == 'pm' || k == 'ps'
+          ? DES.d[k]
           : fam9(t) == 'v' && (k == 'pa' || k == 'pb')
             ? !WAX[t]?.includes(k[1])
               ? []
@@ -3250,8 +3477,9 @@ const Sim = (() => {
                 : DES.v[k].slice(0, 5)
             : DES[fam9(t)][k] || []
         : [],
+    /* la famille d'un dessin : une selle de quad est une selle de moto */ famK = (t, k) => (k == 'pm' || k == 'ps' ? 'd' : fam9(t)),
     pieces = (t) => PTY[t] || [],
-    vieux = (t, k) => k != 'pm' && !(k == 'pf' && ['auto', 'util', 'sup'].includes(t)) && !(k == 'pb' && t == 'trac');
+    vieux = (t, k) => !sansM(k) && !(k == 'pf' && ['auto', 'util', 'sup'].includes(t)) && !(k == 'pb' && t == 'trac');
   /* un cache moteur n'a ni pièce d'origine ni modèle : 0, le moteur est à l'air, puis les dessins */
   /* pièces d'un modèle qui sont les mêmes que celles d'origine sur ce véhicule : on ne les propose pas */ const T4 = [2, 3, 4, 5],
     MORT = {
@@ -3262,14 +3490,15 @@ const Sim = (() => {
       scoot: { pt: [4], pa: [2, 5], ps: T4, pq: T4 },
       trip: { ps: T4, pq: T4 },
       trac: { pa: [2] },
+      quad: { ps: T4 },
       cam: { pb: [3] },
       bus: { pf: [3] },
       camp: { pf: [2, 3] },
       semi: { pf: [3] },
     },
     mort = (t, k, i, s) => !!MORT[t]?.[k]?.includes(i) || (i == 6 && (k == 'pa' || k == 'pb') && ['auto', 'sup', 'util'].includes(t) && !(s.bs > 0));
-  const pieN = (t, k) => (k == 'pm' ? 0 : 5) + dessins(t, k).length,
-    dessin = (t, k, s) => dessins(t, k)[(s[k] | 0) - (k == 'pm' ? 1 : 6)];
+  const pieN = (t, k) => (sansM(k) ? 0 : 5) + dessins(t, k).length,
+    dessin = (t, k, s) => dessins(t, k)[(s[k] | 0) - (sansM(k) ? 1 : 6)];
   const orne = (t, s) => {
     let m = 0,
       c = 1,
@@ -3288,7 +3517,7 @@ const Sim = (() => {
         a += q[4];
         h *= q[5] ?? 1;
         b *= q[6] ?? 1;
-      } else if (k != 'pm' && v < 6) {
+      } else if (!sansM(k) && v < 6) {
         const u = (v < 2 ? {} : MOD.bs[v - 1][3]) || {},
           w = MOD.bs[s.bs | 0][3] || {},
           f = (g) => ((u[g] ?? 1) - (w[g] ?? 1)) * 0.16;
@@ -4349,6 +4578,8 @@ const Sim = (() => {
           ? s.be * (s.en == 2 ? 7 : 2.1 * EB[s.eb | 0][4]) + s.pe * [1, 1.8, 3.6, 6][s.em | 0] * (s.en == 2 ? 2.2 : 1)
           : [0, 0, 0, 9, 34 + [-9, 0, 14, 26][s.hb ?? 1] + [0, 5, 14][s.hj | 0]][s.ca] + (s.hy ? s.hy * 2.2 : 0);
   return {
+    sansM,
+    famK,
     XE,
     XD,
     XEA,

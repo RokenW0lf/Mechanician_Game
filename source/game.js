@@ -581,7 +581,6 @@
       hi: 'emboutie : lisse et régulière, idéale en série, mais ses moules coûtent le double',
     },
     ph: { n: 'Phares', u: (v) => ['ronds', 'carrés', 'doubles'][v | 0], cost: 4, lo: 'ronds', hi: 'carrés, puis doubles' },
-    ja: { n: 'Jantes', u: (v) => ['tôle', 'cinq branches', 'rayons'][v | 0], cost: 5, lo: 'tôle', hi: 'cinq branches, puis rayons' },
     y: {
       n: 'Carénage',
       u: (v) => (v ? v * 10 + ' %' : 'aucun'),
@@ -729,7 +728,7 @@
     ],
   };
   const VP = {
-    pneus: ['Pneus', ['d', 'mg', 'lw', 'tr']],
+    pneus: ['Pneus', ['d', 'mg', 'tp', 'lw', 'tr']],
     freins: ['Freins', ['z', 'zm', 'fa', 'fb', 'fc', 'va']],
     susp: ['Suspension', ['hc', 'sp', 'am', 'ts']],
     chas: ['Châssis', ['mf', 'cr', 'ep', 're']],
@@ -741,12 +740,14 @@
     portes: ['Portes', ['po', 'dl', 'df']],
     arr: ['Coupe arrière', ['ar']],
     aero: ['Aileron', ['wi', 'ws']],
+    vitres: ['Vitres et rétros', ['d4', 'd3']],
+    siege: ['Siège', ['d7']],
     avant: ['Phares', ['ph', 'oe', 'fe', 'of']],
-    jantes: ['Jantes', ['dr', 'ja', 'jr', 'jm']],
+    jantes: ['Jantes', ['dr', 'd6', 'jr', 'jm']],
     ligne: ['Ligne', ['gd', 'gf', 'rv', 'se', 'fo', 'qu']],
     caren: ['Carénage', ['y']],
     caisse: ['Équipement', ['eq', 'rv']],
-    style: ['Carrosserie', ['bs', 'pt', 'pr', 'ps', 'pf', 'pq', 'pm']],
+    style: ['Carrosserie', ['bs', 'pt', 'd1', 'd2', 'pr', 'ps', 'pf', 'd5', 'pq', 'pm']],
     sculp: ['Sculpture', ['xh4', 'xh3', 'xh2', 'xh1', 'xh0']],
     larg: ['Largeur', ['lt', 'xw4', 'xw3', 'xw2', 'xw1', 'xw0', 'xi']],
     acc: ['Accessoires', ['oa', 'da', 'ot', 'oc', 'dc', 'oq', 'dq']],
@@ -788,7 +789,7 @@
       mb: ['magn', 1],
     },
     tec = (k) => !!S.libre || !!S.tech?.[k],
-    AUTO = 'dl df cb gr th ar po tw lg wf wr mt ph ja p'.split(' '),
+    AUTO = 'dl df cb gr th ar po tw lg wf wr mt ph p'.split(' '),
     NOP = 'dl df cb gr th ar po lg wf wr mt p'.split(' '),
     SANS = {
       tond: 'wi tw hy',
@@ -835,12 +836,13 @@
       ts: 3,
       jm: 3,
       jr: 2,
+      tp: 2,
       gf: 2,
       fi: 2,
       fe: 2,
       bs: 2,
     },
-    VK9 = ['wa', 'oe', 'of', 'cr', 'bs', 'va', 'dv', 'ts', 'jm', 'jr', 'gf', 'fi', 'fe', 'oa', 'ot', 'oc', 'oq', 'da', 'dc', 'dq'],
+    VK9 = ['wa', 'oe', 'of', 'cr', 'bs', 'va', 'dv', 'ts', 'jm', 'jr', 'tp', 'gf', 'fi', 'fe', 'oa', 'ot', 'oc', 'oq', 'da', 'dc', 'dq'],
     OAK = { oa: 1, ot: 1, oc: 1, oq: 1, da: 0, dc: 0, dq: 0 },
     OUV = ['tond', 'quad', 'mono', 'trac', 'bug'],
     XK = /^x[hwi]/,
@@ -1087,7 +1089,7 @@
       if (k == 'fc') return b == 'auto' && !['tond', 'trac'].includes(ty);
       if (k == 'kq') return tec('nos') && b != 'velo';
       if (k == 'dv' || k == 'ts') return b == 'auto' && !['trac', 'tond', 'mono'].includes(ty);
-      if (k == 'jr' || k == 'gf') return ['velo', 'mob', 'moto'].includes(b);
+      if (k == 'jr' || k == 'gf' || k == 'tp') return ['velo', 'mob', 'moto'].includes(b);
       return true;
     }
     const Q = Sim.TYPES[ty];
@@ -10045,7 +10047,7 @@
       o = b.getCenter(V(0, 0, 0)),
       v9 = g.userData.vise,
       z = v9 ? v9[2] : b.getSize(V(0, 0, 0)).length() * sc;
-    if (v9) o.set(v9[0], v9[1], 0);
+    if (v9) o.set(v9[0], v9[1], v9[4] || 0);
     c.position.set(o.x + z * 1.15 * (v9 ? v9[3] : 1), o.y + z * (v9 ? 0.62 : 0.85), o.z + z * 1.5);
     c.lookAt(o);
     const ps = {};
@@ -11595,6 +11597,7 @@
     ['ts', 'Train roulant', 14],
     ['jm', 'Matière des jantes', 10],
     ['jr', 'Type de roues', 12],
+    ['tp', 'Profil des pneus', 5],
     ['gf', 'Forme du guidon', 5],
     ['fi', 'Finition', 6],
     ['fe', 'Éclairage', 6],
@@ -11682,10 +11685,17 @@
           pa: v ? 'Dessin des ailes avant' : "Dessin de l'aile avant",
           pb: v ? 'Dessin des ailes arrière' : "Dessin de l'aile arrière",
           pm: 'Cache moteur',
+          d1: 'Dessin du capot',
+          d2: 'Pare-chocs',
+          d3: 'Rétroviseurs',
+          d4: 'Teinte des vitres',
+          d5: 'Dessin du toit',
+          d6: 'Dessin des jantes',
+          d7: 'Dessin du siège',
         }[k];
       },
       u: (v) => piNom(S.ty, k, v),
-      cost: { pm: 14, pa: 5, pb: 5 }[k] || 8,
+      cost: { pm: 14, pa: 5, pb: 5, d3: 3, d4: 6, d7: 6, d6: 10 }[k] || 8,
       lo: '',
       hi: '',
     };
@@ -11766,7 +11776,6 @@
     po: 'Nombre de portes',
     ph: 'Forme des phares',
     oe: 'Dessin des optiques',
-    ja: 'Dessin des jantes',
     gd: 'Hauteur du guidon',
     rv: 'Taille du réservoir',
     qu: "Longueur de l'arrière",
@@ -12424,15 +12433,26 @@
   /* ---------- une pièce de carrosserie à la fois ---------- */
   const piNom = (ty, k, v) => {
       v |= 0;
-      const m = k == 'pm';
-      return !v ? (m ? "Moteur à l'air" : 'Comme le modèle') : !m && v < 6 ? Sim.MOD.bs[v - 1][0] : Sim.dessins(ty, k)[v - (m ? 1 : 6)]?.[0] || '';
+      const m = Sim.sansM(k);
+      return !v
+        ? k == 'pm'
+          ? "Moteur à l'air"
+          : m
+            ? "D'origine"
+            : 'Comme le modèle'
+        : !m && v < 6
+          ? Sim.MOD.bs[v - 1][0]
+          : Sim.dessins(ty, k)[v - (m ? 1 : 6)]?.[0] || '';
     },
-    DKY = (ty, k, i) => (k == 'pm' ? 'd' : Sim.fam9(ty)) + k + i,
-    neuf = (k, i) => (k == 'pm' ? i > 0 : i > 5),
+    DKY = (ty, k, i) => Sim.famK(ty, k) + k + i,
+    neuf = (k, i) => (Sim.sansM(k) ? i > 0 : i > 5),
     piOk = (ty, k, i) =>
       !i ||
       (neuf(k, i)
-        ? !!S.libre || (Sim.fam9(ty) == 'v' && (k == 'pa' || k == 'pb') && (i == 6 || i == 11)) || !!S.dz?.[DKY(ty, k, i)]
+        ? !!S.libre ||
+          /* cinq branches et fil existaient avant le studio */ (k == 'd6' && i < 3) ||
+          (Sim.fam9(ty) == 'v' && (k == 'pa' || k == 'pb') && (i == 6 || i == 11)) ||
+          !!S.dz?.[DKY(ty, k, i)]
         : mOk('bs', i - 1));
   /* une vignette serrée sur la pièce, prise du bon côté */
   const VIS = {
@@ -12445,6 +12465,7 @@
       pb: [-1.15, 0.75, 2, -1],
       pm: [0.05, 0.8, 2.05, 1],
       ws: [0.95, 1.35, 1.7, 1],
+      gf: [0.6, 1.8, 1.15, 1],
       oe: [0.8, 0.7, 0.9, 1],
       of: [0.8, 0.7, 0.9, 1],
     },
@@ -12455,6 +12476,10 @@
         w = g.wheels || [],
         p = V(0, 0, 0),
         E = g.cache || g.eng;
+      if (k == 'jr' || k == 'tp') {
+        const P = w.map((o) => o.getWorldPosition(V(0, 0, 0))).sort((a, c) => c.x - a.x || c.z - a.z)[0];
+        return P ? [P.x, P.y * (k == 'tp' ? 0.7 : 1), P.y * (k == 'tp' ? 1.5 : 2), 1, P.z] : [1.1, 0.5, 1.1, 1];
+      }
       if (Sim.fam9(ty) == 'd') {
         if (k == 'pm' && E) {
           new THREE.Box3().setFromObject(E).getCenter(p);
@@ -12470,6 +12495,12 @@
       const X = w.map((o) => o.getWorldPosition(V(0, 0, 0))).sort((a, c) => a.x - c.x);
       if (k == 'oe') return [b.max.x - L * 0.07, b.min.y + h * 0.42, L * 0.3, 1];
       if (k == 'of') return [b.min.x + L * 0.07, b.min.y + h * 0.42, L * 0.3, -1];
+      if (k == 'd1') return [b.max.x - L * 0.17, b.min.y + h * 0.5, L * 0.38, 1];
+      if (k == 'd2') return [b.max.x - L * 0.08, b.min.y + h * 0.3, L * 0.36, 1];
+      if (k == 'd3') return [b.min.x + L * 0.66, b.min.y + h * 0.62, L * 0.26, 1, b.max.z * 0.9];
+      if (k == 'd5') return [(b.min.x + b.max.x) / 2, b.min.y + h * 0.85, L * 0.46, 1];
+      if (k == 'd6' && X.length) return [X[X.length - 1].x, X[X.length - 1].y, X[X.length - 1].y * 1.9, 1, b.max.z * 0.9];
+      if (k == 'd7' || k == 'ps') return [b.min.x + L * 0.42, b.min.y + h * 0.6, L * 0.4, 1];
       if (k == 'pt') return [b.max.x - L * 0.13, b.min.y + h * 0.38, L * 0.42, 1];
       if (k == 'pq') return [b.min.x + L * 0.13, b.min.y + h * 0.45, L * 0.42, -1];
       if (k == 'ws') return [b.min.x + L * 0.14, b.min.y + h * 0.7, L * 0.46, -1];
@@ -12500,7 +12531,7 @@
       ...(h != null
         ? [
             ['Fraîcheur', (h - 1) * 100, 1],
-            ['Propreté', (1 - b) * 100, 1],
+            ...(b != null ? [['Propreté', (1 - b) * 100, 1]] : []),
           ]
         : []),
     ]
@@ -12510,7 +12541,7 @@
       })
       .join('')}</div>`;
   const desEff = (ty, k, i) => {
-    const q = Sim.dessins(ty, k)[i - (k == 'pm' ? 1 : 6)];
+    const q = Sim.dessins(ty, k)[i - (Sim.sansM(k) ? 1 : 6)];
     return q ? effUI(q[2] * Sim.TYPES[ty].m, q[3], q[4], q[5], q[6]) : '';
   };
   const PIT = {
@@ -12522,6 +12553,13 @@
     pa: "L'avant suit le modèle choisi.",
     pb: "L'arrière suit le modèle choisi.",
     pm: 'Le moteur se voit, et il respire.',
+    d1: 'Le capot tel que le modèle le dessine.',
+    d2: "Les pare-chocs du modèle, ou aucun s'il n'en a pas.",
+    d3: 'Les rétroviseurs du modèle.',
+    d4: 'Du verre clair.',
+    d5: 'De la tôle peinte, sans rien dessus.',
+    d6: 'Les roues du modèle.',
+    d7: 'Le siège du modèle.',
   };
   function desUI(k) {
     const ty = S.ty,
@@ -12533,14 +12571,14 @@
       L = [...Array(N + 1).keys()].filter((i) => !i || ((neuf(k, i) || Sim.vieux(ty, k)) && (i == cur1 || !Sim.mort(ty, k, i, d)))),
       ok = piOk(ty, k, z),
       nf = neuf(k, z),
-      q = nf && Sim.dessins(ty, k)[z - (k == 'pm' ? 1 : 6)],
+      q = nf && Sim.dessins(ty, k)[z - (Sim.sansM(k) ? 1 : 6)],
       st = findB('des')[0];
     return pick2(
       L.map((i) => {
         const y = piOk(ty, k, i);
         return `<button data-a="des:${k}:${i}" aria-pressed="${i == cur1}" class="${y ? '' : 'ver'} ${MZ && i == z && i != cur1 ? 'vu' : ''}"><img src="${pShot(ty, Sim.norme(Sim.full(ty, { ...d, [k]: i })), k, col)}" alt=""><b>${piNom(ty, k, i)}</b>${y ? '' : '<span>' + (neuf(k, i) ? (S.dp?.k == DKY(ty, k, i) ? 'au studio' : 'à dessiner') : 'à découvrir') + '</span>'}</button>`;
       }).join(''),
-      `<p class="s c">${q ? q[1] : z ? Sim.MOD.bs[z - 1][1] : k == 'pm' ? PIT.pm : 'Cette pièce suit le modèle choisi dans « Carrosserie ».'}</p>${nf ? desEff(ty, k, z) : ''}${ok ? '' : !nf ? btn('gores:' + Sim.MOD.bs[z - 1][4], 'Voir cette recherche', { c: 'wide' }) : st ? btn(`desgo:${k}:${z}`, S.dp?.k == DKY(ty, k, z) ? 'Voir le modèle en argile' : 'Le faire dessiner au studio', { go: 1, c: 'wide' }) : `<p class="s c">Il faut un studio de design, à construire sur ton terrain.</p>` + btn('go:terrain', 'Aller au terrain', { c: 'wide' })}`,
+      `<p class="s c">${q ? q[1] : z ? Sim.MOD.bs[z - 1][1] : PIT[k] && Sim.sansM(k) ? PIT[k] : 'Cette pièce suit le modèle choisi dans « Carrosserie ».'}</p>${nf ? desEff(ty, k, z) : ''}${ok ? '' : !nf ? btn('gores:' + Sim.MOD.bs[z - 1][4], 'Voir cette recherche', { c: 'wide' }) : st ? btn(`desgo:${k}:${z}`, S.dp?.k == DKY(ty, k, z) ? 'Voir le modèle en argile' : 'Le faire dessiner au studio', { go: 1, c: 'wide' }) : `<p class="s c">Il faut un studio de design, à construire sur ton terrain.</p>` + btn('go:terrain', 'Aller au terrain', { c: 'wide' })}`,
     );
   }
   /* le studio : un dessin à la fois, d'autant plus vite qu'il y a de monde */
@@ -12577,11 +12615,11 @@
   const stuD = () => {
     const f = SG.dfam ?? Sim.fam9(S.ty),
       T0 = Sim.fam9(S.ty) == f ? S.ty : f == 'v' ? 'auto' : 'moto',
-      K = f == 'v' ? ['pt', 'pf', 'pq', 'pa', 'pb'] : ['pt', 'pr', 'ps', 'pf', 'pq', 'pa', 'pb', 'pm'],
+      K = f == 'v' ? ['pt', 'd1', 'd2', 'pf', 'd5', 'pq', 'pa', 'pb', 'd6', 'd4', 'd3', 'd7'] : ['pt', 'pr', 'ps', 'pf', 'pq', 'pa', 'pb', 'pm'],
       k = K.includes(SG.dk) ? SG.dk : K[0],
-      ty = Sim.dessins(T0, k).length ? T0 : f == 'v' ? 'auto' : 'moto',
+      ty = [T0, ...(f == 'v' ? ['auto', 'bug'] : ['moto'])].find((t) => Sim.dessins(t, k).length),
       L = Sim.dessins(ty, k),
-      o = k == 'pm' ? 1 : 6,
+      o = Sim.sansM(k) ? 1 : 6,
       i = clamp(SG.di ?? 0, 0, L.length - 1);
     return { f, K, k, ty, L, o, i, key: DKY(ty, k, i + o) };
   };
@@ -12681,7 +12719,6 @@
       'Lisse et régulière, idéale en série. Ses moules coûtent cher.',
     ],
     ph: ['', '', ''],
-    ja: ['', '', ''],
     ar: ['La silhouette que tu dessines.', 'Pour livrer de lourdes charges.'],
     df: ['', '', ''],
   };
@@ -12824,7 +12861,7 @@
         if (/^L'aileron se r/.test(Sim.double(S.ty, k, i, d))) return '';
         const ok = mOk(k, i),
           set = Sim.norme(Sim.full(S.ty, { ...d, [k]: i }));
-        return `<button data-a="mod:${k}:${i}" aria-pressed="${i == cur1 && !off}" class="${ok ? '' : 'ver'} ${MZ && i == z && i != cur1 ? 'vu' : ''}"><img src="${FRK.includes(k) ? fShot(k, set) : k == 'dv' ? sShot(k, i) : k == 'oe' || k == 'of' ? pShot(S.ty, set, k, S.frame?.col ?? COLS[0]) : VK9.includes(k) ? vShot(S.ty, set, S.frame?.col ?? COLS[0]) : eShot(PT1[k], set, k + i + eKey(d) + (d.tu || 0) + (d.kr | 0), PT1[k] == 'piston' ? 1.3 : k == 'ke' || k == 'ki' ? 0.95 : 0.84)}" alt=""><b>${q[0]}</b>${ok ? '' : `<span>${q[4] ? 'à découvrir' : q[2] + ' de savoir'}</span>`}</button>`;
+        return `<button data-a="mod:${k}:${i}" aria-pressed="${i == cur1 && !off}" class="${ok ? '' : 'ver'} ${MZ && i == z && i != cur1 ? 'vu' : ''}"><img src="${FRK.includes(k) ? fShot(k, set) : k == 'dv' ? sShot(k, i) : ['oe', 'of', 'jr', 'tp', 'gf'].includes(k) ? pShot(S.ty, set, k, S.frame?.col ?? COLS[0]) : VK9.includes(k) ? vShot(S.ty, set, S.frame?.col ?? COLS[0]) : eShot(PT1[k], set, k + i + eKey(d) + (d.tu || 0) + (d.kr | 0), PT1[k] == 'piston' ? 1.3 : k == 'ke' || k == 'ki' ? 0.95 : 0.84)}" alt=""><b>${q[0]}</b>${ok ? '' : `<span>${q[4] ? 'à découvrir' : q[2] + ' de savoir'}</span>`}</button>`;
       }).join(''),
       `<p class="s c">${off && z == cur1 ? (k == 'hm' ? "Pas de moteur d'appoint pour l'instant. Choisis comment il travaille, et il se monte." : "Pas de turbo pour l'instant. Choisis-en un, et il se monte.") : m[1]}${Sim.manque(k, z, d) || Sim.double(S.ty, k, z, d) ? ' <b>' + (Sim.manque(k, z, d) || Sim.double(S.ty, k, z, d)) + '</b>' : ''}</p>${mOk(k, z) ? '' : m[4] ? btn('gores:' + m[4], 'Voir cette recherche', { c: 'wide' }) : btn('mget:' + k + ':' + z, S.sv < m[2] ? `Il manque ${num(m[2] - S.sv, 0)} de savoir` : `Mettre au point<i>${m[2]} de savoir</i>`, { go: 1, off: S.sv < m[2], c: 'wide' })}`,
     );
@@ -15936,7 +15973,7 @@
           ? {
               p: [0.62, 0.74 + rk * 0.2, 1.24 + rk * 0.16, 1.3, 0.84, 0.8, 0.6].map((v) => +(v + rand(-0.04, 0.04)).toFixed(2)),
               cb: Math.random() < 0.2 ? 1 : 0,
-              ja: (Math.random() * 3) | 0,
+              d6: (Math.random() * 3) | 0,
               ph: (Math.random() * 3) | 0,
             }
           : {}),
@@ -21656,9 +21693,9 @@
       const [k, i] = x.split(':'),
         b = findB('des')[0];
       if (!b) return;
-      SG.dfam = k == 'pm' ? 'd' : Sim.fam9(S.ty);
+      SG.dfam = Sim.famK(S.ty, k);
       SG.dk = k;
-      SG.di = +i - (k == 'pm' ? 1 : 6);
+      SG.di = +i - (Sim.sansM(k) ? 1 : 6);
       enter(b);
     },
     iaxe(k) {

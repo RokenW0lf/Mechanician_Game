@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.64 : Des pneus ronds et un grand studio
+
+*1er janvier 2027*
+
+- Deux-roues : les pneus sont enfin ronds, comme de vrais pneus de moto. Six profils au choix, chacun avec son caractère : de série, rond large, pointu de course, carré, ballon, étroit.
+- Deux-roues : sept types de roues en plus (trois branches, turbine, étoile, grille, bois, pétales, néon). Onze en tout.
+- Quatre roues : sept nouvelles pièces à choisir une par une. Capot, pare-chocs, rétroviseurs, vitres, toit, jantes et siège.
+- Voiture, supercar, utilitaire, camion, bus, camping-car et semi : des vitres teintées, neuf rétroviseurs, huit toits, neuf pare-chocs et quatorze jantes.
+- Tracteur, buggy et tondeuse : neuf sièges. Quad : toutes les selles de moto.
+- Nouveaux avants, flancs et arrières : damier, flammes, ouïes, trois bouches, canons au milieu…
+- Studio de design : 80 dessins de plus à faire dessiner. En partie libre, tout est déjà ouvert.
+
 ## 1.63 : Le grand contrôle
 
 *1er janvier 2027*
