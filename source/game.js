@@ -741,13 +741,13 @@
     arr: ['Coupe arrière', ['ar']],
     aero: ['Aileron', ['wi', 'ws']],
     vitres: ['Vitres et rétros', ['d4', 'd3']],
-    siege: ['Siège', ['d7']],
+    siege: ['Poste de conduite', ['d7', 'n1']],
     avant: ['Phares', ['ph', 'oe', 'fe', 'of']],
     jantes: ['Jantes', ['dr', 'd6', 'jr', 'jm']],
     ligne: ['Ligne', ['gd', 'gf', 'rv', 'se', 'fo', 'qu']],
     caren: ['Carénage', ['y']],
     caisse: ['Équipement', ['eq', 'rv']],
-    style: ['Carrosserie', ['bs', 'pt', 'd1', 'd2', 'pr', 'ps', 'pf', 'd5', 'pq', 'pm']],
+    style: ['Carrosserie', ['bs', 'pt', 'n2', 'n6', 'd1', 'd2', 'pr', 'ps', 'pf', 'n3', 'd5', 'n4', 'n5', 'pq', 'pm']],
     sculp: ['Sculpture', ['xh4', 'xh3', 'xh2', 'xh1', 'xh0']],
     larg: ['Largeur', ['lt', 'xw4', 'xw3', 'xw2', 'xw1', 'xw0', 'xi']],
     acc: ['Accessoires', ['oa', 'da', 'ot', 'oc', 'dc', 'oq', 'dq']],
@@ -1054,6 +1054,7 @@
     if (k == 'hc') return HC8.includes(ty);
     if (k == 'wa') return false;
     if ((k == 'oe' || k == 'of') && PHX.includes(ty)) return true;
+    if (k == 'n4' && ty == 'trac' && (S.draft[ty]?.eq | 0) == 1) return false;
     if (Sim.PIE[k]) return (S.libre || S.stage > 1) && Sim.pieces(ty).includes(k);
     if (k == 'ph' && S.draft[ty]?.oe > 0 && (PHX.includes(ty) || ['auto', 'sup', 'util'].includes(ty))) return false;
     if (k == 'nz' || k == 'nr')
@@ -1089,7 +1090,7 @@
       if (k == 'fc') return b == 'auto' && !['tond', 'trac'].includes(ty);
       if (k == 'kq') return tec('nos') && b != 'velo';
       if (k == 'dv' || k == 'ts') return b == 'auto' && !['trac', 'tond', 'mono'].includes(ty);
-      if (k == 'jr' || k == 'gf' || k == 'tp') return ['velo', 'mob', 'moto'].includes(b);
+      if (k == 'jr' || k == 'gf' || k == 'tp') return ['velo', 'mob', 'moto'].includes(b) || (k == 'gf' && ty == 'quad');
       return true;
     }
     const Q = Sim.TYPES[ty];
@@ -1512,8 +1513,8 @@
       const q = document.querySelector('#pan .pb div');
       if (q) q.style.width = 100 - ((r.end - S.t) / r.dur) * 100 + '%';
     }
-    if (!T || (!on && c.dataset.f == JSON.stringify([S.cir?.P, S.cir?.sz, S.cir?.sol]))) return;
-    c.dataset.f = on ? '' : JSON.stringify([S.cir?.P, S.cir?.sz, S.cir?.sol]);
+    if (!T || (!on && c.dataset.f == JSON.stringify([S.cir?.P, cirI(), S.cir?.sol]))) return;
+    c.dataset.f = on ? '' : JSON.stringify([S.cir?.P, cirI(), S.cir?.sol]);
     let x0 = 1e9,
       x1 = -1e9,
       z0 = 1e9,
@@ -6567,7 +6568,7 @@
   }
   const refT = (k, ty) => {
     const tr = trP(k, ty),
-      id = tr + ty + (tr == 'pistec' ? JSON.stringify(S.cir?.P || 0) : '');
+      id = tr + ty + (tr == 'pistec' ? JSON.stringify([S.cir?.P || 0, cirI(), S.cir?.sol]) : '');
     let q = LAP.get(id);
     if (!q)
       LAP.set(
@@ -6591,7 +6592,9 @@
     if (k == 'piste' && !(S.pis && S.pis.t > S.t && LOC[S.ty] <= S.pis.p * 1.01) && S.money < LOC[S.ty])
       return say('Il te manque ' + eur(LOC[S.ty] - S.money) + ' pour louer la piste.', 1);
     if (k == 'pistec' && S.cir?.pub) return say("Ton circuit est ouvert au public. Ferme-le d'abord.", 1);
-    CHR = { k, tr: trP(k, S.ty), p: k == 'piste' && !(S.pis && S.pis.t > S.t) ? LOC[S.ty] : 0 };
+    const pr = k == 'pistec' ? cirPr() : 0;
+    if (S.money < pr) return say('Il te manque ' + eur(Math.ceil(pr - S.money)) + '.', 1);
+    CHR = { k, tr: trP(k, S.ty), p: k == 'piste' && !(S.pis && S.pis.t > S.t) ? LOC[S.ty] : pr };
     ride(0);
   }
   function chrTick(dt) {
@@ -6668,12 +6671,13 @@
   const medS = (n, on) => `<i class="med m${n} ${on ? 'on' : ''}"></i>`;
   /* une sortie sur ton circuit : tours, sol, avec ou sans adversaires */
   let CRS = null;
-  const CLA = [1, 3, 5, 10, 20, 0],
+  const CLA = [1, 2, 3, 5, 10, 20, 50, 0],
     CME = [
       ['', 'Naturel'],
-      ['sec', 'Chauffé', 'psol', 25],
+      ['sec', 'Sec', 'psol', 25],
+      ['pluie', 'Pluie', 'peau', 12],
       ['eau', 'Mouillé', 'peau', 8],
-      ['neige', 'Enneigé', 'pnei', 40],
+      ['neige', 'Neige', 'pnei', 40],
     ],
     cLa = () => S.cir?.la ?? 3,
     cMe = () => CME.find((q) => q[0] == (S.cir?.me || '') && (!q[2] || tec(q[2]))) || CME[0],
@@ -6702,7 +6706,7 @@
       p = cirPr() + px[0];
     if (S.money < p) return say('Il te manque ' + eur(Math.ceil(p - S.money)) + '.', 1);
     S.cir ??= { P: CP0 };
-    CRS = { rc: px, la: course ? cLa() || 3 : cLa() || 9999, me: cMe()[0], p: cirPr(), course };
+    CRS = { rc: px, la: course ? cLa() || 3 : cLa() || 9999, p: cirPr(), course };
     INT = null;
     ride(course ? 1 : 0);
   }
@@ -6763,7 +6767,6 @@
           .filter((x) => (S.wins[T] || 0) >= x[1] || S.libre)
           .map((x) => x[0]),
         ...(pisOk() ? ['piste'] : []),
-        ...(hasB('cir') ? ['pistec'] : []),
       ];
     return (
       (S.crm ? `<p class="c"><b>${S.crm}</b></p>` : '') +
@@ -6772,10 +6775,10 @@
           const g = S.gho?.[gkey(k, T)],
             R = refT(k, T),
             m = medal(k, T);
-          return `<div class="fiche"><h3>${TRN[k][0]}<span>${g ? secs1(g.t) : 'pas de temps'}</span></h3><p>${TRN[k][1]} ${num(Roads.trace(trP(k, T)).L / 1000, 1)} km.</p><div class="meds">${[1, 2, 3].map((n) => `<span>${medS(n, m >= n)}${secs1(R[n - 1])}</span>`).join('')}</div>${g ? `<p class="s">Ton fantôme roule avec la V${g.id}.</p>` : ''}${k == 'pistec' && S.cir?.pub ? '<p class="s">Ouvert au public en ce moment.</p>' : btn('chrono:' + k, ok ? 'Prendre le départ' + (k == 'piste' && !(S.pis && S.pis.t > S.t) ? `<i>${eur(LOC[T])}</i>` : '') : 'Aucun véhicule prêt', { go: 1, off: !ok })}</div>`;
+          return `<div class="fiche"><h3>${TRN[k][0]}<span>${g ? secs1(g.t) : 'pas de temps'}</span></h3><p>${TRN[k][1]} ${num(Roads.trace(trP(k, T)).L / 1000, 1)} km.</p><div class="meds">${[1, 2, 3].map((n) => `<span>${medS(n, m >= n)}${secs1(R[n - 1])}</span>`).join('')}</div>${g ? `<p class="s">Ton fantôme roule avec la V${g.id}.</p>` : ''}${btn('chrono:' + k, ok ? 'Prendre le départ' + (k == 'piste' && !(S.pis && S.pis.t > S.t) ? `<i>${eur(LOC[T])}</i>` : '') : 'Aucun véhicule prêt', { go: 1, off: !ok })}</div>`;
         }),
         hasB('cir')
-          ? cirUI()
+          ? ''
           : `<div class="fiche"><h3>Ton circuit à toi<span>${eur(Terrain.K.cir.c)}</span></h3><p>Le bâtiment Circuit d'essai se construit sur tes terrains. Ensuite tu dessines le tracé du bout du doigt, tu y roules gratuitement et tu peux vendre des entrées.</p></div>`,
       ])
     );
@@ -6783,13 +6786,24 @@
   /* ---------- dessiner son circuit ---------- */
   /* taille et sol du circuit */
   const CSZ = [
+      ['Mini', 0.75, 0],
       ['Petit', 1, 0],
       ['Moyen', 1.7, 90000],
       ['Grand', 2.5, 240000],
       ['Immense', 3.6, 520000],
+      ['Géant', 5, 1100000],
+      ['Démesuré', 7, 2400000],
     ],
-    cirK = () => CSZ[S.cir?.sz | 0][1],
-    cirG = (P) => Roads.circuit(P, cirK(), S.cir?.sol | 0);
+    /* ta : la taille en place ; tm : la plus grande déjà payée. sz est l'ancien réglage, qui commençait à Petit */
+    cirI = () => S.cir?.ta ?? (S.cir?.sz | 0) + 1,
+    cirM = () => Math.max(cirI(), S.cir?.tm ?? (S.cir?.sz | 0) + 1),
+    cirC = (i) => {
+      let c = 0;
+      for (let j = cirM() + 1; j <= i; j++) c += CSZ[j][2];
+      return c;
+    },
+    cirK = () => CSZ[cirI()][1],
+    cirG = (P, k = cirK()) => Roads.circuit(P, k, S.cir?.sol | 0);
   const CP0 = [
     [28, 148],
     [85, 165],
@@ -6807,22 +6821,36 @@
         on = 0,
         best = 0,
         run = 0;
+      /* sur une grande piste, un virage est plus large mais c'est toujours un virage */
+      const k = Math.max(1, cirK());
       for (let i = 0; i < T.N; i++) {
-        const c = Math.abs(T.cur[i]);
+        const c = Math.abs(T.cur[i]) * k;
         if (c > 0.012) {
           if (!on) v++;
           on = 1;
         } else if (c < 0.006) on = 0;
-        if (c < 0.004) {
+        if (c / k < 0.004) {
           run += T.ds;
           best = Math.max(best, run);
         } else run = 0;
       }
+      let y0 = 1e9,
+        y1 = -1e9,
+        sl = 0;
+      for (let i = 0; i < T.N; i++) {
+        y0 = Math.min(y0, T.pts[i].y);
+        y1 = Math.max(y1, T.pts[i].y);
+        sl = Math.max(sl, Math.abs(T.slope[i]));
+      }
+      const dn = y1 - y0;
       return {
         v,
         best,
+        dn,
+        sl,
         L: T.L,
-        n: Math.round((0.35 + Math.min(0.6, T.L / 2400) + Math.min(0.65, v * 0.075) + Math.min(0.4, best / 650)) * 100) / 100,
+        n:
+          Math.round((0.35 + Math.min(0.6, T.L / 2400) + Math.min(0.65, v * 0.075) + Math.min(0.4, best / 650) + Math.min(0.3, dn / 90)) * 100) / 100,
       };
     };
   /* deux bouts de piste trop proches, ou un virage impossible */
@@ -6830,6 +6858,7 @@
     let r = 1e9;
     for (const c of T.cur) r = Math.min(r, 1 / Math.max(1e-4, Math.abs(c)));
     if (r < 11) return 'Un virage est trop serré.';
+    for (const p of T.slope) if (Math.abs(p) > 0.17) return 'Une pente est trop raide : 17 % au plus.';
     const st = 3;
     for (let i = 0; i < T.N; i += st)
       for (let j = i + st; j < T.N; j += st) {
@@ -6845,11 +6874,56 @@
     const n = cirNote();
     return 105 * n.n * (1 + Math.min(1.5, S.rep * 0.006));
   };
+  /* refaire la piste coûte le goudron, et la terre qu'on déplace */
+  const cirT9 = () => {
+      const A = S.cir?.P || CP0,
+        B = cirP();
+      let m = 0;
+      B.forEach((p, i) => (m += Math.abs((p[2] || 0) - (A[i]?.[2] || 0))));
+      return 6000 + Math.round(m) * 220;
+    },
+    chipB = (a, L) =>
+      `<div class="pars z">${L.map(([k, t, on, i]) => `<button data-a="${a}:${k}" aria-pressed="${!!on}">${t}${i ? `<i>${i}</i>` : ''}</button>`).join('')}</div>`;
+  /* sortir sur son circuit : le temps, l'heure, les tours, puis on y va */
+  const cirRoul = () => {
+    cirG(S.cir?.P || CP0);
+    const ok = ready(),
+      n = cLa(),
+      px = cirPx(),
+      pr = cirPr(),
+      g = S.gho?.[gkey('pistec', S.ty)],
+      h = S.cir?.nu ?? '';
+    if (S.cir?.pub)
+      return `<div class="fiche"><h3>Rouler<span>ouvert au public</span></h3><p>Ton circuit est ouvert au public. Ferme-le pour y rouler.</p>${btn('cirpub', 'Fermer au public', { c: 'wide' })}</div>`;
+    return `<div class="fiche"><h3>Rouler<span>${S.cir?.bt?.[S.ty] ? 'record ' + secs1(S.cir.bt[S.ty]) : 'aucun temps'}</span></h3><p class="s">Le temps qu'il fait</p><div class="pars z">${CME.map((q) => `<button data-a="${q[2] && !tec(q[2]) ? 'gores:' + q[2] : 'cme:' + q[0]}" aria-pressed="${cMe() == q}">${q[1]}${q[2] && !tec(q[2]) ? '<i>à chercher</i>' : ''}</button>`).join('')}</div><p class="s">L'heure</p>${chipB(
+      'cnu',
+      [
+        ['', 'Naturelle', h === ''],
+        ['0', 'Plein jour', h === 0],
+        ['1', 'Nuit', h === 1],
+      ],
+    )}<p class="s">Le nombre de tours</p><div class="pars z">${CLA.map((q) => `<button data-a="cla:${q}" aria-pressed="${n == q}">${q || 'Sans fin'}</button>`).join('')}</div><div class="duo">${btn('claq:-1', '− un tour', { off: n < 2 })}${btn('claq:1', '+ un tour', { off: !n || n > 98 })}</div><p class="s">${n ? `${n} ${n > 1 ? 'tours' : 'tour'}, ${num((n * Roads.trace('pistec').L) / 1000, 1)} km.` : "Tu t'arrêtes quand tu veux."}${pr ? ` Préparer le sol coûte ${eur(pr)} par sortie.` : ''}</p>${btn('icir', ok ? 'Prendre le volant' : 'Aucun véhicule prêt', { go: 1, c: 'wide', off: !ok || S.money < pr })}<div class="duo">${btn('chrono:pistec', `Chrono, un tour${g ? '<i>' + secs1(g.t) + '</i>' : ''}`, { off: !ok || S.money < pr })}${btn('icrs', `Course<i>${eur(px[0])}</i>`, { off: !ok || S.money < px[0] + pr })}</div><p class="s">La course se joue contre trois écuries, en ${n || 3} ${(n || 3) > 1 ? 'tours' : 'tour'}. Victoire : ${eur(px[1])}. Deuxième : ${eur(px[2])}.</p>${S.cir?.der?.ty == S.ty ? `<p class="s">Dernière sortie : ${S.cir.der.L.map(secs1).join(', ')}.</p>` : ''}</div>`;
+  };
   const cirUI = () => {
     const T = cirG(cirP()),
       n = cirNote(T),
-      ko = cirKo(T);
-    return `<div class="fiche"><h3>Dessiner ton circuit<span>${num(n.L / 1000, 2)} km</span></h3><canvas id="cir" width="560" height="450" aria-label="Plan du circuit"></canvas><p class="${ko ? 'bad' : ''}">${ko || `Tire les points. ${n.v} virages, ${Math.round(n.best)} m de ligne droite, intérêt pour le public ${Math.round(n.n * 50)} sur 100.`}</p><div class="duo">${btn('cirv:1', '+ un virage', { off: cirP().length >= 14 })}${btn('cirv:-1', '− un virage', { off: cirP().length <= 5 })}</div><div class="duo">${btn('cirok', CDR ? 'Refaire la piste, ' + eur(6000) : 'Tracé en place', { go: !!CDR, off: !CDR || !!ko || S.money < 6000 })}${CDR ? btn('cirno', 'Annuler') : btn('cirpub', S.cir?.pub ? 'Fermer au public' : 'Ouvrir au public')}</div><p class="s">${S.cir?.pub ? 'Les entrées rapportent ' + eur(cirR()) + ' par minute.' : 'Ouvert au public, il rapporterait ' + eur(cirR()) + ' par minute, mais tu ne pourrais plus y rouler.'}</p></div>`;
+      ko = cirKo(T),
+      i0 = cirI(),
+      k = paintCir.k,
+      p = cirP()[k],
+      c = cirT9(),
+      l1 = n.L / cirK();
+    return [
+      `<div class="fiche"><h3>Le tracé<span>${num(n.L / 1000, 2)} km</span></h3><canvas id="cir" width="560" height="450" aria-label="Plan du circuit"></canvas><canvas id="cirh" width="560" height="120" aria-label="Le relief, du départ à l'arrivée"></canvas><p class="${ko ? 'bad' : ''}">${ko || `${n.v} virages, ${Math.round(n.best)} m de ligne droite, ${Math.round(n.dn)} m de dénivelé${n.sl > 0.01 ? `, ${Math.round(n.sl * 100)} % au plus raide` : ''}. Intérêt pour le public : ${Math.round(Math.min(2, n.n) * 50)} sur 100.`}</p><div class="duo">${btn('cirv:1', '+ un virage', { off: cirP().length >= 14 })}${btn('cirv:-1', '− un virage', { off: cirP().length <= 5 })}</div><p class="s">Le dénivelé</p>${chipB(
+        'cirr',
+        [
+          ['0', 'Plat', n.dn < 1],
+          ['1', 'Vallonné'],
+          ['2', 'Montagne'],
+        ],
+      )}<p class="s">${p ? `Point ${k + 1} : ${p[2] || 0} m. Il monte ou il descend, et la piste suit.` : 'Touche un point orange pour le monter ou le descendre. Glisse-le pour changer le tracé.'}</p><div class="duo">${btn('cirh:3', 'Monter de 3 m', { off: !p || (p[2] || 0) >= 120 })}${btn('cirh:-3', 'Descendre de 3 m', { off: !p || (p[2] || 0) <= -120 })}</div><div class="duo">${btn('cirok', CDR ? 'Refaire la piste<i>' + eur(c) + '</i>' : 'Tracé en place', { go: !!CDR, off: !CDR || !!ko || S.money < c })}${btn('cirno', 'Annuler', { off: !CDR })}</div></div>`,
+      `<div class="fiche"><h3>La taille<span>${CSZ[i0][0].toLowerCase()}</span></h3><div class="pars z">${CSZ.map((q, i) => `<button data-a="cirsz:${i}" aria-pressed="${i == i0}" ${CDR || S.money < cirC(i) ? 'disabled' : ''}>${q[0]}<i>${num((l1 * q[1]) / 1000, 1)} km${cirC(i) ? ', ' + eur(cirC(i)) : ''}</i></button>`).join('')}</div><p class="s">${CDR ? "Refais d'abord la piste, ou annule." : 'Une taille payée reste à toi : tu peux revenir en arrière quand tu veux. Changer de taille efface les anciens temps.'}</p>${tec('pter') ? btn('cirsol', S.cir?.sol ? "Remettre de l'enrobé<i>" + eur(38000) + '</i>' : 'Passer en terre<i>' + eur(16000) + '</i>', { c: 'wide', off: S.money < (S.cir?.sol ? 38000 : 16000) }) : btn('gores:pter', 'Piste en terre : à chercher', { c: 'wide' })}</div>`,
+    ];
   };
   function paintCir() {
     const c = $('cir');
@@ -6885,6 +6959,54 @@
     };
     way(22, S.cir?.sol ? '#8a6a44' : '#efeadb');
     way(16, S.cir?.sol ? '#a9804f' : '#3a3d40');
+    /* la hauteur se lit sur la piste : bleu en bas, rouge en haut */
+    {
+      const k9 = cirK();
+      let y0 = 1e9,
+        y1 = -1e9;
+      for (const p of T.pts) {
+        y0 = Math.min(y0, p.y);
+        y1 = Math.max(y1, p.y);
+      }
+      const dy = y1 - y0,
+        teinte = (p) => `hsl(${210 - (210 * (p.y - y0)) / Math.max(dy, 0.01)} 80% 58%)`,
+        st = Math.max(1, Math.round(T.N / 260));
+      if (dy > 1)
+        for (let i = 0; i < T.N; i += st) {
+          const a = T.pts[i],
+            b = T.pts[(i + st) % T.N];
+          g.lineWidth = 7;
+          g.strokeStyle = teinte(a);
+          g.beginPath();
+          g.moveTo(X(0, a.z / k9), Y(a.x / k9));
+          g.lineTo(X(0, b.z / k9), Y(b.x / k9));
+          g.stroke();
+        }
+      const h = $('cirh')?.getContext('2d');
+      if (h) {
+        h.fillStyle = '#23262a';
+        h.fillRect(0, 0, 560, 120);
+        const Yh = (y) => 102 - ((y - y0) / Math.max(dy, 12)) * 78;
+        h.beginPath();
+        h.moveTo(0, 120);
+        for (let i = 0; i <= T.N; i += st) h.lineTo((i / T.N) * 560, Yh(T.pts[i % T.N].y));
+        h.lineTo(560, 120);
+        h.closePath();
+        h.fillStyle = '#6f8148';
+        h.fill();
+        h.lineWidth = 5;
+        for (let i = 0; i < T.N; i += st) {
+          h.strokeStyle = dy > 1 ? teinte(T.pts[i]) : '#efeadb';
+          h.beginPath();
+          h.moveTo((i / T.N) * 560, Yh(T.pts[i].y));
+          h.lineTo((Math.min(T.N, i + st) / T.N) * 560 + 1, Yh(T.pts[(i + st) % T.N].y));
+          h.stroke();
+        }
+        h.fillStyle = '#f1efe6';
+        h.font = '600 20px system-ui, sans-serif';
+        h.fillText(Math.round(dy) + ' m', 10, 24);
+      }
+    }
     g.fillStyle = '#e3e0d4';
     g.fillRect(X(0, -36), Y(-20), 66, 20);
     g.fillStyle = '#fff';
@@ -6892,11 +7014,15 @@
     P.forEach(([x, z], i) => {
       g.beginPath();
       g.arc(X(0, z), Y(x), 18, 0, 7);
-      g.fillStyle = paintCir.i === i ? '#fff' : '#f2a51d';
+      g.fillStyle = paintCir.i === i || paintCir.k === i ? '#fff' : '#f2a51d';
       g.fill();
       g.lineWidth = 4;
       g.strokeStyle = '#1b1b1b';
       g.stroke();
+      g.fillStyle = '#1b1b1b';
+      g.font = '700 17px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.fillText(i + 1, X(0, z), Y(x) + 6);
     });
     if (c.on9) return;
     c.on9 = 1;
@@ -6920,13 +7046,18 @@
       e.stopPropagation();
       e.preventDefault();
       c.setPointerCapture(e.pointerId);
-      CDR = Q.map((p) => [...p]);
-      paintCir.i = b;
+      paintCir.i = paintCir.k = b;
+      paintCir.x0 = [e.clientX, e.clientY];
+      paintCir();
     };
     c.onpointermove = (e) => {
       if (paintCir.i == null) return;
+      /* toucher un point le choisit ; il faut vraiment glisser pour le déplacer */
+      if (paintCir.x0 && Math.hypot(e.clientX - paintCir.x0[0], e.clientY - paintCir.x0[1]) < 6) return;
+      paintCir.x0 = null;
       const [x, z] = pos(e);
-      CDR[paintCir.i] = [Math.round(clamp(x, 16, 275)), Math.round(clamp(z, -178, 178))];
+      CDR ??= cirP().map((p) => [...p]);
+      CDR[paintCir.i] = [Math.round(clamp(x, 16, 275)), Math.round(clamp(z, -178, 178)), CDR[paintCir.i][2] || 0];
       cirG(CDR);
       paintCir();
     };
@@ -7277,10 +7408,19 @@
       });
     }
     D.e.te = RD.terre ? 1 : 0;
-    if (CRS) {
-      const m = CRS.me;
-      D.ow = m ? { r: 0, sn: m == 'neige' ? 1 : 0, n: nightT() } : null;
+    /* chez toi, le temps et l'heure sont ceux que tu as choisis */
+    if (RD.name == 'pistec' && !PIS) {
+      const m = cMe()[0],
+        h = S.cir?.nu ?? '';
+      if (m || h !== '')
+        D.ow = {
+          r: m == 'pluie' ? 0.85 : m == 'neige' ? 0.6 : m ? 0 : S.wx?.r || 0,
+          sn: m == 'neige' ? 1 : m ? 0 : snowT(),
+          n: h === '' ? nightT() : +h,
+        };
       if (m == 'eau') D.eau = 1;
+    }
+    if (CRS) {
       $('pos').textContent = '';
       $('but').textContent = CRS.course
         ? 'Ton circuit : ' + CRS.la + (CRS.la > 1 ? ' tours' : ' tour') + ', trois écuries.'
@@ -9101,8 +9241,8 @@
       note('Ton circuit : ' + PR9);
     }
     if (CR9) {
-      const b9 = findB('cir')[0];
-      if (b9) setTimeout(() => enter(b9), 60);
+      SG.essai = 'cir';
+      goTo('essai');
     }
     QA = '';
     applyQ('garage');
@@ -9113,7 +9253,7 @@
       goTo('essai');
     }
     if (CF) {
-      SG.essai = 'chro';
+      SG.essai = RD?.name == 'pistec' ? 'cir' : 'chro';
       goTo('essai');
     }
   }
@@ -11692,10 +11832,16 @@
           d5: 'Dessin du toit',
           d6: 'Dessin des jantes',
           d7: 'Dessin du siège',
+          n1: 'Dessin du volant',
+          n2: 'Dessin de la calandre',
+          n3: 'Décor des flancs',
+          n4: 'Abri',
+          n5: 'Autour du casque',
+          n6: 'Aileron avant',
         }[k];
       },
       u: (v) => piNom(S.ty, k, v),
-      cost: { pm: 14, pa: 5, pb: 5, d3: 3, d4: 6, d7: 6, d6: 10 }[k] || 8,
+      cost: { pm: 14, pa: 5, pb: 5, d3: 3, d4: 6, d7: 6, d6: 10, n1: 4, n3: 4 }[k] || 8,
       lo: '',
       hi: '',
     };
@@ -12500,6 +12646,13 @@
       if (k == 'd3') return [b.min.x + L * 0.66, b.min.y + h * 0.62, L * 0.26, 1, b.max.z * 0.9];
       if (k == 'd5') return [(b.min.x + b.max.x) / 2, b.min.y + h * 0.85, L * 0.46, 1];
       if (k == 'd6' && X.length) return [X[X.length - 1].x, X[X.length - 1].y, X[X.length - 1].y * 1.9, 1, b.max.z * 0.9];
+      if (k == 'n1') return { tond: [0.06, 1.04, 0.75, 1], trac: [-0.18, 1.45, 1, 1], bug: [0.3, 0.72, 0.9, 1], mono: [0.14, 0.68, 0.75, 1] }[ty];
+      if (k == 'n2') return [b.max.x - 0.05, { tond: 0.5, trac: 0.9, quad: 0.66 }[ty] || 0.6, { trac: 1.1 }[ty] || 0.75, 1];
+      if (k == 'n3')
+        return [(b.min.x + b.max.x) / 2 + { trac: 0.6, tond: 0.4 }[ty] || 0.1, { trac: 1.05, bug: 0.5, mono: 0.4 }[ty] || 0.7, L * 0.42, 1];
+      if (k == 'n4') return [b.min.x + L * 0.38, b.min.y + h * 0.7, L * 0.62, 1];
+      if (k == 'n5') return [-0.2, 0.75, 1.3, 1];
+      if (k == 'n6') return [b.max.x - 0.4, 0.3, 1.3, 1];
       if (k == 'd7' || k == 'ps') return [b.min.x + L * 0.42, b.min.y + h * 0.6, L * 0.4, 1];
       if (k == 'pt') return [b.max.x - L * 0.13, b.min.y + h * 0.38, L * 0.42, 1];
       if (k == 'pq') return [b.min.x + L * 0.13, b.min.y + h * 0.45, L * 0.42, -1];
@@ -12523,17 +12676,13 @@
       0.8,
       [ty, set],
     );
-  const effUI = (m, c, a, h, b) =>
+  const effUI = (m, c, a, h, b, g) =>
     `<div class="tai">${[
       ['Poids', m, -1, (v) => (v > 0 ? '+' : '−') + num(Math.abs(v), 1) + ' kg'],
       ['Vent', (c - 1) * 100, -1],
       ['Attrait', a * 100, 1, (v) => '+' + num(v, 1)],
-      ...(h != null
-        ? [
-            ['Fraîcheur', (h - 1) * 100, 1],
-            ...(b != null ? [['Propreté', (1 - b) * 100, 1]] : []),
-          ]
-        : []),
+      ...(g ? [['Appui', g * 100, 1]] : []),
+      ...(h != null && !(g && h == 1) ? [['Fraîcheur', (h - 1) * 100, 1], ...(b != null ? [['Propreté', (1 - b) * 100, 1]] : [])] : []),
     ]
       .map(([t, v, g, f]) => {
         const z = Math.abs(v) < 0.05;
@@ -12542,7 +12691,7 @@
       .join('')}</div>`;
   const desEff = (ty, k, i) => {
     const q = Sim.dessins(ty, k)[i - (Sim.sansM(k) ? 1 : 6)];
-    return q ? effUI(q[2] * Sim.TYPES[ty].m, q[3], q[4], q[5], q[6]) : '';
+    return q ? effUI(q[2] * Sim.TYPES[ty].m, q[3], q[4], q[5], q[7] && q[5] == 1 ? null : q[6], q[7]) : '';
   };
   const PIT = {
     pt: 'La tête suit le modèle choisi.',
@@ -12560,6 +12709,12 @@
     d5: 'De la tôle peinte, sans rien dessus.',
     d6: 'Les roues du modèle.',
     d7: 'Le siège du modèle.',
+    n1: 'Le volant du modèle.',
+    n2: 'La calandre du modèle.',
+    n3: 'La décoration du modèle.',
+    n4: "Rien de plus que ce que l'équipement prévoit.",
+    n5: 'Un arceau chromé derrière la tête.',
+    n6: "L'avant tel que l'équipement le prévoit.",
   };
   function desUI(k) {
     const ty = S.ty,
@@ -12615,9 +12770,12 @@
   const stuD = () => {
     const f = SG.dfam ?? Sim.fam9(S.ty),
       T0 = Sim.fam9(S.ty) == f ? S.ty : f == 'v' ? 'auto' : 'moto',
-      K = f == 'v' ? ['pt', 'd1', 'd2', 'pf', 'd5', 'pq', 'pa', 'pb', 'd6', 'd4', 'd3', 'd7'] : ['pt', 'pr', 'ps', 'pf', 'pq', 'pa', 'pb', 'pm'],
+      K =
+        f == 'v'
+          ? ['pt', 'd1', 'd2', 'pf', 'd5', 'pq', 'pa', 'pb', 'd6', 'd4', 'd3', 'd7', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6']
+          : ['pt', 'pr', 'ps', 'pf', 'pq', 'pa', 'pb', 'pm'],
       k = K.includes(SG.dk) ? SG.dk : K[0],
-      ty = [T0, ...(f == 'v' ? ['auto', 'bug'] : ['moto'])].find((t) => Sim.dessins(t, k).length),
+      ty = [T0, ...(f == 'v' ? ['auto', 'bug', 'trac', 'mono'] : ['moto'])].find((t) => Sim.dessins(t, k).length),
       L = Sim.dessins(ty, k),
       o = Sim.sansM(k) ? 1 : 6,
       i = clamp(SG.di ?? 0, 0, L.length - 1);
@@ -18639,7 +18797,7 @@
             on = r?.end > S.t,
             pr = S.gho?.[gkey('pistec', S.ty)];
           cirG(S.cir?.P || CP0);
-          return `<canvas id="cirv" width="560" height="330" style="display:block;width:100%;height:auto;border-radius:10px" aria-label="Le circuit vu de dessus"></canvas><p class="s c">${num(Roads.trace('pistec').L / 1000, 2)} km${pr ? ', ton record ' + secs1(pr.t) : ''}.</p>${S.cir?.pub ? '<p class="s c">Ouvert au public : ferme-le pour y rouler.</p>' : `<div class="fiche"><h3>Rouler<span>${S.cir?.bt?.[S.ty] ? 'record ' + secs1(S.cir.bt[S.ty]) : 'aucun temps'}</span></h3><p class="s">Tours</p><div class="pars z">${CLA.map((n) => `<button data-a="cla:${n}" aria-pressed="${cLa() == n}">${n || 'Sans fin'}</button>`).join('')}</div><p class="s">Sol</p><div class="pars z">${CME.map((q) => `<button data-a="${q[2] && !tec(q[2]) ? 'gores:' + q[2] : 'cme:' + q[0]}" aria-pressed="${cMe() == q}">${q[1]}${q[2] && !tec(q[2]) ? '<i>à chercher</i>' : ''}</button>`).join('')}</div>${cirPr() ? `<p class="s">Préparer le sol coûte ${eur(cirPr())} par sortie.</p>` : ''}<div class="duo">${btn('icir', 'Prendre le volant', { go: 1, off: !ready() })}${btn('icrs', `Course<i>${eur(cirPx()[0])}</i>`, { off: !ready() || S.money < cirPx()[0] + cirPr() })}</div><p class="s">La course se joue contre trois écuries, en ${cLa() || 3} ${(cLa() || 3) > 1 ? 'tours' : 'tour'}. Victoire : ${eur(cirPx()[1])}. Deuxième : ${eur(cirPx()[2])}.</p>${S.cir?.der?.ty == S.ty ? `<p class="s">Dernière sortie : ${S.cir.der.L.map(secs1).join(', ')}.</p>` : ''}</div>`}<div class="fiche"><h3>Le tracé<span>${CSZ[S.cir?.sz | 0][0].toLowerCase()}, ${S.cir?.sol ? 'terre' : 'enrobé'}</span></h3><p>${cirNote().v} virages, ${Math.round(cirNote().best)} m de ligne droite. ${S.cir?.sol ? 'Sur la terre, les crampons accrochent et les slicks patinent.' : 'Enrobé lisse : tout ce qui accroche accroche.'}</p><div class="duo">${btn('idess', 'Dessiner le tracé')}${CSZ[(S.cir?.sz | 0) + 1] ? btn('cirsz', `Agrandir<i>${eur(CSZ[(S.cir?.sz | 0) + 1][2])}</i>`, { off: S.money < CSZ[(S.cir?.sz | 0) + 1][2] }) : btn('x', 'Taille maximale', { off: 1 })}</div>${tec('pter') ? btn('cirsol', S.cir?.sol ? "Remettre de l'enrobé<i>" + eur(38000) + '</i>' : 'Passer en terre<i>' + eur(16000) + '</i>', { c: 'wide', off: S.money < (S.cir?.sol ? 38000 : 16000) }) : btn('gores:pter', 'Piste en terre : à chercher', { c: 'wide' })}</div><p>${on ? r.n + ' tourne. Trois tours, tout est relevé.' : e && !e.todo.length ? 'Ou laisse ton pilote faire trois tours avec ' + vname({ frame: S.frame || { ty: S.ty }, eng: e }) + ". Elle ne s'use pas." : "Amène d'abord un véhicule monté à l'atelier."}</p>${on ? '<div class="pb"><div style="width:' + (100 - ((r.end - S.t) / r.dur) * 100) + '%"></div></div>' : btn('ises', `Lancer la séance<i>${eur(30 * CM[S.ty])}</i>`, { off: !e || !!e.todo.length || !!Sim.broken(e.w) || S.money < 30 * CM[S.ty] || !!S.cir?.pub })}${r && !on ? sesUI(r) : ''}<div class="fiche"><h3>Le public<span>${S.cir?.pub ? 'ouvert' : 'fermé'}</span></h3><p>${S.cir?.pub ? 'Les entrées rapportent ' + eur(cirR()) + ' par minute. Ferme-le pour y rouler.' : 'Ouvert, il rapporterait ' + eur(cirR()) + ' par minute, mais tu ne pourrais plus y rouler.'} Un tracé long, avec des virages et une belle ligne droite, attire plus de monde : intérêt ${Math.round(cirNote().n * 50)} sur 100.</p>${btn('cirpub', S.cir?.pub ? 'Fermer au public' : 'Ouvrir au public', { c: 'wide', off: on })}</div><p class="s c">Sur la route, sur piste et sur ton circuit, tes essais n'usent plus tes machines. Les courses, si.</p>`;
+          return `<canvas id="cirv" width="560" height="330" style="display:block;width:100%;height:auto;border-radius:10px" aria-label="Le circuit vu de dessus"></canvas><p class="s c">${num(Roads.trace('pistec').L / 1000, 2)} km${pr ? ', ton record ' + secs1(pr.t) : ''}.</p><div class="duo">${btn('idess', 'Rouler, ou changer le tracé', { go: 1, c: 'wide' })}</div><p>${on ? r.n + ' tourne. Trois tours, tout est relevé.' : e && !e.todo.length ? 'Ou laisse ton pilote faire trois tours avec ' + vname({ frame: S.frame || { ty: S.ty }, eng: e }) + ". Elle ne s'use pas." : "Amène d'abord un véhicule monté à l'atelier."}</p>${on ? '<div class="pb"><div style="width:' + (100 - ((r.end - S.t) / r.dur) * 100) + '%"></div></div>' : btn('ises', `Lancer la séance<i>${eur(30 * CM[S.ty])}</i>`, { off: !e || !!e.todo.length || !!Sim.broken(e.w) || S.money < 30 * CM[S.ty] || !!S.cir?.pub })}${r && !on ? sesUI(r) : ''}<div class="fiche"><h3>Le public<span>${S.cir?.pub ? 'ouvert' : 'fermé'}</span></h3><p>${S.cir?.pub ? 'Les entrées rapportent ' + eur(cirR()) + ' par minute. Ferme-le pour y rouler.' : 'Ouvert, il rapporterait ' + eur(cirR()) + ' par minute, mais tu ne pourrais plus y rouler.'} Un tracé long, avec des virages et une belle ligne droite, attire plus de monde : intérêt ${Math.round(cirNote().n * 50)} sur 100.</p>${btn('cirpub', S.cir?.pub ? 'Fermer au public' : 'Ouvrir au public', { c: 'wide', off: on })}</div><p class="s c">Sur la route, sur piste et sur ton circuit, tes essais n'usent plus tes machines. Les courses, si.</p>`;
         },
         mus: () => {
           const m = musV(b),
@@ -19795,20 +19953,23 @@
       return (
         seg([
           ['sortir', 'Sortir'],
+          ...(hasB('cir') ? [['cir', 'Circuit']] : []),
           ['champ', 'Course'],
           ['chro', 'Chronos'],
           ['ecu', 'Écurie'],
           ['val', 'Terrains'],
         ]) +
-        (SG.essai == 'chro'
-          ? chrUI()
-          : SG.essai == 'ecu'
-            ? ecuUI()
-            : SG.essai == 'champ'
-              ? champUI() + avecUI()
-              : SG.essai == 'val'
-                ? landUI()
-                : SCR.sortir())
+        (SG.essai == 'cir' && hasB('cir')
+          ? (S.crm ? `<p class="c"><b>${S.crm}</b></p>` : '') + deck([cirRoul(), ...cirUI()])
+          : SG.essai == 'chro'
+            ? chrUI()
+            : SG.essai == 'ecu'
+              ? ecuUI()
+              : SG.essai == 'champ'
+                ? champUI() + avecUI()
+                : SG.essai == 'val'
+                  ? landUI()
+                  : SCR.sortir())
       );
     },
     sortir() {
@@ -20944,8 +21105,9 @@
       draw();
     },
     cirok() {
-      if (!CDR || S.money < 6000) return;
-      pay(6000);
+      const c9 = cirT9();
+      if (!CDR || S.money < c9) return;
+      pay(c9);
       S.cir = { ...(S.cir || {}), P: CDR };
       CDR = null;
       cirG(S.cir.P);
@@ -20962,6 +21124,7 @@
     },
     cirno() {
       CDR = null;
+      cirG(cirP());
       draw();
     },
     cirpub() {
@@ -21792,16 +21955,69 @@
       save();
       draw();
     },
-    cirsz() {
+    cirsz(i) {
+      i = +i;
       S.cir ??= { P: CP0 };
-      const q = CSZ[(S.cir.sz | 0) + 1];
-      if (!q || S.money < q[2]) return;
-      pay(q[2]);
-      S.cir.sz = (S.cir.sz | 0) + 1;
+      const q = CSZ[i],
+        c = cirC(i);
+      if (!q || i == cirI() || S.money < c) return;
+      /* une taille plus petite peut rendre un virage ou une pente impossible */
+      const ko = cirKo(cirG(cirP(), q[1]));
+      if (ko) {
+        cirG(cirP());
+        return say('À cette taille, ça ne passe pas. ' + ko, 1);
+      }
+      const m = cirM();
+      pay(c);
+      S.cir.ta = i;
+      S.cir.tm = Math.max(m, i);
       cirMaj();
       Snd.fx('done');
-      say('Circuit agrandi : ' + num(Roads.trace('pistec').L / 1000, 2) + ' km.', 0);
+      say('Circuit ' + q[0].toLowerCase() + ' : ' + num(Roads.trace('pistec').L / 1000, 2) + ' km.', 0);
       save();
+      draw();
+    },
+    claq(d) {
+      const n = clamp(cLa() + +d, 1, 99);
+      (S.cir ??= { P: CP0 }).la = n;
+      Snd.fx('tap');
+      save();
+      draw();
+    },
+    cnu(h) {
+      (S.cir ??= { P: CP0 }).nu = h === '' || h == null ? '' : +h;
+      Snd.fx('tap');
+      save();
+      draw();
+    },
+    cirh(d) {
+      const k = paintCir.k;
+      if (!cirP()[k]) return;
+      CDR = cirP().map((p) => [...p]);
+      CDR[k][2] = clamp((CDR[k][2] || 0) + +d, -120, 120);
+      cirG(CDR);
+      Snd.fx('tap');
+      draw();
+    },
+    /* un relief tout fait : des bosses, réglées pour que la pente reste roulante à cette taille */
+    cirr(n) {
+      const Q = cirP().map((p) => [...p]),
+        cible = [0, 0.05, 0.11][+n],
+        f = (a) =>
+          Q.map((p, i) => [
+            p[0],
+            p[1],
+            Math.round(a * (+n == 2 ? Math.sin(((i + 1) / (Q.length + 1)) * Math.PI) * 1.2 + 0.35 * Math.sin(i * 2.3) : Math.sin(i * 1.9 + 0.6))),
+          ]);
+      let a = +n ? 14 : 0;
+      if (+n)
+        for (let j = 0; j < 4; j++) {
+          const m = Math.max(...cirG(f(a)).slope.map(Math.abs));
+          a = Math.min(110, (a * cible) / Math.max(m, 0.004));
+        }
+      CDR = f(a);
+      cirG(CDR);
+      Snd.fx('tap');
       draw();
     },
     cirsol() {
@@ -21832,7 +22048,8 @@
         });
         const p = Q[b],
           q = Q[b + 1];
-        Q.splice(b + 1, 0, [Math.round((p[0] + q[0]) / 2), Math.round((p[1] + q[1]) / 2)]);
+        Q.splice(b + 1, 0, [Math.round((p[0] + q[0]) / 2), Math.round((p[1] + q[1]) / 2), Math.round(((p[2] || 0) + (q[2] || 0)) / 2)]);
+        paintCir.k = b + 1;
       } else if (Q.length > 5) {
         let b = 1,
           m = 1e9;
@@ -21844,6 +22061,7 @@
           }
         }
         Q.splice(b, 1);
+        paintCir.k = null;
       }
       CDR = Q;
       cirG(CDR);
@@ -21852,7 +22070,7 @@
     },
     idess() {
       goTo('essai');
-      SG.essai = 'chro';
+      SG.essai = 'cir';
       draw();
     },
     ises() {

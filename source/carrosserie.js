@@ -239,6 +239,591 @@ const Carrosserie = (K) => {
   }
   const dosV = (m) => V(0, 0, 0).applyMatrix4(m);
 
+  /* ---------- volants ----------
+     x, y, z : le moyeu, r : rayon, a : inclinaison de la colonne */
+  function volant(U, x, y, z, r, a, d) {
+    /* P(t, q, o) : angle t sur le cercle (0 : en haut), part q du rayon, o : sortie vers le pilote */
+    const P = (t, q = 1, o = 0) =>
+        V(
+          x - Math.sin(a) * Math.cos(t) * q * r - Math.cos(a) * o * r,
+          y + Math.cos(a) * Math.cos(t) * q * r - Math.sin(a) * o * r,
+          z + Math.sin(t) * q * r,
+        ),
+      cercle = (m, e, q = 1, t0 = 0, t1 = PI * 2, n = 24) =>
+        pipe(
+          U,
+          m,
+          Array.from({ length: n + 1 }, (_, i) => P(t0 + ((t1 - t0) * i) / n, q)),
+          e * r,
+        ),
+      rayon = (m, t, e, q0 = 0, q1 = 1, e2) => bar(U, m, P(t, q0), P(t, q1), e * r, e2 && e2 * r),
+      coeur = (m, q, o = 0.06) => ball(U, m, ...P(0, 0, o).toArray(), q * r, q * r, q * r * 1.1);
+    if (d == 1) {
+      cercle('leather', 0.11);
+      for (const t of [PI / 2, -PI / 2, PI]) {
+        rayon('alu', t, 0.09);
+        for (const q of [0.4, 0.58, 0.75]) sph(U, 'dark', 0.06 * r, T(...P(t, q, 0.07).toArray()));
+      }
+      coeur('alu', 0.2);
+    }
+    if (d == 2) {
+      cercle('wood', 0.095);
+      for (const t of [PI / 2, -PI / 2, PI]) rayon('chrome', t, 0.06);
+      for (let i = 0; i < 12; i++) sph(U, 'gold', 0.035 * r, T(...P((i * PI) / 6, 1, 0.085).toArray()));
+      coeur('gold', 0.17);
+    }
+    if (d == 3) {
+      cercle('leather', 0.12, 1, -PI * 0.76, PI * 0.76);
+      bar(U, 'leather', P(-PI * 0.76), P(PI * 0.76), 0.12 * r);
+      for (const t of [PI / 2, -PI / 2]) rayon('dark', t, 0.1);
+      rayon('dark', PI, 0.08, 0, 0.7);
+      bar(U, 'red', P(-0.07, 1, 0.06), P(0.07, 1, 0.06), 0.12 * r);
+      coeur('dark', 0.24);
+    }
+    if (d == 4) {
+      for (const g of Z) {
+        cercle('rubber', 0.13, 1, g * PI * 0.28, g * PI * 0.72, 8);
+        bar(U, 'frmc', P(g * PI * 0.3, 0.95), P(0, 0.15), 0.1 * r);
+        bar(U, 'frmc', P(g * PI * 0.7, 0.95), P(0, 0.15), 0.1 * r);
+        for (const [q, m] of [
+          [0.42, 'red'],
+          [0.66, 'hv'],
+        ])
+          sph(U, m, 0.07 * r, T(...P(g * PI * 0.5, q, 0.1).toArray()));
+      }
+      bar(U, 'frmc', P(-PI / 2, 0.75), P(PI / 2, 0.75), 0.17 * r, 0.09 * r);
+      bar(U, 'led', P(-0.5, 0.4, 0.12), P(0.5, 0.4, 0.12), 0.04 * r);
+    }
+    if (d == 5) {
+      cercle('dark', 0.055, 1.22);
+      for (let i = 0; i < 4; i++) rayon('steel', PI / 4 + (i * PI) / 2, 0.035, 0, 1.22);
+      coeur('dark', 0.16);
+    }
+    if (d == 6) {
+      const q = Math.min(1.45, 1 + 0.06 / r);
+      pipe(
+        U,
+        'dark',
+        Array.from({ length: 29 }, (_, i) =>
+          V(
+            x - 0.03 + Math.cos((i * PI) / 14) * r * q * 0.94,
+            y + 0.01 - Math.cos((i * PI) / 14) * r * q * 0.28,
+            z + Math.sin((i * PI) / 14) * r * q,
+          ),
+        ),
+        0.1 * r,
+      );
+      for (const t of [0, PI * 0.66, PI * 1.33])
+        bar(
+          U,
+          'steel',
+          V(x - 0.03, y - 0.01, z),
+          V(x - 0.03 + Math.cos(t) * r * q * 0.94, y + 0.01 - Math.cos(t) * r * q * 0.28, z + Math.sin(t) * r * q),
+          0.06 * r,
+        );
+      ball(U, 'chrome', x - 0.03, y, z, 0.2 * r, 0.1 * r, 0.2 * r);
+    }
+    if (d == 7) {
+      for (let i = 0; i < 18; i++) {
+        const u = i % 2 ? 0.075 * r : 0,
+          w = i % 2 ? 0 : 0.075 * r;
+        const C0 = Math.cos(a) * u,
+          S0 = Math.sin(a) * u;
+        for (const g of Z) {
+          const k = 1 + (g * w) / r;
+          const a9 = P((i * PI) / 9 - 0.14, k),
+            b9 = P((i * PI) / 9 + 0.14, k);
+          bar(U, 'chrome', V(a9.x - g * C0, a9.y - g * S0, a9.z), V(b9.x - g * C0, b9.y - g * S0, b9.z), 0.04 * r);
+        }
+      }
+      for (const t of [0, PI * 0.66, PI * 1.33]) rayon('chrome', t, 0.06);
+      coeur('chrome', 0.2);
+    }
+    if (d == 8) {
+      const b = V(x + 0.02, y - r * 1.5, z),
+        h = V(x - 0.04, y + r * 0.35, z);
+      bar(U, 'steel', b, h, 0.1 * r);
+      ball(U, 'rubber', b.x, b.y, b.z, 0.3 * r, 0.24 * r, 0.3 * r);
+      bar(U, 'rubber', V(h.x + 0.01, h.y - r * 0.5, z), V(h.x - 0.01, h.y + r * 0.35, z), 0.2 * r);
+      sph(U, 'red', 0.12 * r, T(h.x - 0.01, h.y + r * 0.42, z));
+      for (const g of Z) bar(U, 'dark', V(h.x, h.y + r * 0.1, z), V(h.x, h.y + r * 0.35, z + g * r * 0.45), 0.09 * r);
+    }
+    if (d == 9) {
+      cercle('dark', 0.1, 1, PI * 0.2, PI * 1.8);
+      for (const t of [PI / 2, -PI / 2]) rayon('dark', t, 0.12, 0.3);
+      bar(U, 'sombre', P(-PI / 2, 0.55, 0.05), P(PI / 2, 0.55, 0.05), 0.36 * r, 0.1 * r);
+      bar(U, 'bleu', P(-PI / 2, 0.44, 0.14), P(PI / 2, 0.44, 0.14), 0.24 * r, 0.06 * r);
+      for (let i = -3; i < 4; i++) sph(U, i < -1 ? 'hv' : i < 2 ? 'led' : 'red', 0.045 * r, T(...P(i * 0.16, 0.66, 0.1).toArray()));
+    }
+  }
+
+  /* ---------- calandres d'engins ----------
+     x : la face du radiateur, y : son milieu, h, w : ses mesures */
+  function calandre(U, C, x, y, h, w, d) {
+    const fond = (m = 'dark') => box(U, m, 0.03, h, w, T(x, y, 0), 0.01),
+      cadre = (m, e) => {
+        for (const o of Z) {
+          bar(U, m, V(x + 0.02, y + (o * h) / 2, -w / 2), V(x + 0.02, y + (o * h) / 2, w / 2), e);
+          bar(U, m, V(x + 0.02, y - h / 2, (o * w) / 2), V(x + 0.02, y + h / 2, (o * w) / 2), e);
+        }
+      };
+    if (d == 1) {
+      fond();
+      for (let i = 0; i < 7; i++)
+        bar(U, 'chrome', V(x + 0.022, y - h * 0.48, ((i - 3) / 7) * w), V(x + 0.022, y + h * 0.48, ((i - 3) / 7) * w), w * 0.022);
+      cadre('chrome', 0.011);
+    }
+    if (d == 2) {
+      fond();
+      const r = w / 11;
+      for (let j = 0; j * r * 1.5 < h - r; j++)
+        for (let i = 0; i < 6 - (j % 2); i++)
+          put(
+            U,
+            'steel',
+            new K.THREE.TorusGeometry(r * 0.9, r * 0.13, 4, 6),
+            T(x + 0.018, y - h / 2 + r + j * r * 1.5, (i - 2.5 + (j % 2) / 2) * r * 1.74, 0, H, 0).multiply(T(0, 0, 0, 0, 0, PI / 6)),
+          );
+      cadre('dark', 0.012);
+    }
+    if (d == 3) {
+      fond('raw');
+      for (let i = -7; i < 8; i++)
+        for (const g of Z) {
+          const z0 = (i / 7) * w * 0.5,
+            z1 = Math.max(-w / 2, Math.min(w / 2, z0 + g * h * 0.5));
+          bar(U, 'steel', V(x + 0.018 + g * 0.003, y - h / 2, z0), V(x + 0.018 + g * 0.003, y - h / 2 + Math.abs(z1 - z0) * 2, z1), 0.003);
+        }
+      cadre('steel', 0.01);
+    }
+    if (d == 4) {
+      fond();
+      for (let i = 0; i < 9; i++)
+        bar(U, 'dark', V(x + 0.018, y - h * 0.5, ((i - 4) / 9.5) * w), V(x + 0.018, y + h * 0.4, ((i - 4) / 9.5) * w), 0.005);
+      pipe(
+        U,
+        'chrome',
+        [
+          V(x + 0.02, y - h * 0.56, -w * 0.42),
+          V(x + 0.03, y, -w * 0.56),
+          V(x + 0.03, y + h * 0.42, -w * 0.42),
+          V(x + 0.03, y + h * 0.6, 0),
+          V(x + 0.03, y + h * 0.42, w * 0.42),
+          V(x + 0.03, y, w * 0.56),
+          V(x + 0.02, y - h * 0.56, w * 0.42),
+        ],
+        0.02,
+      );
+      cyl(U, 'red', 0.026, 0.02, T(x + 0.05, y + h * 0.5, 0, 0, 0, H), 0.026, 20);
+    }
+    if (d == 5) {
+      fond();
+      for (let i = 0; i < 5; i++) box(U, C, 0.012, h * 0.2, w * 0.96, T(x + 0.024, y - h * 0.4 + i * h * 0.2, 0, 0, 0, 0.3), 0.004);
+      bar(U, 'chrome', V(x + 0.045, y - h * 0.42, w * 0.3), V(x + 0.045, y + h * 0.42, w * 0.3), 0.005);
+    }
+    if (d == 6) {
+      fond();
+      for (const o of Z)
+        for (let i = 0; i < 6; i++) {
+          const z = ((i - 2.5) / 6) * w * 0.98;
+          put(U, 'chrome', new K.THREE.ConeGeometry(w * 0.07, h * 0.44, 10), T(x + 0.026, y + o * h * 0.27, z, o > 0 ? PI : 0));
+        }
+      for (const o of Z) bar(U, 'red', V(x + 0.02, y + (o * h) / 2, -w * 0.52), V(x + 0.02, y + (o * h) / 2, w * 0.52), 0.016);
+    }
+    if (d == 7) {
+      box(U, C, 0.03, h, w, T(x, y, 0), 0.01);
+      const r = Math.min(h, w) * 0.42;
+      cyl(U, 'dark', r, 0.03, T(x + 0.012, y, 0, 0, 0, H), r, 32);
+      tor(U, 'chrome', r, 0.013, T(x + 0.03, y, 0, 0, H));
+      for (let i = 0; i < 6; i++) {
+        const t = (i * PI) / 3;
+        box(
+          U,
+          'steel',
+          0.008,
+          r * 0.8,
+          r * 0.3,
+          T(x + 0.03, y + Math.cos(t) * r * 0.48, Math.sin(t) * r * 0.48, t).multiply(T(0, 0, 0, 0, 0.5)),
+          0.003,
+        );
+      }
+      sph(U, 'chrome', r * 0.16, T(x + 0.035, y, 0));
+    }
+    if (d == 8) {
+      fond();
+      for (let i = 0; i < 4; i++) box(U, 'wood', 0.022, h * 0.2, w * 1.02, T(x + 0.022, y + (i - 1.5) * h * 0.25, 0), 0.005);
+      for (const o of Z) {
+        box(U, 'dark', 0.01, h, 0.028, T(x + 0.036, y, o * w * 0.34), 0.002);
+        for (let i = 0; i < 4; i++) sph(U, 'steel', 0.007, T(x + 0.042, y + (i - 1.5) * h * 0.25, o * w * 0.34));
+      }
+    }
+    if (d == 9) {
+      box(U, 'sombre', 0.035, h, w * 1.02, T(x + 0.004, y, 0), 0.014);
+      box(U, 'led', 0.012, h * 0.07, w * 0.9, T(x + 0.022, y + h * 0.18, 0), 0.003);
+      for (const o of Z) box(U, 'led', 0.012, h * 0.3, w * 0.04, T(x + 0.022, y + h * 0.04, o * w * 0.43), 0.003);
+    }
+  }
+
+  /* ---------- abris d'engins ----------
+     x0, x1 : arrière et avant, y0 : là où les poteaux se fixent, t : hauteur du toit, w : demi-largeur */
+  function abri(U, C, x0, x1, y0, t, w, d) {
+    const l = x1 - x0,
+      xm = (x0 + x1) / 2,
+      r = 0.022,
+      arceau = (x, m = 'dark', h = t) =>
+        pipe(U, m, [V(x, y0, -w), V(x, h - 0.2, -w), V(x, h - 0.03, -w * 0.72), V(x, h - 0.03, w * 0.72), V(x, h - 0.2, w), V(x, y0, w)], r);
+    if (d == 1) {
+      bar(U, 'alu', V(x0, y0, 0), V(x0 + l * 0.1, t + 0.12, 0), 0.018);
+      const R = Math.max(w * 1.6, l * 0.75),
+        cx = x0 + l * 0.35,
+        n = 8;
+      for (let i = 0; i < n; i++) {
+        const S = [],
+          p = (q, u) => V(cx + Math.cos(q) * R * u, t + 0.14 - 0.24 * u * u, Math.sin(q) * R * u),
+          q0 = (i * PI * 2) / n,
+          q1 = ((i + 1) * PI * 2) / n;
+        for (let j = 0; j < 4; j++) {
+          const A = p(q0, j / 4),
+            B = p(q1, j / 4),
+            D = p(q1, (j + 1) / 4),
+            E = p(q0, (j + 1) / 4);
+          for (const v of [A, D, B, A, E, D, A, B, D, A, D, E]) S.push(v.x, v.y, v.z);
+        }
+        nappeDe(U, i % 2 ? 'white' : 'red', S);
+        bar(U, 'steel', p(q0, 0), p(q0, 1), 0.005);
+      }
+      sph(U, 'chrome', 0.022, T(cx, t + 0.16, 0));
+      bar(U, 'alu', V(x0 + l * 0.1, t + 0.1, 0), V(cx, t + 0.12, 0), 0.012);
+    }
+    if (d == 2) {
+      arceau(x0, 'steel');
+      for (const o of Z) bar(U, 'steel', V(x0, t - 0.25, o * w), V(x0 - 0.2, y0, o * w), r * 0.8);
+      box(U, 'rubber', 0.07, 0.07, w * 0.9, T(x0 + 0.02, t - 0.03, 0), 0.03);
+    }
+    if (d == 3) {
+      for (const x of [x0, x1]) for (const o of Z) bar(U, 'dark', V(x, y0, o * w), V(x, t, o * w), r);
+      box(U, C, l + 0.24, 0.035, w * 2 + 0.16, T(xm, t + 0.015, 0), 0.014);
+      for (const o of [-0.5, 0, 0.5]) box(U, 'dark', l + 0.1, 0.012, 0.03, T(xm, t + 0.038, o * w * 1.3), 0.004);
+    }
+    if (d == 4) {
+      arceau(x0);
+      arceau(x1);
+      const S = [[], []],
+        n = 10,
+        p = (x, u) => V(x, t - 0.02 + 0.05 * (1 - u * u) - 0.16 * Math.max(0, Math.abs(u) - 0.72) * 3.5, u * w * 1.06);
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < 8; j++) {
+          const a = x0 - 0.06 + ((l + 0.12) * i) / n,
+            b = x0 - 0.06 + ((l + 0.12) * (i + 1)) / n,
+            u = -1 + j / 4,
+            v = u + 0.25,
+            [A, B, D, E] = [p(a, u), p(b, u), p(b, v), p(a, v)];
+          for (const q of [A, D, B, A, E, D, A, B, D, A, D, E]) S[i % 2].push(q.x, q.y, q.z);
+        }
+      nappeDe(U, 'white', S[0]);
+      nappeDe(U, 'body2', S[1]);
+    }
+    if (d == 5) {
+      for (const x of [x0, x1]) for (const o of Z) box(U, 'wood', 0.05, t - y0, 0.05, T(x, (t + y0) / 2, o * w), 0.006);
+      for (const o of Z) {
+        bar(U, 'wood', V(x0 - 0.08, t, o * w), V(x1 + 0.08, t, o * w), 0.025);
+        const g = Math.atan2(0.26, w + 0.12),
+          L = Math.hypot(0.26, w + 0.12);
+        for (let i = 0; i < 5; i++)
+          box(
+            U,
+            i % 2 ? 'wood' : 'leather',
+            l + 0.3,
+            0.02,
+            L * 0.26,
+            T(xm, t + 0.27 - ((i + 0.5) / 5) * 0.26 + 0.008 * (i % 2), (o * (w + 0.12) * (i + 0.5)) / 5, o * (g + 0.08)),
+            0.005,
+          );
+      }
+      bar(U, 'wood', V(x0 - 0.16, t + 0.275, 0), V(x1 + 0.16, t + 0.275, 0), 0.02);
+      for (const x of [x0, x1]) for (const o of Z) bar(U, 'wood', V(x, t, o * w), V(x, t + 0.25, 0), 0.016);
+    }
+    if (d == 6) {
+      const h = t - y0,
+        S = [],
+        p = (i, j) => {
+          const u = -1 + j / 5,
+            v = i / 8;
+          return V(x1 + 0.06 - l * 0.55 * v * v - 0.16 * u * u, y0 + h * 0.86 * Math.sin((v * PI) / 2), u * w * (1 - 0.18 * v));
+        };
+      for (let i = 0; i < 8; i++)
+        for (let j = 0; j < 10; j++) {
+          const [A, B, D, E] = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)];
+          for (const q of [A, D, B, A, E, D]) S.push(q.x, q.y, q.z);
+        }
+      nappeDe(U, 'pbris', S);
+      for (const e of [0, 8])
+        pipe(
+          U,
+          'chrome',
+          [0, 2, 4, 5, 6, 8, 10].map((j) => p(e, j)),
+          0.009,
+        );
+      for (const e of [0, 10])
+        pipe(
+          U,
+          'chrome',
+          [0, 2, 4, 6, 8].map((i) => p(i, e)),
+          0.009,
+        );
+    }
+    if (d == 7) {
+      for (const x of [x0, x1]) for (const o of Z) bar(U, 'alu', V(x, y0, o * w), V(x, t + (x - x0) * 0.08, o * w), r * 0.9);
+      const M = T(xm, t + 0.04 + l * 0.04, 0, 0, 0, 0.08);
+      box(U, 'alu', l + 0.2, 0.03, w * 2 + 0.14, M, 0.008);
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 4; j++)
+          box(
+            U,
+            'bleu',
+            (l + 0.14) / 4.3,
+            0.012,
+            (w * 2 + 0.08) / 4.3,
+            M.clone().multiply(T(((i - 1.5) * (l + 0.14)) / 4, 0.018, ((j - 1.5) * (w * 2 + 0.08)) / 4)),
+            0.003,
+          );
+    }
+    if (d == 8) {
+      for (const x of [x0, xm, x1]) arceau(x, 'body2', x == x1 ? t - 0.06 : t);
+      for (const o of Z) {
+        bar(U, 'body2', V(x0, t - 0.06, o * w * 0.74), V(x1, t - 0.12, o * w * 0.74), r);
+        bar(U, 'body2', V(x0, t - 0.25, o * w), V(xm, y0 + 0.05, o * w), r * 0.8);
+        for (let i = 1; i < 7; i++) {
+          const x = x0 + ((xm - x0) * i) / 7;
+          bar(U, 'dark', V(x, y0 + 0.1, o * w), V(x, t - 0.16, o * w * 0.97), 0.005);
+        }
+        for (let i = 1; i < 6; i++)
+          bar(U, 'dark', V(x0, y0 + 0.1 + ((t - y0 - 0.3) * i) / 6, o * w), V(xm, y0 + 0.1 + ((t - y0 - 0.3) * i) / 6, o * w), 0.005);
+      }
+    }
+  }
+  /* des triangles en vrac deviennent une pièce */
+  const nappeDe = (G, m, P) => {
+    const o = new K.THREE.BufferGeometry();
+    o.setAttribute('position', new K.THREE.Float32BufferAttribute(P, 3));
+    o.setAttribute('uv', new K.THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+    o.computeVertexNormals();
+    put(G, m, o);
+  };
+
+  /* ---------- au-dessus du pilote d'une monoplace ---------- h : hauteur ajoutée à la caisse */
+  function halo(U, C, h, d) {
+    const y = 0.6 + h;
+    if (d == 1) {
+      pipe(
+        U,
+        'frmc',
+        [
+          V(-0.42, y + 0.08, -0.3),
+          V(-0.2, y + 0.3, -0.29),
+          V(0.12, y + 0.36, -0.22),
+          V(0.36, y + 0.36, 0),
+          V(0.12, y + 0.36, 0.22),
+          V(-0.2, y + 0.3, 0.29),
+          V(-0.42, y + 0.08, 0.3),
+        ],
+        0.026,
+      );
+      bar(U, 'frmc', V(0.36, y + 0.36, 0), V(0.56, y + 0.0, 0), 0.02);
+      box(U, 'red', 0.1, 0.014, 0.05, T(0.3, y + 0.39, 0), 0.004);
+    }
+    if (d == 2) {
+      for (const o of Z) {
+        coque(
+          U,
+          C,
+          [
+            [-1.0, y - 0.16, y + 0.0, 0.05, 0.04, 0.02],
+            [-0.66, y - 0.1, y + 0.2, 0.1, 0.09, 0.02],
+            [-0.46, y - 0.08, y + 0.3, 0.12, 0.11, 0.02],
+            [-0.4, y - 0.06, y + 0.27, 0.11, 0.1, 0.02],
+          ],
+          5,
+          T(0, 0, o * 0.14),
+        );
+        pipe(
+          U,
+          'chrome',
+          [V(-0.4, y, o * 0.04), V(-0.38, y + 0.3, o * 0.06), V(-0.38, y + 0.34, o * 0.14), V(-0.38, y + 0.3, o * 0.22), V(-0.4, y, o * 0.24)],
+          0.014,
+        );
+      }
+    }
+    if (d == 3) {
+      pan(
+        U,
+        C,
+        [
+          [-0.46, y - 0.1],
+          [-0.46, y + 0.3],
+          [-0.6, y + 0.33],
+          [-1.3, y + 0.2],
+          [-1.5, y - 0.14],
+          [-1.1, y - 0.2],
+        ],
+        0.02,
+        T(0, 0, 0),
+        0.006,
+      );
+      cyl(U, 'white', 0.1, 0.03, T(-0.8, y + 0.08, 0, H), 0.1, 26);
+      bar(U, 'dark', V(-0.44, y, 0), V(-0.44, y + 0.34, 0), 0.02);
+    }
+    if (d == 4) {
+      coque(
+        U,
+        C,
+        [
+          [-1.15, y - 0.16, y + 0.02, 0.08, 0.05, 0.03],
+          [-0.8, y - 0.1, y + 0.3, 0.13, 0.09, 0.03],
+          [-0.5, y - 0.06, y + 0.52, 0.17, 0.1, 0.03],
+          [-0.3, y + 0.24, y + 0.54, 0.17, 0.1, 0.05],
+        ],
+        6,
+      );
+      box(U, 'dark', 0.02, 0.2, 0.24, T(-0.296, y + 0.39, 0), 0.05);
+      bar(U, C, V(-0.29, y + 0.28, 0), V(-0.29, y + 0.5, 0), 0.008);
+    }
+    if (d == 5) {
+      const S = [],
+        p = (i, j) => {
+          const u = (i / 12) * PI,
+            v = ((j - 5) / 5) * H;
+          return V(-0.06 + Math.cos(u) * 0.56, y - 0.02 + Math.sin(u) ** 0.8 * 0.4 * Math.cos(v) ** 0.7, Math.sin(v) * 0.27 * Math.sin(u) ** 0.5);
+        };
+      for (let i = 0; i < 12; i++)
+        for (let j = 0; j < 10; j++) {
+          const [A, B, D, E] = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)];
+          for (const q of [A, D, B, A, E, D]) S.push(q.x, q.y, q.z);
+        }
+      nappeDe(U, 'pbris', S);
+      pipe(
+        U,
+        'dark',
+        [0, 2, 4, 5, 6, 8, 10].map((j) => p(4, j)),
+        0.01,
+      );
+      pipe(
+        U,
+        'dark',
+        [1, 3, 5, 7, 9, 11].map((i) => p(i, 5)),
+        0.007,
+      );
+      for (const e of [0, 10])
+        pipe(
+          U,
+          'chrome',
+          [0, 1, 3, 6, 9, 11, 12].map((i) => p(i, e)),
+          0.01,
+        );
+    }
+    if (d == 6) {
+      box(U, 'pbris', 0.02, 0.26, 0.5, T(0.34, y + 0.12, 0, 0, 0, 0.3), 0.006);
+      const M = (v, z) => V(0, v, z).applyMatrix4(T(0.34, y + 0.12, 0, 0, 0, 0.3));
+      for (const o of Z) {
+        bar(U, 'steel', M(-0.14, o * 0.25), M(0.14, o * 0.25), 0.014);
+        bar(U, 'steel', M(o * 0.135, -0.25), M(o * 0.135, 0.25), 0.014);
+        bar(U, 'steel', M(0.1, o * 0.25), V(0.06, y - 0.02, o * 0.27), 0.01);
+      }
+    }
+    if (d == 7) {
+      coque(
+        U,
+        C,
+        [
+          [-1.25, y - 0.12, y - 0.04, 0.03, 0.03, 0.02],
+          [-0.9, y - 0.1, y + 0.12, 0.09, 0.08, 0.03],
+          [-0.6, y - 0.08, y + 0.25, 0.13, 0.12, 0.03],
+          [-0.42, y - 0.06, y + 0.28, 0.13, 0.12, 0.03],
+        ],
+        6,
+      );
+      box(U, 'leather', 0.05, 0.16, 0.18, T(-0.41, y + 0.15, 0), 0.03);
+    }
+  }
+
+  /* ---------- aileron avant d'une monoplace ---------- xf : l'axe avant */
+  function moustache(U, C, xf, d) {
+    const p = K.profil,
+      plaques = (x, l, y, h, w, m = 'dark') => {
+        for (const o of Z) box(U, m, l, h, 0.012, T(x, y, o * w), 0.004);
+      };
+    if (d == 1) {
+      p(U, C, 0.3, 1.16, xf + 0.34, 0.27, 0, 0.12);
+      plaques(xf + 0.33, 0.36, 0.28, 0.1, 0.585);
+    }
+    if (d == 2) {
+      p(U, C, 0.3, 1.2, xf + 0.38, 0.24, 0, 0.1);
+      p(U, 'body2', 0.15, 1.2, xf + 0.18, 0.31, 0, 0.45);
+      plaques(xf + 0.3, 0.46, 0.29, 0.17, 0.605);
+    }
+    if (d == 3) {
+      p(U, 'carb', 0.3, 1.28, xf + 0.42, 0.21, 0, 0.08);
+      for (const o of Z) {
+        p(U, C, 0.14, 0.42, xf + 0.23, 0.27, o * 0.43, 0.42);
+        p(U, 'body2', 0.11, 0.42, xf + 0.11, 0.345, o * 0.43, 0.66);
+        for (const z of [0.24, 0.43]) box(U, 'carb', 0.3, 0.16, 0.008, T(xf + 0.24, 0.27, o * z), 0.003);
+      }
+      plaques(xf + 0.27, 0.56, 0.28, 0.22, 0.645, 'carb');
+    }
+    if (d == 4) {
+      for (let i = -4; i < 5; i++) {
+        const u = i / 4,
+          y = 0.2 + 0.12 * u * u;
+        p(U, C, 0.28 - 0.06 * Math.abs(u), 0.15, xf + 0.38 - 0.08 * Math.abs(u), y, u * 0.56, 0.16, 0);
+      }
+      plaques(xf + 0.3, 0.3, 0.32, 0.14, 0.64);
+    }
+    if (d == 5) {
+      coque(
+        U,
+        C,
+        [
+          [xf - 0.1, 0.26, 0.47, 0.34, 0.06, 0.03],
+          [xf + 0.2, 0.2, 0.4, 0.52, 0.05, 0.03],
+          [xf + 0.46, 0.17, 0.27, 0.58, 0.03, 0.02],
+          [xf + 0.6, 0.165, 0.2, 0.57, 0.012, 0.012],
+        ],
+        5,
+      );
+      box(U, 'dark', 0.1, 0.02, 0.5, T(xf + 0.26, 0.385, 0, 0, 0, -0.35), 0.006);
+      for (const o of Z) box(U, 'white', 0.5, 0.006, 0.05, T(xf + 0.34, 0.345, o * 0.38, 0, 0, -0.42), 0.002);
+    }
+    if (d == 6)
+      for (const o of Z) {
+        p(U, C, 0.17, 0.26, xf + 0.34, 0.36, o * 0.26, 0.2);
+        p(U, C, 0.12, 0.2, xf + 0.1, 0.44, o * 0.3, 0.3);
+      }
+    if (d == 7) {
+      for (const o of Z) {
+        p(U, C, 0.28, 0.36, xf + 0.36, 0.215, o * 0.42, 0.13);
+        p(U, C, 0.28, 0.27, xf + 0.37, 0.26, o * 0.125, 0.13, o * -0.42);
+        bar(U, 'dark', V(xf + 0.36, 0.25, o * 0.07), V(xf + 0.34, 0.36, o * 0.06), 0.012);
+      }
+      plaques(xf + 0.35, 0.34, 0.24, 0.13, 0.605);
+    }
+    if (d == 8) {
+      coque(
+        U,
+        C,
+        [
+          [xf + 0.34, 0.14, 0.4, 0.8, 0.05, 0.03],
+          [xf + 0.48, 0.13, 0.34, 0.78, 0.06, 0.03],
+          [xf + 0.6, 0.14, 0.22, 0.7, 0.03, 0.02],
+        ],
+        5,
+      );
+      for (const o of Z) {
+        box(U, 'dark', 0.02, 0.09, 0.3, T(xf + 0.56, 0.25, o * 0.32, 0, 0, 0.5), 0.02);
+        box(U, 'white', 0.02, 0.07, 0.1, T(xf + 0.57, 0.24, o * 0.6, 0, 0, 0.5), 0.02);
+      }
+    }
+  }
+
   /* ---------- rétroviseurs ----------
      p : l'attache sur la portière, q : le miroir, g : côté, k : taille */
   function retro(U, C, p, q, g, k, d) {
@@ -324,6 +909,14 @@ const Carrosserie = (K) => {
 
   /* ---------- ce qui se pose sur la tôle ----------
      la tôle est sondée point par point : la pièce suit la carrosserie, même sculptée */
+  /* les flancs des engins : x, de l'arrière à l'avant, puis y, du bas au haut (pour une caisse à sa taille d'origine) */
+  const FLANC = {
+    tond: [0.2, 0.84, 0.6, 0.77],
+    trac: [0.12, 1.16, 1.0, 1.17],
+    quad: [-0.1, 0.26, 0.68, 0.84],
+    bug: [-0.33, 0.43, 0.32, 0.57],
+    mono: [-0.5, 0.95, 0.26, 0.48],
+  };
   /* où est le capot, en part de la longueur depuis l'avant, et sa demi-largeur en part de la caisse */
   const CAPOT = {
       auto: [0.07, 0.33, 0.52],
@@ -356,8 +949,9 @@ const Carrosserie = (K) => {
       c = a9('d1'),
       t = a9('d5'),
       p = a9('d2'),
+      fl = a9('n3'),
       /* capot et toit : la tôle seule, jamais les vitres */ RT =
-        c || t ? K.rayon(B, (o) => /^(vitre|glassd|pbris|glass|v[to]\d|lamp)$/.test(o)) : null,
+        c || t || fl ? K.rayon(B, (o) => /^(vitre|glassd|pbris|glass|v[to]\d|lamp)$/.test(o)) : null,
       L = q.x1 - q.x0,
       M9 = Math.max(...q.prof.map((a) => a[1])),
       vs = K.Sim.TYPES[ty].vs || 1,
@@ -587,6 +1181,209 @@ const Carrosserie = (K) => {
       }
     }
 
+    if (fl && FLANC[ty]) {
+      const f = FLANC[ty],
+        lv = K.leve(B) || 0,
+        xa = f[0],
+        xb = f[1],
+        ya = f[2] + lv,
+        yb = f[3] + lv,
+        ym = (ya + yb) / 2,
+        h = yb - ya,
+        l = xb - xa;
+      for (const z of Z) {
+        /* la tôle vue de côté : si un tuyau ou une roue passe devant, la tôle voisine commande */
+        const S0 = (x, y) => {
+            const v = RT(V(x, y, z * 1.2), V(0, 0, -z), 1.2);
+            return v ? 1.2 - v : null;
+          },
+          G0 = [];
+        for (let i = 0; i <= 8; i++) for (const e of [0.1, 0.5, 0.9]) G0.push(S0(xa + (l * i) / 8, ya + h * e));
+        const tri = G0.filter((a) => a != null).sort((a, b) => a - b),
+          md = tri[(tri.length / 2) | 0];
+        if (md == null) continue;
+        const Zt = (x, y) => {
+            const v = S0(Math.min(xb, Math.max(xa, x)), y);
+            return v == null || v > md + 0.07 || v < md - 0.14 ? md : v;
+          },
+          P = (x, y, g = 0.006) => V(x, y, z * (Zt(x, y) + g)),
+          /* près d'une arête, la partie la plus saillante commande */
+          Pm = (x, y, g) => V(x, y, z * (Math.max(Zt(x, y), Zt(x - l * 0.04, y), Zt(x + l * 0.04, y), Zt(x, y - h * 0.1), Zt(x, y + h * 0.1)) + g)),
+          quad9 = (m, A, g = 0.006, n = 1) => {
+            /* A : quatre coins [x, y] dans le sens du tour ; n : coupes dans la longueur */
+            const R = [];
+            for (let i = 0; i < n; i++) {
+              const t0 = i / n,
+                t1 = (i + 1) / n,
+                m2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
+                C4 = [m2(A[0], A[1], t0), m2(A[0], A[1], t1), m2(A[3], A[2], t1), m2(A[3], A[2], t0)];
+              /* la tôle est bombée : on la suit aussi en hauteur */
+              for (let j = 0; j < 4; j++) {
+                const S = [m2(C4[0], C4[3], j / 4), m2(C4[1], C4[2], j / 4), m2(C4[1], C4[2], (j + 1) / 4), m2(C4[0], C4[3], (j + 1) / 4)].map(
+                  ([x, y]) => Pm(x, y, g),
+                );
+                for (const q9 of z > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) R.push(S[q9].x, S[q9].y, S[q9].z);
+              }
+            }
+            nappeDe(G, m, R);
+          },
+          rect = (m, x0, x1, y0, y1, g, n) =>
+            quad9(
+              m,
+              [
+                [x0, y0],
+                [x1, y0],
+                [x1, y1],
+                [x0, y1],
+              ],
+              g,
+              n,
+            ),
+          ligne = (m, y, e, g = 0.004) =>
+            pipe(
+              G,
+              m,
+              Array.from({ length: 9 }, (_, i) => P(xa + (l * i) / 8, y, g)),
+              e,
+            );
+        if (fl == 1) rect('white', xa, xb, ym - h * 0.2, ym + h * 0.2, 0.007, 10);
+        if (fl == 2) {
+          const x = (xa + xb) / 2,
+            R = h * 0.5,
+            v = P(x, ym, 0.008);
+          cyl(G, 'white', R, 0.014, T(v.x, v.y, v.z, H), R, 32);
+          tor(G, 'dark', R, 0.005, T(v.x, v.y, v.z + z * 0.007));
+          /* un 7, en deux traits */
+          const Zc = v.z + z * 0.012;
+          box(G, 'dark', R * 0.9, R * 0.2, 0.008, T(x, ym + R * 0.46, Zc), 0.002);
+          bar(G, 'dark', V(x + z * R * 0.38, ym + R * 0.46, Zc), V(x - z * R * 0.12, ym - R * 0.6, Zc), R * 0.1, 0.004);
+        }
+        if (fl == 3) {
+          const n = Math.max(4, Math.round((l / h) * 4));
+          for (let i = 0; i < n; i++)
+            for (let j = 0; j < 3; j++)
+              rect(
+                (i + j) % 2 ? 'white' : 'dark',
+                xa + (l * i) / n,
+                xa + (l * (i + 1)) / n,
+                ym + (j - 1.5) * h * 0.25,
+                ym + (j - 0.5) * h * 0.25,
+                0.007,
+                1,
+              );
+        }
+        if (fl == 4)
+          for (const [o, e, k, m, g] of [
+            [0.26, 0.9, 1, 'red', 0.006],
+            [0, 1, 1, 'red', 0.006],
+            [-0.26, 0.74, 1, 'red', 0.006],
+            [0.26, 0.6, 0.55, 'hv', 0.01],
+            [0, 0.7, 0.55, 'hv', 0.01],
+            [-0.26, 0.48, 0.55, 'hv', 0.01],
+          ]) {
+            const n = 9,
+              R = [],
+              b = (i, v) => {
+                const u = i / n;
+                return P(xb - l * 0.92 * e * u, ym + h * (o + 0.1 * Math.sin(u * 6 + o * 9) + v * 0.17 * k * (1 - u) ** 0.8), g);
+              };
+            for (let i = 0; i < n; i++) {
+              const S = [b(i, -1), b(i + 1, -1), b(i + 1, 1), b(i, 1)];
+              for (const q9 of z > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) R.push(S[q9].x, S[q9].y, S[q9].z);
+            }
+            nappeDe(G, m == 'red' && C == 'veh' ? 'gold' : m, R);
+          }
+        if (fl == 5)
+          for (let i = 0; i < 5; i++) {
+            const x = xa + l * (0.2 + i * 0.15),
+              v = P(x, ym, 0);
+            box(G, 'dark', l * 0.05, h * 0.74, 0.016, T(v.x, v.y, v.z, 0, 0, 0.3), 0.008);
+            box(G, C, l * 0.02, h * 0.74, 0.028, T(v.x + l * 0.034, v.y, v.z, 0, 0, 0.3), 0.005);
+          }
+        if (fl == 6)
+          for (let j = 0; j < 3; j++) {
+            const y = ya + (h * (j + 0.5)) / 3;
+            for (let i = 0; i < 4; i++) {
+              const A = P(xa + (l * i) / 4, y, 0.01),
+                B9 = P(xa + (l * (i + 1)) / 4, y, 0.01),
+                m = A.clone().add(B9).multiplyScalar(0.5);
+              box(G, 'wood', A.distanceTo(B9) + 0.004, h * 0.28, 0.016, T(m.x, m.y, m.z, 0, -Math.atan2(B9.z - A.z, B9.x - A.x)), 0.003);
+            }
+            for (const e of [0.06, 0.94]) {
+              const v = P(xa + l * e, y, 0.02);
+              sph(G, 'gold', 0.007, T(v.x, v.y, v.z));
+            }
+          }
+        if (fl == 7) {
+          rect('alu', xa, xb, ya + h * 0.06, yb - h * 0.06, 0.008, 10);
+          const n = Math.round(l / 0.07);
+          for (let i = 0; i < n; i++)
+            for (let j = 0; j < 3; j++) {
+              const v = P(xa + (l * (i + 0.5)) / n, ya + h * (0.25 + j * 0.25), 0.01);
+              box(G, 'steel', 0.034, 0.008, 0.006, T(v.x, v.y, v.z, 0, 0, (i + j) % 2 ? 0.7 : -0.7), 0.002);
+            }
+        }
+        if (fl == 8) {
+          ligne('chrome', ym, 0.011, 0.008);
+          const v = P(xb, ym, 0.01);
+          ball(G, 'chrome', v.x, v.y, v.z, 0.024, 0.014, 0.01);
+        }
+        if (fl == 9) {
+          const E = [
+            [
+              [0.95, 0.9],
+              [0.38, 0.42],
+              [0.46, 0.66],
+              [0.95, 0.9],
+            ],
+            [
+              [0.46, 0.66],
+              [0.38, 0.42],
+              [0.62, 0.34],
+              [0.56, 0.58],
+            ],
+            [
+              [0.62, 0.34],
+              [0.56, 0.58],
+              [0.05, 0.08],
+              [0.05, 0.08],
+            ],
+          ];
+          for (const q9 of E) {
+            const A = q9.map(([u, v]) => P(xa + l * u, ya + h * v, 0.009)),
+              R = [];
+            for (const t9 of [
+              [0, 1, 2],
+              [0, 2, 3],
+            ])
+              for (const o of [t9, [t9[0], t9[2], t9[1]]]) for (const i of o) R.push(A[i].x, A[i].y, A[i].z);
+            nappeDe(G, 'hv', R);
+          }
+        }
+        if (fl == 10) {
+          const T9 = ['dark', 'wood', 'leather', 'raw'];
+          for (let i = 0; i < 11; i++) {
+            const cx = xa + l * ((i * 0.381 + 0.08) % 0.94),
+              cy = ya + h * (0.14 + ((i * 0.617) % 0.74)),
+              R9 = h * (0.16 + 0.07 * (i % 3)),
+              R = [];
+            for (let j = 0; j < 9; j++) {
+              const p9 = (k) => {
+                  const a = (k * PI * 2) / 9,
+                    q9 = R9 * (0.78 + 0.34 * Math.sin(k * 2.3 + i));
+                  return P(cx + Math.cos(a) * q9 * 1.7, Math.min(yb, Math.max(ya, cy + Math.sin(a) * q9)), 0.006 + i * 0.0003);
+                },
+                A = P(cx, cy, 0.006 + i * 0.0003),
+                B9 = p9(j),
+                D = p9((j + 1) % 9);
+              for (const v of z > 0 ? [A, B9, D] : [A, D, B9]) R.push(v.x, v.y, v.z);
+            }
+            nappeDe(G, T9[i % 4], R);
+          }
+        }
+      }
+    }
+
     if (p && CHOC[ty]) {
       const y0 = CHOC[ty][0] * vs + (K.leve(B) || 0),
         W = Math.min(CHOC[ty][1] * vs, q.hw * 1.02),
@@ -721,5 +1518,5 @@ const Carrosserie = (K) => {
       }
     }
   }
-  return { jante, siege, retro, pose, CAPOT, CHOC };
+  return { jante, siege, retro, volant, calandre, abri, halo, moustache, pose, CAPOT, CHOC };
 };

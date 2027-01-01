@@ -2418,6 +2418,12 @@ const Sim = (() => {
     d5: [0, 8, 1],
     d6: [0, 14, 1],
     d7: [0, 9, 1],
+    n1: [0, 9, 1],
+    n2: [0, 9, 1],
+    n3: [0, 10, 1],
+    n4: [0, 8, 1],
+    n5: [0, 7, 1],
+    n6: [0, 8, 1],
     ws: [0, 7, 1],
   };
   /* matières et pièces : les valeurs de départ sont neutres, un ancien véhicule garde son comportement */
@@ -3176,9 +3182,23 @@ const Sim = (() => {
   /* chaque pièce de carrosserie se choisit à part. 0 : comme le modèle ; 1 à 5 : la pièce d'un des cinq modèles ; ensuite, les dessins du studio.
      un dessin : [nom, texte, kilos en part du véhicule, prise au vent, attrait]. Le cache moteur ajoute le refroidissement et l'usure de la bougie */
   /* les pièces sans modèle : 0 est celle d'origine, puis viennent directement les dessins du studio */
-  const SM = new Set(['pm', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']),
+  const SM = new Set(['pm', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6']),
     sansM = (k) => SM.has(k),
-    NV = { d1: 'Capot', d2: 'Pare-chocs', d3: 'Rétroviseurs', d4: 'Vitres', d5: 'Toit', d6: 'Jantes', d7: 'Siège' };
+    NV = {
+      d1: 'Capot',
+      d2: 'Pare-chocs',
+      d3: 'Rétroviseurs',
+      d4: 'Vitres',
+      d5: 'Toit',
+      d6: 'Jantes',
+      d7: 'Siège',
+      n1: 'Volant',
+      n2: 'Calandre',
+      n3: 'Flancs',
+      n4: 'Abri',
+      n5: 'Halo',
+      n6: 'Aileron avant',
+    };
   const PIE = {
       pt: 'Tête',
       pr: 'Réservoir',
@@ -3208,11 +3228,11 @@ const Sim = (() => {
       bus: ['pt', 'pf', 'pa', 'pb', ...D5.slice(1)],
       camp: ['pt', 'pf', 'pa', 'pb', ...D5],
       semi: ['pt', 'pf', 'pa', ...D5.slice(1)],
-      quad: ['pa', 'pb', 'ps', 'pm', 'd1', 'd2', 'd6'],
-      bug: ['pa', 'pb', 'pm', 'd1', 'd2', 'd7', 'd6'],
-      mono: ['pm', 'd1', 'd3', 'd6'],
-      tond: ['pa', 'pb', 'd1', 'd2', 'd7', 'd6'],
-      trac: ['pa', 'pb', 'd1', 'd2', 'd7', 'd6'],
+      quad: ['pa', 'pb', 'ps', 'pm', 'd1', 'd2', 'd6', 'n2', 'n3'],
+      bug: ['pa', 'pb', 'pm', 'd1', 'd2', 'n3', 'd7', 'n1', 'd6'],
+      mono: ['pm', 'd1', 'd3', 'd6', 'n1', 'n3', 'n5', 'n6'],
+      tond: ['pa', 'pb', 'n2', 'd1', 'd2', 'n3', 'n4', 'd7', 'n1', 'd6'],
+      trac: ['pa', 'pb', 'n2', 'd1', 'd2', 'n3', 'n4', 'd7', 'n1', 'd6'],
     },
     /* où ces dessins se posent : a l'avant, b l'arrière */ WAX = {
       auto: 'ab',
@@ -3462,6 +3482,70 @@ const Sim = (() => {
         ['Course', 'Des flancs hauts et un harnais rouge.', 0.001, 0.996, 0.02],
         ['Fauteuil', 'Un vrai fauteuil de salon, capitonné. Il pèse son poids.', 0.008, 1.008, 0.026],
       ],
+      n1: [
+        ['Trois branches alu', 'Des branches percées, une jante gainée de cuir.', -0.0005, 1, 0.012],
+        ['Bois', 'Un cercle de noyer et ses rivets. Il glisse un peu sous les gants.', 0.0003, 1, 0.016],
+        ['Méplat', 'Coupé en bas : les genoux passent.', -0.0004, 1, 0.012],
+        ['Papillon', 'Deux poignées et des boutons. On ne croise plus les bras.', -0.0008, 1, 0.018],
+        ['Grand cercle', 'Large et fin, à quatre branches. Du bras de levier, peu de place.', 0.0006, 1, 0.01],
+        ['Autobus', 'Énorme et presque à plat. Doux à tourner, long à tourner.', 0.0016, 1.001, 0.01],
+        ['Chaîne soudée', 'Un vrai tour de chaîne, maillon après maillon. Lourd, et on ne voit que lui.', 0.003, 1, 0.022],
+        ['Manche', "Un manche à balai, comme dans un avion. Il faut s'y faire.", -0.0006, 1, 0.018],
+        ['Écran', 'Un écran au milieu, des voyants au-dessus. Le soleil gêne.', 0.0004, 1, 0.02],
+      ],
+      n2: [
+        ['Barreaux', 'Sept barreaux de chrome debout.', 0.002, 1.004, 0.012],
+        ["Nid d'abeille", 'Des trous à six côtés, dans du noir.', -0.001, 1.002, 0.012, 1.01],
+        ['Grillage', 'Un treillis de fil soudé. Il respire mieux que tous les autres, et il prend les feuilles.', -0.002, 1.012, 0.008, 1.05],
+        ['Fer à cheval', 'Un arc de chrome autour du radiateur.', 0.002, 1.002, 0.018],
+        ['Volets', "Des lames qui se ferment. Moins de vent, moins d'air au radiateur.", 0.001, 0.986, 0.012, 0.965],
+        ['Mâchoire', 'Des dents de chrome, en haut et en bas.', 0.003, 1.006, 0.02],
+        ['Ronde', 'Un seul trou rond et une hélice derrière.', 0.001, 1.008, 0.018, 1.03],
+        ['Planches', 'Quatre lattes de bois et deux ferrures.', 0.002, 1.004, 0.016, 0.98],
+        ['Bandeau lumineux', 'Une plaque lisse barrée de lumière.', 0.0005, 0.994, 0.02, 0.97],
+      ],
+      n3: [
+        ['Bande large', 'Une bande blanche sur toute la longueur.', 0.0003, 1, 0.01],
+        ['Numéro', 'Un rond blanc et un gros numéro de course.', 0.0003, 1, 0.012],
+        ['Damier', 'Une bande à carreaux.', 0.0004, 1, 0.015],
+        ['Flammes', "Des langues de feu qui partent de l'avant.", 0.0004, 1, 0.02],
+        ['Ouïes', "Cinq fentes. L'air chaud sort par là.", -0.0006, 1.004, 0.012, 1.025],
+        ['Lattes de bois', 'Trois lattes vernies, vissées dans la tôle.', 0.004, 1.003, 0.017],
+        ['Tôle larmée', "Une plaque d'alu à relief, rivetée. Elle encaisse les coups.", 0.005, 1.002, 0.01],
+        ['Jonc chromé', 'Une seule baguette, droite et brillante.', 0.0008, 1, 0.01],
+        ['Éclairs', 'Un éclair jaune de chaque côté.', 0.0002, 1, 0.016],
+        ['Camouflage', "Des taches au pinceau. On te voit moins, c'est le but.", 0.0005, 1, 0.012],
+      ],
+      n4: [
+        ['Parasol', "Un vrai parasol, planté derrière le siège. L'ombre, et une voile en plein vent.", 0.006, 1.06, 0.02],
+        ['Arceau simple', 'Un gros tube derrière la tête.', 0.01, 1.01, 0.008],
+        ['Quatre poteaux', 'Quatre tubes et un toit de tôle plat.', 0.024, 1.045, 0.014],
+        ['Toile tendue', 'Une bâche sur deux arceaux, à rayures.', 0.009, 1.05, 0.018],
+        ['Bardeaux', 'Un petit toit de maison, en bois, à deux pentes. Lourd, et imbattable sous la pluie.', 0.032, 1.07, 0.03],
+        ['Bulle', 'Une demi-bulle transparente devant le pilote.', 0.008, 0.985, 0.02],
+        ['Panneau solaire', 'Un toit de cellules bleues. Il ne recharge que le voyant.', 0.02, 1.04, 0.022],
+        ['Cage', 'Six tubes et un filet de chaque côté.', 0.026, 1.03, 0.02],
+      ],
+      n5: [
+        ['Halo', 'Un arc de titane au-dessus de la tête, et un pied devant les yeux.', 0.011, 1.008, 0.014],
+        ['Arceau double', 'Deux bosses derrière le casque.', 0.008, 1.004, 0.012],
+        ['Dérive', "Une lame dans l'axe, du casque à l'aileron. Plus droit en ligne, plus lourd à tourner.", 0.004, 0.992, 0.016],
+        ['Boîte à air', 'Une grande bouche au-dessus du pilote. Le moteur mange mieux, le vent la voit.', 0.006, 1.012, 0.018, 1.05],
+        ['Verrière', "Une bulle complète, comme un avion. L'air glisse, et il fait quarante degrés dessous.", 0.009, 0.965, 0.024, 0.985],
+        ['Écran plat', 'Une vitre droite et épaisse, sur un cadre.', 0.01, 1.014, 0.01],
+        ['Appui-tête fuselé', 'Une goutte peinte qui prolonge le casque.', 0.003, 0.984, 0.015],
+      ],
+      /* poids, vent, attrait, puis appui : la dernière valeur est de la tenue en virage */
+      n6: [
+        ['Une lame', "Une seule aile basse. Un peu d'appui, peu de vent.", 0.003, 1.014, 0.01, 1, 1, 0.02],
+        ['Deux étages', 'Deux ailes superposées. Ça colle au virage, et ça freine en ligne droite.', 0.005, 1.03, 0.014, 1, 1, 0.042],
+        ['Trois étages', "Trois volets et des dérives. L'appui maximum, la pointe s'en va.", 0.008, 1.05, 0.02, 1, 1, 0.066],
+        ['Cuillère', 'Creuse au milieu, comme une cuillère à glace.', 0.004, 1.02, 0.016, 1, 1, 0.03],
+        ['Museau pelle', 'Une large pelle, comme dans les années 70.', 0.007, 1.008, 0.018, 0.985, 1, 0.022],
+        ['Moustaches', 'Deux petites ailettes de chaque côté du nez.', 0.0015, 1.008, 0.012, 1, 1, 0.012],
+        ['Mouette', 'Une aile relevée au milieu, accrochée sous le nez.', 0.005, 1.024, 0.018, 1, 1, 0.038],
+        ['Pare-roues', 'Une large lame qui cache les roues avant au vent.', 0.009, 0.978, 0.014, 0.97, 1, 0.008],
+      ],
     },
   };
   const fam9 = (t) => (BT(t) == 'auto' || t == 'auto' ? 'v' : 'd'),
@@ -3505,6 +3589,7 @@ const Sim = (() => {
       a = 0,
       h = 1,
       b = 1,
+      g = 0,
       n = 0;
     for (const k of pieces(t)) {
       const v = s[k] | 0;
@@ -3517,6 +3602,7 @@ const Sim = (() => {
         a += q[4];
         h *= q[5] ?? 1;
         b *= q[6] ?? 1;
+        g += q[7] || 0;
       } else if (!sansM(k) && v < 6) {
         const u = (v < 2 ? {} : MOD.bs[v - 1][3]) || {},
           w = MOD.bs[s.bs | 0][3] || {},
@@ -3526,7 +3612,7 @@ const Sim = (() => {
         a += ((u.ch || 0) - (w.ch || 0)) * 0.16;
       }
     }
-    return n ? { m, c, a, h, b } : null;
+    return n ? { m, c, a, h, b, g } : null;
   };
   /* la place à bord : les clients la paient sur une voiture ou un autobus, presque pas sur une machine de course */
   const AI9 = {
@@ -3582,6 +3668,7 @@ const Sim = (() => {
       V = TYPES[T0],
       o9 = orne(T0, s);
     if (s.wi > 0 && s.ws) k.sw *= VOI[s.ws][6];
+    if (o9?.g) k.mu += o9.g;
     {
       const d = (s.hc ?? 5) - 5;
       if (d) {

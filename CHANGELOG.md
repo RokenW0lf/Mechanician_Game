@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.65 : Ton circuit, comme tu veux
+
+*1er janvier 2027*
+
+- Route : une page Circuit rien que pour ton circuit. Temps qu'il fait (naturel, sec, pluie, mouillé, neige), jour ou nuit, et nombre de tours, de 1 à 99 ou sans fin.
+- Circuit : du dénivelé. Plat, vallonné ou montagne d'un seul appui, ou point par point, de 3 m en 3 m. Le profil se dessine sous le plan.
+- Circuit : sept tailles, du mini de 700 m au démesuré de 6 km. Une taille payée reste à toi, même si tu reviens en arrière.
+- Tondeuse, tracteur, buggy, monoplace : neuf volants et dix décors de flancs. Le quad a aussi les décors.
+- Tondeuse, tracteur et quad : neuf calandres. Tondeuse et tracteur : huit abris, du parasol au panneau solaire.
+- Monoplace : huit ailerons avant, qui changent vraiment l'appui, et sept protections autour du casque. Quad : les guidons de moto.
+
 ## 1.64 : Des pneus ronds et un grand studio
 
 *1er janvier 2027*

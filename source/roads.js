@@ -717,7 +717,7 @@ const Roads = (() => {
     const kk = JSON.stringify([P, K9, te]);
     if (kk == CK0) return trace('pistec');
     CK0 = kk;
-    PTS.pistec = { k: K9, w: 5.5 + Math.min(1.5, (K9 - 1) * 0.8), te, P: [...CIR0, ...P].map(([x, z]) => [x, z, 2]) };
+    PTS.pistec = { k: K9, w: 5.5 + Math.min(1.5, (K9 - 1) * 0.8), te, P: [...CIR0, ...P].map(([x, z, h = 0]) => [x, z, 2 + h / (K9 * 1.04)]) };
     delete TRC.pistec;
     const o = cache.pistec;
     delete cache.pistec;
@@ -1157,11 +1157,13 @@ const Roads = (() => {
       const far = cl(dm, 26, 170);
       return [y / w + far * (nz(x * 0.3, z * 0.3) - 0.4) * (TH.h || 52) - 1.75 * (1 - cl(dm, ed, ed + 17)), dm];
     };
+    /* un très grand circuit a besoin d'un sol plus fin */
+    const NG = Math.round(Math.min(190, Math.max(112, Math.max(SX, SZ) / 11)));
     let GY;
     const C = (TH.c || [0x7f8d45, 0xc0a650, 0x64813f, 0xcdb465, 0x74873f, 0x8f7a4a]).map((c) => new THREE.Color(c)),
       fid = (x, z) => Math.abs(Math.floor((x + z * 0.3) / 92) * 3 + Math.floor((z - x * 0.2) / 78) * 2) % 6;
     {
-      const n = 112,
+      const n = NG,
         g = new THREE.PlaneGeometry(SX, SZ, n, n).rotateX(-H);
       g.translate(cx, 0, cz);
       const p = g.attributes.position,
@@ -1186,7 +1188,7 @@ const Roads = (() => {
       scene.add(m);
     }
     const sol = (x, z) => {
-        const n = 112,
+        const n = NG,
           u = Math.min(n - 0.001, Math.max(0, ((x - cx + SX / 2) / SX) * n)),
           v = Math.min(n - 0.001, Math.max(0, ((z - cz + SZ / 2) / SZ) * n)),
           i = u | 0,
