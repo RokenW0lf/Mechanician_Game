@@ -6064,7 +6064,7 @@
     capC = () => 2 + (tec('fich') ? 1 : 0) + PAL.filter((r) => S.rep >= r).length,
     capR = () => 1 + (tec('fich') ? 1 : 0) + (S.rep >= 15) + (S.rep >= 50),
     qC = (t) => S.board.filter((k) => CL(k)?.ty == t).length;
-  const gapC = () => (S.board.length ? rand(28, 52) * (S.board.length < 2 ? 0.5 : 1) * (1 - Math.min(0.35, S.rep * 0.004)) : 7);
+  const gapC = () => (S.board.length ? rand(45, 85) * (S.board.length < 2 ? 0.5 : 1) * (1 - Math.min(0.35, S.rep * 0.004)) : 7);
   /* celui qui part laisse sa place : jamais un habitué du village, jamais quelqu'un qui veut ce que tu prépares */
   const lasse = () => S.board.filter((k) => S.cg[k] && CL(k)?.ty != S.ty).sort((a, b) => (S.ba?.[a] || 0) - (S.ba?.[b] || 0))[0];
   const want = () => {
