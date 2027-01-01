@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.71 : Des conseils qui tiennent debout
+
+*1er janvier 2027*
+
+- Valise : la proposition la plus efficace est en premier, et elle te dit quand la vraie cause est le cliquetis. Chaque idée est essayée seule : n'en pose qu'une, puis refais le test.
+- Consommation : un moteur qui cliquette ou qui surchauffe gaspille maintenant son carburant. Avant, le soigner semblait le faire boire plus.
+- Refroidissement à eau : les ailettes du cylindre (rondes, en soleil) n'y changent presque plus rien. C'est le radiateur qui travaille.
+
 ## 1.70 : La valise dit quelle pièce changer
 
 *1er janvier 2027*

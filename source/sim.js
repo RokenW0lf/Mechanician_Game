@@ -3872,6 +3872,8 @@ const Sim = (() => {
           (V.hl || 1) *
           (E.ht || 1) *
           X.ht *
+          /* avec un radiateur, c'est l'eau qui emporte la chaleur : les ailettes du cylindre ne comptent presque plus */
+          (s.ro && (s.kc == 1 || s.kc == 2) ? MOD.kc[s.kc][3].ht ** -0.8 : 1) *
           (1 + (s.il || 0) * 0.009) *
           [1, 1, 0.9, 0.86, 0.84, 0.66][s.dt | 0] *
           (s.mb === 0 ? 0.84 : s.mb === 2 ? 1.1 : 1) *
@@ -4200,7 +4202,9 @@ const Sim = (() => {
     e.sp += (bo - e.sp) * Math.min(1, dt * (bo > e.sp ? BKB[s.kb | 0][3] : 5));
     let q0 = dead ? 0 : torque(s, w, e.rpm, e.sp) * th;
     if (e.T < 95) q0 *= 1 - (k.X.cold * (s.al ? 0.08 : [0.2, 0.2, 0.36, 0.3, 0.1][s.ca]) * (95 - e.T)) / 75;
-    if (e.T > 215) q0 *= clamp(1 - (e.T - 215) / 90, 0.35, 1);
+    /* la force perdue par la chaleur et le cliquetis a quand même été payée en carburant */
+    let perte = 1;
+    if (e.T > 215) q0 *= perte = clamp(1 - (e.T - 215) / 90, 0.35, 1);
     if (s.ro) q0 *= 1 - ((s.vw ?? 5) - 5) * 0.003;
     const kn =
       s.c * (1 + 0.24 * [1, 0.6, 0.45][s.kr | 0] * e.sp) * (1 + (e.T - 140) / 420) * th * (1.08 - (0.16 * e.rpm) / s.r) * (1 + 0.02 * (s.av - 5)) -
@@ -4214,6 +4218,7 @@ const Sim = (() => {
     }
     e.knock = dead || s.ca == 1 ? 0 : clamp((kn + (nz ? 0.7 : 0) - 9.2) / 1.2, 0, 1);
     q0 *= 1 - 0.18 * e.knock;
+    perte *= 1 - 0.18 * e.knock;
     if (e.cut > 0.02) q0 *= 0.1;
     if (s.jp > 0.05) q0 *= 1 - (s.jp - 0.05) * 2.4;
     let F = (q0 * rat * k.eff) / k.R;
@@ -4308,7 +4313,7 @@ const Sim = (() => {
       e.Tb + (((bk * v) / (m * (1.1 + s.z * 0.32))) * 0.7 - (e.Tb - 20) * (0.012 + v * 0.0011) * (s.zm == 1 ? 1.75 : 1) * k.X.bc) * dt,
     );
     e.fuel +=
-      ((((P * k.K) / (0.17 + 0.012 * s.c)) * (1 + 0.1 * e.sp) + (0.12 * k.K ** 0.5 * e.rpm) / 2000) *
+      ((((P * k.K) / perte / (0.17 + 0.012 * s.c)) * (1 + 0.1 * e.sp) + (0.12 * k.K ** 0.5 * e.rpm) / 2000) *
         [1, 0.6, 1.36, 1.24, 0.92 * (1 + ((s.hr ?? 5) - 5) * 0.03) * [1, 0.96, 0.9][s.hj | 0] * ((s.hb ?? 1) == 3 ? 1.14 : 1)][s.ca] *
         [1, 1.5, 1.34, 0.8, 0.92, 0.96][s.dt] *
         k.X.co *

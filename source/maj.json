@@ -1,5 +1,15 @@
 [
  {
+  "v": "1.71",
+  "d": "1er janvier 2027",
+  "t": "Des conseils qui tiennent debout",
+  "n": [
+   "Valise : la proposition la plus efficace est en premier, et elle te dit quand la vraie cause est le cliquetis. Chaque idée est essayée seule : n'en pose qu'une, puis refais le test.",
+   "Consommation : un moteur qui cliquette ou qui surchauffe gaspille maintenant son carburant. Avant, le soigner semblait le faire boire plus.",
+   "Refroidissement à eau : les ailettes du cylindre (rondes, en soleil) n'y changent presque plus rien. C'est le radiateur qui travaille."
+  ]
+ },
+ {
   "v": "1.70",
   "d": "1er janvier 2027",
   "t": "La valise dit quelle pièce changer",
