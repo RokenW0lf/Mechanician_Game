@@ -1,5 +1,14 @@
 # Nouveautés
 
+## 1.68 : De vraies têtes de sport
+
+*1er janvier 2027*
+
+- Deux-roues, Carrosserie, Dessin de la tête : cinq nouvelles têtes de sport. Superbike, Endurance, Grand Prix, Roadster et Rapace.
+- Chacune a sa vraie forme : arêtes vives, optiques taillées dans la coque, une bulle, et des ailerons pour le Rapace.
+- Nez pointu : entièrement redessiné. Il ressemblait à un obus.
+- Les têtes de sport rejoignent maintenant le carénage, sans trou entre les deux.
+
 ## 1.67 : Les clients reprennent leur rythme
 
 *1er janvier 2027*

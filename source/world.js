@@ -12735,8 +12735,405 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     });
   }
   /* la tête : x, y le centre du phare d'origine, q sa taille */
+  /* ---------- têtes de sport ----------
+     une vraie tête de fourche : cinq coupes, de la bulle au museau, tendues en une seule peau. Les optiques, les prises d'air
+     et les filets sont découpés dans cette peau, donc ils suivent toujours sa forme */
+  const SPO = {
+    6: { n: 1, b: 1, w: 0.92, f: 'fente' },
+    11: { n: 1, b: 1.05, w: 1, f: 'large', air: 1 },
+    12: { n: 0.62, b: 1.1, w: 1.06, f: 'ronds' },
+    13: { n: 0.9, b: 1.32, w: 1.02, f: 'rien', air: 2 },
+    14: { n: 0.66, b: 0, w: 0.8, f: 'deux', p: 0.72 },
+    15: { n: 1.16, b: 0.9, w: 0.98, f: 'led', ail: 1 },
+  };
+  function sport9(B, C, x, y, k, q) {
+    const N = q.n,
+      W = q.w,
+      p = q.p || 1,
+      R = [
+        [-0.34, [-0.27, 0.285], [-0.1, 0.305], [0.05, 0.28], [0.16, 0.2], [0.21, 0.14]],
+        [-0.1, [-0.3, 0.17], [-0.14, 0.27], [0.03, 0.285], [0.165, 0.165], [0.23, 0.095]],
+        [0.1, [-0.285, 0.08], [-0.18, 0.2], [-0.045, 0.255], [0.09, 0.125], [0.15, 0.055]],
+        [0.1 + 0.2 * N, [-0.24, 0.035], [-0.185, 0.1], [-0.11, 0.165], [-0.015, 0.085], [0.025, 0.032]],
+        [0.1 + 0.34 * N, [-0.19, 0.012], [-0.165, 0.032], [-0.14, 0.04], [-0.11, 0.03], [-0.1, 0.012]],
+      ];
+    if (q.f == 'ronds') {
+      R[3] = [0.22, [-0.24, 0.13], [-0.14, 0.215], [-0.01, 0.215], [0.09, 0.16], [0.125, 0.07]];
+      R[4] = [0.31, [-0.19, 0.12], [-0.12, 0.185], [-0.03, 0.19], [0.035, 0.15], [0.05, 0.06]];
+    }
+    if (q.f == 'deux') {
+      R[3] = [0.24, [-0.22, 0.075], [-0.15, 0.15], [-0.03, 0.165], [0.06, 0.12], [0.1, 0.05]];
+      R[4] = [0.34, [-0.17, 0.02], [-0.13, 0.055], [-0.08, 0.065], [-0.02, 0.045], [0.0, 0.016]];
+    }
+    const cr = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))),
+      li = (L, t) => {
+        const i = Math.min(3, Math.max(0, Math.floor(t))),
+          g = (j) => (j < 0 ? 2 * L[0] - L[1] : j > 4 ? 2 * L[4] - L[3] : L[j]);
+        return cr(g(i - 1), g(i), g(i + 1), g(i + 2), t - i);
+      },
+      ld = (L, t) => {
+        const i = Math.min(3, Math.max(0, Math.floor(t)));
+        return L[i] + (L[i + 1] - L[i]) * (t - i);
+      },
+      S = (u, v) => [
+        li(
+          R.map((r) => r[0]),
+          u,
+        ) * p,
+        li(
+          R.map((r) =>
+            ld(
+              [1, 2, 3, 4, 5].map((j) => r[j][0]),
+              v,
+            ),
+          ),
+          u,
+        ) *
+          p +
+          (1 - p) * 0.06,
+        Math.max(
+          0.004,
+          li(
+            R.map((r) =>
+              (q.f == 'ronds' ? li : ld)(
+                [1, 2, 3, 4, 5].map((j) => r[j][1]),
+                v,
+              ),
+            ),
+            u,
+          ),
+        ) *
+          W *
+          p,
+      ],
+      /* le point de la peau, décollé de e vers l'extérieur */
+      Q = (u, v, e = 0) => {
+        const a = S(u, v);
+        if (!e) return a;
+        const h = 0.04,
+          b = S(Math.min(4, u + h), v),
+          b0 = S(Math.max(0, u - h), v),
+          c = S(u, Math.min(4, v + h)),
+          c0 = S(u, Math.max(0, v - h)),
+          U = V(b[0] - b0[0], b[1] - b0[1], b[2] - b0[2]),
+          Vv = V(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2]),
+          n = U.cross(Vv).normalize();
+        if (n.z < 0) n.negate();
+        return [a[0] + n.x * e, a[1] + n.y * e, a[2] + n.z * e];
+      },
+      poser = (m, P, lisse) => {
+        const o = new THREE.BufferGeometry();
+        o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+        o.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+        if (lisse) smooth(o);
+        else o.computeVertexNormals();
+        put(B, m, o);
+      },
+      M = (a, z) => [x + a[0] * k, y + a[1] * k, z * a[2] * k],
+      /* un morceau de peau entre quatre coins (u, v) : le même sert à la coque et aux optiques */
+      peau = (m, A, e = 0, nu = 4, nv = 3, dos = 0) => {
+        for (const z of [-1, 1]) {
+          const P = [],
+            pt = (i, j) => {
+              const a = i / nu,
+                b = j / nv,
+                f = (w) => (A[0][w] * (1 - a) + A[1][w] * a) * (1 - b) + (A[3][w] * (1 - a) + A[2][w] * a) * b;
+              return M(Q(f(0), f(1), e), z);
+            };
+          for (let i = 0; i < nu; i++)
+            for (let j = 0; j < nv; j++) {
+              const a = pt(i, j),
+                b = pt(i + 1, j),
+                c = pt(i + 1, j + 1),
+                d = pt(i, j + 1);
+              for (const t of z > 0 != !!dos ? [a, b, c, a, c, d] : [a, c, b, a, d, c]) P.push(...t);
+            }
+          poser(m, P, nu > 8);
+        }
+      },
+      tout = [
+        [0, 0],
+        [4, 0],
+        [4, 4],
+        [0, 4],
+      ],
+      fil = (m, L, r, e = 0.004) => {
+        for (const z of [-1, 1])
+          pipe(
+            B,
+            m,
+            L.map(([u, v]) => V(...M(Q(u, v, e), z))),
+            r * k,
+          );
+      };
+    /* chaque pan est lissé dans sa longueur, et les quatre arêtes restent vives */
+    if (q.f == 'ronds') peau(C, tout, 0, 20, 14);
+    else
+      for (let i = 0; i < 4; i++)
+        peau(
+          C,
+          [
+            [0, i],
+            [4, i],
+            [4, i + 1],
+            [0, i + 1],
+          ],
+          0,
+          20,
+          1,
+        );
+    /* le bout du nez est fermé */
+    {
+      const P = [],
+        L = Array.from({ length: 9 }, (_, i) => S(4, i / 2)),
+        c = [L[4][0] + (q.f == 'ronds' ? 0.004 : 0.012) * p, (L[0][1] + L[8][1]) / 2, 0];
+      const T8 = [...L.map((a) => M(a, 1)), ...[...L].reverse().map((a) => M(a, -1))];
+      for (let i = 0; i < T8.length; i++) P.push(...M(c, 1), ...T8[(i + 1) % T8.length], ...T8[i]);
+      poser(q.f == 'ronds' ? 'dark' : C, P, 0);
+    }
+    peau('dark', tout, -0.008, 12, 8, 1);
+    /* le dessus entre les deux flancs, et le dessous du museau */
+    for (const [v, m, u0, h] of [
+      [4, C, 0.9, 0.012],
+      [0, 'dark', 1.7, -0.004],
+    ]) {
+      const P = [];
+      for (let i = 0; i < 12; i++)
+        for (let j = 0; j < 6; j++) {
+          const g = (a, b) => {
+              const u = u0 + ((4 - u0) * (i + a)) / 12,
+                w = -1 + (2 * (j + b)) / 6,
+                o = S(u, v);
+              return [x + o[0] * k, y + (o[1] + h * (1 - w * w) * (1 - ((u - u0) / (4 - u0)) ** 6)) * k, w * o[2] * k];
+            },
+            [a, b, c, d] = [g(0, 0), g(1, 0), g(1, 1), g(0, 1)];
+          for (const t of v ? [a, c, b, a, d, c] : [a, b, c, a, c, d]) P.push(...t);
+        }
+      poser(m, P, 1);
+    }
+    fil(
+      C,
+      Array.from({ length: 13 }, (_, i) => [0, i / 3]),
+      0.008,
+      0,
+    );
+    fil(
+      'dark',
+      Array.from({ length: 9 }, (_, i) => [i / 2, 0]),
+      0.007,
+      0,
+    );
+    /* les optiques */
+    const oeil = (A, bord = 0.16) => {
+      const cu = (A[0][0] + A[1][0] + A[2][0] + A[3][0]) / 4,
+        cv = (A[0][1] + A[1][1] + A[2][1] + A[3][1]) / 4;
+      peau(
+        'dark',
+        A.map(([u, v]) => [Math.min(3.95, cu + (u - cu) * (1 + bord)), cv + (v - cv) * (1 + bord * 2)]),
+        0.006,
+        8,
+        10,
+      );
+      peau('glass', A, 0.011, 8, 10);
+    };
+    if (q.f == 'fente') {
+      oeil([
+        [1.9, 1.85],
+        [3.7, 1.35],
+        [3.55, 1.95],
+        [1.6, 2.6],
+      ]);
+      fil(
+        'led',
+        [
+          [1.5, 2.78],
+          [2.5, 2.42],
+          [3.62, 2.06],
+        ],
+        0.006,
+        0.012,
+      );
+    }
+    if (q.f == 'large') {
+      oeil([
+        [2.1, 1.35],
+        [3.55, 1.15],
+        [3.5, 2.1],
+        [1.6, 2.75],
+      ]);
+      fil(
+        'led',
+        [
+          [1.5, 2.95],
+          [2.5, 2.6],
+          [3.62, 2.2],
+          [3.68, 1.1],
+        ],
+        0.007,
+        0.014,
+      );
+      /* la bouche, entre les deux yeux */
+      peau(
+        'dark',
+        [
+          [2.5, 0.25],
+          [3.9, 0.2],
+          [3.9, 0.95],
+          [2.7, 0.85],
+        ],
+        0.006,
+        5,
+        2,
+      );
+    }
+    if (q.f == 'ronds') {
+      for (const z of [-1, 1]) {
+        const c = [x + 0.318 * k, y - 0.07 * k, z * 0.092 * W * k];
+        cyl(B, 'chrome', 0.086 * k, 0.03 * k, T(c[0], c[1], c[2], 0, 0, H), 0.086 * k, 30);
+        cyl(B, 'glass', 0.075 * k, 0.04 * k, T(c[0] + 0.004 * k, c[1], c[2], 0, 0, H), 0.075 * k, 30);
+      }
+    }
+    if (q.f == 'deux') {
+      oeil([
+        [2.1, 2.35],
+        [3.6, 2.0],
+        [3.6, 2.75],
+        [1.9, 3.25],
+      ]);
+      oeil([
+        [2.3, 1.25],
+        [3.55, 1.1],
+        [3.6, 1.65],
+        [2.2, 1.85],
+      ]);
+      /* une petite casquette fumée à la place de la bulle */
+      bulle(B, T(x - 0.02 * k, y + 0.2 * k, 0, 0, 0, 0.85), 0.26 * k, 0.15 * k, 0.06 * k, 0.7, 'glassd');
+    }
+    if (q.f == 'led') {
+      peau(
+        'frmc',
+        [
+          [1.2, 0.05],
+          [3.9, 0.05],
+          [3.9, 1.5],
+          [1.5, 1.25],
+        ],
+        0.007,
+        8,
+        10,
+      );
+      oeil(
+        [
+          [1.5, 2.5],
+          [3.5, 1.75],
+          [3.55, 2.1],
+          [1.35, 2.95],
+        ],
+        0.1,
+      );
+      fil(
+        'led',
+        [
+          [1.35, 2.3],
+          [2.3, 1.95],
+          [3.4, 1.55],
+          [2.6, 1.15],
+          [1.9, 1.0],
+        ],
+        0.008,
+        0.012,
+      );
+    }
+    if (q.f == 'rien') {
+      /* une machine de course n'a pas de phares : un fond blanc pour le numéro */
+      peau(
+        'white',
+        [
+          [1.6, 1.6],
+          [3.3, 1.35],
+          [3.45, 2.9],
+          [1.5, 3.6],
+        ],
+        0.008,
+        8,
+        14,
+      );
+      const P = [];
+      for (let i = 0; i < 6; i++)
+        for (let j = 0; j < 6; j++) {
+          const g = (a, b) => {
+              const u = 2 + (1.6 * (i + a)) / 6,
+                w = -1 + (2 * (j + b)) / 6,
+                o = S(u, 4);
+              return [x + o[0] * k, y + (o[1] + 0.006 + 0.012 * (1 - w * w)) * k, w * o[2] * k];
+            },
+            [a, b, c, d] = [g(0, 0), g(1, 0), g(1, 1), g(0, 1)];
+          P.push(...a, ...c, ...b, ...a, ...d, ...c);
+        }
+      poser('white', P, 1);
+    }
+    /* les prises d'air forcées */
+    if (q.air > 1)
+      for (const z of [-1, 1]) {
+        const c = M(Q(3.1, 0.6, 0.002), z);
+        ball(B, 'dark', c[0], c[1], c[2], (q.air > 1 ? 0.06 : 0.035) * k, (q.air > 1 ? 0.038 : 0.026) * k, (q.air > 1 ? 0.03 : 0.018) * k);
+      }
+    /* les ailerons : deux lames et une joue de chaque côté */
+    if (q.ail)
+      for (const z of [-1, 1]) {
+        const a = M(Q(1.3, 1.6, 0), z),
+          b = M(Q(1.5, 0.55, 0), z);
+        for (const c of [a, b]) box(B, 'frmc', 0.13 * k, 0.012 * k, 0.12 * k, T(c[0], c[1], c[2] + z * 0.05 * k, z * 0.16, 0, 0.14), 0.005);
+        box(
+          B,
+          C,
+          0.15 * k,
+          Math.abs(a[1] - b[1]) + 0.05 * k,
+          0.012 * k,
+          T((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(Math.abs(a[2]), Math.abs(b[2])) * z + z * 0.105 * k, 0, 0, 0.1),
+          0.004,
+        );
+      }
+    /* la bulle part du museau et couvre le tableau de bord */
+    if (q.b) {
+      const L = [
+          [0.15, 0.158, 0.088, 0.012],
+          [0.03, 0.235 + 0.03 * q.b, 0.15, 0.05],
+          [-0.12, 0.24 + 0.14 * q.b, 0.19, 0.13],
+          [-0.25, 0.25 + 0.2 * q.b, 0.17, 0.2],
+        ],
+        P = [],
+        g = (i, t) => {
+          const f = (w) => {
+            const u = Math.min(2.999, i),
+              n = Math.floor(u),
+              G = (j) => (j < 0 ? 2 * L[0][w] - L[1][w] : j > 3 ? 2 * L[3][w] - L[2][w] : L[j][w]);
+            return cr(G(n - 1), G(n), G(n + 1), G(n + 2), u - n);
+          };
+          return [x + (f(0) - 0.07 * t * t) * k, y + (f(1) - f(3) * Math.abs(t) ** 2.4) * k, f(2) * W * t * k];
+        };
+      for (let i = 0; i < 9; i++)
+        for (let j = 0; j < 12; j++) {
+          const h = (a, b) => g((i + a) / 3, -1 + (2 * (j + b)) / 12),
+            [a, b, c, d] = [h(0, 0), h(1, 0), h(1, 1), h(0, 1)];
+          P.push(...a, ...b, ...c, ...a, ...c, ...d);
+        }
+      poser('verre', P, 1);
+      pipe(
+        B,
+        'dark',
+        Array.from({ length: 13 }, (_, i) => V(...g(3, -1 + i / 6))),
+        0.006 * k,
+      );
+      box(B, 'dark', 0.05 * k, 0.1 * k, 0.2 * k, T(x - 0.16 * k, y + 0.17 * k, 0, 0, 0, -0.5), 0.012);
+    }
+  }
   function tete9(B, C, s, x, y, q, d) {
     neutre(() => {
+      if (SPO[d]) {
+        bar(B, 'dark', V(x - 0.24 * (q / 0.165), y, 0), V(x + 0.05 * (q / 0.165), y, 0), 0.03 * (q / 0.165));
+        return sport9(B, C, x, y, q / 0.165, SPO[d]);
+      }
       const k = q / 0.165,
         X = (v) => x + v * k,
         Y = (v) => y + v * k,
@@ -12826,24 +13223,6 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         lamp(0.1, -0.12, 0, 0.07 * k);
         feu(B, s, X(0.17), Y(-0.12), q * 0.4);
       }
-      if (d == 6) {
-        cq(
-          C,
-          [
-            [-0.28, -0.18, 0.24, 0.25, 0.08, 0.08],
-            [-0.04, -0.18, 0.16, 0.25, 0.08, 0.08],
-            [0.18, -0.12, 0.06, 0.17, 0.06, 0.06],
-            [0.34, -0.05, 0.0, 0.05, 0.02, 0.02],
-          ],
-          1,
-        );
-        for (const z of [-1, 1]) {
-          box(B, 'glass', 0.18 * k, 0.035 * k, 0.06 * k, T(X(0.12), Y(0.055), z * 0.13 * k, z * 0.3, z * 0.52, -0.42), 0.006 * k);
-          box(B, 'led', 0.16 * k, 0.008 * k, 0.05 * k, T(X(0.115), Y(0.082), z * 0.125 * k, z * 0.3, z * 0.52, -0.42), 0.002);
-        }
-        bulle(B, T(X(-0.08), Y(0.19), 0, 0, 0, 0.95), 0.36 * k, 0.24 * k, 0.1 * k, 0.5);
-      }
-      if (d == 6) for (const z of [-1, 1]) lamp(0.27, -0.035, z * 0.1, 0.045 * k);
       if (d == 7) {
         cyl(B, 'dark', 0.17 * k, 0.09 * k, T(X(-0.02), y, 0, 0, 0, H), 0.15 * k, 34);
         cyl(B, 'glassd', 0.15 * k, 0.02 * k, T(X(0.03), y, 0, 0, 0, H), 0.15 * k, 34);

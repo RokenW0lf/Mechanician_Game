@@ -1,6 +1,17 @@
 /* ce que contient chaque version, la plus récente d'abord */
 const MAJ = [
  {
+  "v": "1.68",
+  "d": "1er janvier 2027",
+  "t": "De vraies têtes de sport",
+  "n": [
+   "Deux-roues, Carrosserie, Dessin de la tête : cinq nouvelles têtes de sport. Superbike, Endurance, Grand Prix, Roadster et Rapace.",
+   "Chacune a sa vraie forme : arêtes vives, optiques taillées dans la coque, une bulle, et des ailerons pour le Rapace.",
+   "Nez pointu : entièrement redessiné. Il ressemblait à un obus.",
+   "Les têtes de sport rejoignent maintenant le carénage, sans trou entre les deux."
+  ]
+ },
+ {
   "v": "1.67",
   "d": "1er janvier 2027",
   "t": "Les clients reprennent leur rythme",

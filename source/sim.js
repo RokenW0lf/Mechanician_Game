@@ -2403,7 +2403,7 @@ const Sim = (() => {
     ...Object.fromEntries('xh0 xh1 xh2 xh3 xh4 xw0 xw1 xw2 xw3 xw4 xi'.split(' ').map((k) => [k, [0, 10, 1]])),
     gr: [0.1, 1, 0.05],
     th: [0.5, 1.8, 0.1],
-    pt: [0, 15, 1],
+    pt: [0, 20, 1],
     pr: [0, 15, 1],
     ps: [0, 15, 1],
     pf: [0, 15, 1],
@@ -3252,11 +3252,25 @@ const Sim = (() => {
         ['Deux phares', "Deux ronds côte à côte dans un cadre noir. L'air s'y accroche.", 0.005, 1.02, 0.012],
         ['Phare carré', 'Un carré de verre cerclé de lumière.', 0.003, 1.01, 0.01],
         ['Plaque de course', 'Une plaque blanche, un numéro à y peindre, un petit phare dessous.', 0.002, 1.0, 0.009],
-        ['Nez pointu', "Un museau de sport à deux yeux fendus. Il fend l'air.", 0.01, 0.955, 0.016],
+        ['Nez pointu', "Un museau de sport, deux yeux fendus et une bulle. Il fend l'air.", 0.01, 0.955, 0.016],
         ['Monocle', 'Un disque noir et un cercle de lumière.', 0.002, 1.0, 0.012],
         ['Grand tourisme', 'De larges ailes et une haute bulle. Confortable, mais elle prend le vent.', 0.018, 1.03, 0.02],
         ['Lanterne', 'Une lanterne de laiton, comme sur une calèche.', 0.005, 1.02, 0.013],
         ['Masque', 'Cinq lames empilées, un regard de robot.', 0.005, 0.99, 0.013],
+        ['Superbike', "Deux grandes optiques en amande, un trait de lumière et deux prises d'air. La tête des sportives.", 0.012, 0.95, 0.022],
+        ['Endurance', 'Un museau rond et large, deux gros phares. Faite pour rouler vingt-quatre heures, même de nuit.', 0.014, 0.965, 0.018],
+        ['Grand Prix', "Pas de phares : un fond blanc pour le numéro, une bulle haute et l'air qui s'engouffre. Pour la piste.", 0.008, 0.94, 0.02],
+        ['Roadster', "Une petite tête nerveuse, quatre yeux, et rien pour s'abriter du vent.", 0.004, 1.005, 0.016],
+        [
+          'Rapace',
+          'Un bec long et bas, des ailerons sur les joues. Ils plaquent la roue avant, et prennent un peu le vent.',
+          0.013,
+          0.968,
+          0.028,
+          1,
+          1,
+          0.012,
+        ],
       ],
       pr: [
         ["Goutte d'eau", 'Large devant, effilé vers la selle.', 0.002, 1, 0.01],
@@ -4573,12 +4587,12 @@ const Sim = (() => {
       k == 'da' &&
       i == 1 &&
       ty != 'trip' &&
-      ((s.y > 0 && !(s.pt > 5)) || (s.pt ? [4, 6, 13].includes(s.pt) : s.bs == 3)) &&
+      ((s.y > 0 && !(s.pt > 5)) || (s.pt ? [4, 6, 11, 13, 16, 17, 18, 20].includes(s.pt) : s.bs == 3)) &&
       ty != 'scoot' &&
       (TYPES[ty].b || ty) == 'moto'
     )
       return 'Le carénage a déjà sa bulle.';
-    if (k == 'da' && i == 2 && (s.pt ? [4, 6, 11, 13].includes(s.pt) : s.bs == 3) && (TYPES[ty].b || ty) == 'moto')
+    if (k == 'da' && i == 2 && (s.pt ? [4, 6, 11, 13, 16, 17, 18, 19, 20].includes(s.pt) : s.bs == 3) && (TYPES[ty].b || ty) == 'moto')
       return 'Le nez du carénage prend la place.';
     if (k == 'oc' && s.bs == 2 && (i == 1 || i == 2) && TYPES[ty].def.p) return "Le marchepied d'époque est déjà là.";
     if (k == 'oc' && i == 3 && s.bs) return 'Cette carrosserie a déjà ses propres ailes.';
