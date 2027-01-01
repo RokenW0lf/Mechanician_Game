@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.74 : La Maison de création
+
+*1er janvier 2027*
+
+- Un nouveau bâtiment de toute fin de partie, la Maison de création : 18 millions, et il faut déjà ton Siège social. Il ouvre deux ateliers, la moto sur mesure et la voiture sur mesure. En partie libre, tout est ouvert.
+- Voiture sur mesure : tu dessines la carrosserie en tirant des points sur la vraie voiture, et chaque angle se règle de rond à vif. Neuf silhouettes de départ, puis pare-chocs, calandre, phares, capot, vitres, toit, côtés, passages de roue, arrière, feux et finitions.
+- Moto sur mesure : réservoir, selle, arrière, tête, phares, bulle, carénage, sabot et garde-boue, avec huit silhouettes de départ. Ton moteur, ton cadre et tes roues restent les tiens.
+- Tout prend sa place : le moteur se met devant, au centre ou derrière. S'il touche la tôle, ou si la tête du pilote touche le toit, la voiture ne se fabrique pas.
+- Options spéciales à mettre au point toi-même : deux moteurs, phares escamotables, aileron mobile, fond aspirant, ailerons et roues carénées pour la moto. Chacune a son défaut.
+- Poids, prise au vent et appui restent inconnus pendant le dessin. Une fois la machine construite, tu la pèses et tu la passes en soufflerie.
+- Courses et clients pour ces machines : tes rivaux aussi alignent des carrosseries dessinées.
+
 ## 1.73 : Les rivaux répondent
 
 *1er janvier 2027*

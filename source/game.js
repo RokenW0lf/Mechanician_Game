@@ -33,8 +33,10 @@
       semi: 'Semi-remorque',
       sup: 'Supercar',
       mono: 'Monoplace',
+      crea: 'Voiture sur mesure',
+      crem: 'Moto sur mesure',
     };
-  const FEM = 'mob moto auto tond sup mono'.split(' '),
+  const FEM = 'mob moto auto tond sup mono crea crem'.split(' '),
     unT = (t) => (t == 'velo' ? 'un vélo à moteur' : (FEM.includes(t) ? 'une ' : 'un ') + TN[t].toLowerCase()),
     rk = (t) => TYB.indexOf(Sim.BT(t)),
     ouvert = (t) => (Sim.TYPES[t].b ? !!S.gen?.[t] || (!!S.libre && S.stage > 3 && tient(t)) : rk(t) < S.stage),
@@ -55,7 +57,11 @@
     semi: [4, 560000, 'cam', 'Un tracteur et sa remorque, treize tonnes de fret. Le plus gros chantier du garage, et le plus gros chèque.'],
     sup: [4, 240000, '', "Moteur au milieu, caisse basse, plus de deux cents. Peu d'acheteurs, très gros chèques."],
     mono: [4, 380000, 'sup', 'Un cigare, quatre roues, aucun compromis. Pour gagner, pas pour les courses au marché.'],
+    crem: [4, 2600000, '', 'Une moto dont tu dessines tout : réservoir, selle, tête, carénage. Le moteur et le cadre restent les tiens.'],
+    crea: [4, 6500000, 'sup', 'Une voiture que tu dessines point par point, du nez au becquet, avec un moteur où tu veux. Ou deux.'],
   };
+  /* les véhicules dont le joueur dessine la carrosserie */
+  const ATL = (ty) => ty == 'crea' || ty == 'crem';
   /* taille du garage : chaque genre demande une porte */
   const TAIL = { util: 1, trac: 1, cam: 2, bus: 2, camp: 2, semi: 2 },
     gat = () => S.gat || 0,
@@ -139,9 +145,11 @@
         ? 'Commence par ' + unT(g[2]) + '.'
         : S.stage < 4 && !S.libre && (S.cha | 0) < { bug: 1, trac: 2 }[t]
           ? "Il faut d'abord " + CHA[{ bug: 0, trac: 1 }[t]][0].toLowerCase() + ", dans S'agrandir."
-          : !tient(t)
-            ? 'Trop grand pour ton garage : il faut ' + AGR[TAIL[t]][0].toLowerCase() + '.'
-            : '';
+          : ATL(t) && !S.libre && !hasB('cre')
+            ? "Il faut d'abord la Maison de création, à construire sur tes terrains."
+            : !tient(t)
+              ? 'Trop grand pour ton garage : il faut ' + AGR[TAIL[t]][0].toLowerCase() + '.'
+              : '';
   };
   const genCards = () =>
     TYX.filter((t) => !ouvert(t) && GEN[t][0] <= S.stage + 1).map((t) => {
@@ -155,6 +163,7 @@
 
   /* ---------- réglages ---------- */
   const SET = {
+    atl: { n: 'Carrosserie', u: () => '', cost: 34, lo: '', hi: '' },
     cc: {
       n: 'Cylindrée',
       u: (v) => Math.round(v) + ' cm³',
@@ -729,7 +738,11 @@
       ['hy', 'hm', 'uf', 'eb', 'be', 'a1', 'a2', 'e4', 'p3', 'p1', 'p6', 'p2', 'p5', 'p4', 'v6', 'v4', 'v5', 'v7', 'eu', 'ey', 'es'],
     ],
   };
+  /* les zones de la création passent devant les réglages mécaniques */
+  const ATZ = Object.fromEntries(Array.from({ length: 18 }, (_, i) => ['at' + i, ['', i ? [] : ['atl']]])),
+    atI = (id) => (/^at\d+$/.test(id || '') ? +id.slice(2) : -1);
   const VP = {
+    ...ATZ,
     pneus: ['Pneus', ['d', 'mg', 'tp', 'lw', 'tr']],
     freins: ['Freins', ['z', 'zm', 'fa', 'fb', 'fc', 'va']],
     susp: ['Suspension', ['hc', 'sp', 'am', 'ts']],
@@ -1076,7 +1089,15 @@
           9000,
         );
     };
+  /* sur une création, tout ce qui touche à la tôle se dessine : ces réglages-là n'ont plus lieu d'être */
+  const ATN = new Set(
+    'oa ot oc oq da dc dq wi ws eq ln ha ph hc hp hq dr lt oe of nz nr bs pt pr ps pf pq pa pb pm n1 n2 n3 n4 n5 n6 d1 d2 d3 d4 d5 d7 se9 qu y gr th tp wa'.split(
+      ' ',
+    ),
+  );
   const okKey9 = (ty, k) => {
+    if (k == 'atl') return ATL(ty);
+    if (ATL(ty) && (ATN.has(k) || XK.test(k) || (ty == 'crem' && k == 'rv'))) return k == 'tp' && ty == 'crem';
     if (Sim.XEA.includes(k)) {
       const d = S.draft[ty];
       return !!d && !!Sim.XE[d.en | 0]?.includes(k) && !(k == 'a3' && d.ua == 1);
@@ -1166,9 +1187,10 @@
   const partKeys = (p, id) =>
       (p[id]?.[1] || []).filter((k) => k != 'p' && !(k == 'rv' && id == (Sim.car(S.ty) ? 'ligne' : 'caisse')) && okKey(S.ty, k)),
     partOn = (p, id) =>
+      (atI(id) >= 0 && ATL(S.ty) && atI(id) < Crea.zones(S.ty).length) ||
       id == 'peint' ||
       (id == 'box' && !D0().en && D0().hy > 0 && [1, 2].includes(D0().hm)) ||
-      ((id == 'sculp' || id == 'larg') && (S.libre || S.stage > 1)) ||
+      ((id == 'sculp' || id == 'larg') && !ATL(S.ty) && (S.libre || S.stage > 1)) ||
       (id == 'forme' ? !!Sim.TYPES[S.ty].def.p || partKeys(p, id).length > 0 : partKeys(p, id).length > 0);
   const allKeys = (ty) => [...Object.values(EP), ...Object.values(VP)].flatMap((q) => q[1]).filter((k) => k != 'p' && okKey(ty, k));
   const NEED = {
@@ -1454,7 +1476,7 @@
     ],
   };
 
-  const RAPID = ['moto', 'side', 'auto', 'sup', 'mono', 'bug', 'util', 'cam', 'semi', 'quad'],
+  const RAPID = ['moto', 'side', 'auto', 'sup', 'mono', 'crea', 'crem', 'bug', 'util', 'cam', 'semi', 'quad'],
     /* longueur d'une course : [nom, secondes visées, prime, tours au moins, jauges] */
     FOR9 = [
       ['Sprint', 55, 0.7, 2, 0],
@@ -1487,6 +1509,8 @@
     'cam': { 'c': 9.9, 'r': 4500, 'f': 5, 'g': 5.25, 'e': 1.5, 'cc': 14000, 'n': 5 },
     'bus': { 'c': 10.3, 'r': 4500, 'f': 8, 'g': 2.75, 'e': 1.5, 'cc': 14000, 'n': 6 },
     'sup': { 'c': 11, 'r': 9000, 'f': 5, 'g': 4.15, 'e': 1.3, 'cc': 6500, 'n': 4 },
+    'crea': { 'c': 10, 'r': 8800, 'f': 5, 'g': 4.1, 'e': 1.34, 'cc': 5200, 'n': 5 },
+    'crem': { 'c': 9.6, 'r': 10500, 'f': 2, 'g': 5.4, 'e': 1.34, 'cc': 1100, 'n': 6 },
     'mono': { 'c': 8.5, 'r': 10500, 'f': 4, 'g': 8.9, 'e': 1.75, 'cc': 4300, 'n': 5 },
     'camp': { 'c': 9.3, 'r': 5200, 'f': 7, 'g': 7.75, 'e': 1.4, 'cc': 5600, 'n': 5 },
     'semi': { 'c': 9.9, 'r': 3600, 'f': 6, 'g': 6.75, 'e': 1.3, 'cc': 17500, 'n': 8 },
@@ -1764,6 +1788,17 @@
       { bs: 0, nz: 10, oe: 2, of: 1, eq: 3, lw: 9, cy: 8, cf: 1 },
       { bs: 3, oe: 3, of: 3, lw: 7, cy: 4 },
     ],
+    /* les rivaux aussi dessinent leurs machines */
+    crea: [
+      { atl: 4, cy: 8, cf: 1 },
+      { atl: 2, cy: 6, cf: 2 },
+      { atl: 1, cy: 6, cf: 2 },
+    ],
+    crem: [
+      { atl: 1, cy: 4 },
+      { atl: 3, cy: 2, cf: 1 },
+      { atl: 7, cy: 2 },
+    ],
     mono: [
       { eq: 1, wi: 6, pm: 13, cy: 8, cf: 1 },
       { eq: 3, pm: 3, cy: 6, cf: 2 },
@@ -1780,6 +1815,10 @@
     const o = { ...(ECU[ty] || (Sim.BT(ty) == 'moto' ? ECU.moto : ECU.x))[i] },
       q = Sim.full(ty, {});
     for (const k in o) {
+      if (k == 'atl') {
+        q.atl = Crea.modele(ty, o.atl);
+        continue;
+      }
       const g = Sim.range(ty, k);
       if (g) q[k] = clamp(o[k], g[0], g[1]);
     }
@@ -2062,7 +2101,7 @@
     const a = Sim.car(v.ty),
       k = a ? gsc(v) : 1,
       [X9, Z9, R9] = posV(v.ty),
-      ry = bodyEdit() ? 0 : R9;
+      ry = bodyEdit() ? (atI(psel) >= 0 && Crea.zones(S.ty)[atI(psel)].v == 'r' ? Math.PI : 0) : R9;
     vuesV();
     v.scale.setScalar(k);
     v.position.set(X9 - (v.cen || 0) * k * Math.cos(ry), 0, Z9 + (v.cen || 0) * k * Math.sin(ry));
@@ -2073,7 +2112,8 @@
   };
   const bodyEdit = () =>
       tab == 'vehicule' &&
-      ((psel == 'sculp' && tec('scul')) ||
+      ((atI(psel) >= 0 && ATL(S.ty)) ||
+        (psel == 'sculp' && tec('scul')) ||
         (psel == 'larg' && tec('scla')) ||
         (psel == 'forme' && !!Sim.TYPES[S.ty].def.p) ||
         (psel == 'ligne' && !Sim.car(S.ty))),
@@ -2137,7 +2177,12 @@
       BKF = null;
       comeIn(f == 'route' ? null : f);
     }
-    World.xray(bk, tab == 'vehicule' && XR.includes(psel) && Sim.car(S.frame?.ty));
+    {
+      const me = tab == 'vehicule' && S.frame?.ty == 'crea' && atI(psel) >= 0 && Crea.zones('crea')[atI(psel)].meca;
+      World.xray(bk, me || (tab == 'vehicule' && XR.includes(psel) && Sim.car(S.frame?.ty)));
+      if (me) World.dedans9(bk, D0());
+      else if (bk.plan) bk.plan.visible = false;
+    }
     depose();
     if (bk.shell) bk.shell.visible = !bk.hub;
   }
@@ -2320,6 +2365,13 @@
     essaia: [V(0.5, 1, 0.9), 0.06, 1.16, 12],
     corps: [V(0.5, 1.6, 0.9), 0, 1.42, 11.5],
     ligne: [V(-1.0, 1.1, 1.5), 0, 1.45, 8.6],
+    atq: [V(0.5, 1.0, 0.9), 0.95, 1.18, 11.5],
+    atc: [V(0.5, 1.2, 0.9), 0, 1.42, 11.5],
+    ath: [V(0.5, 1.0, 0.9), 0, 0.12, 12],
+    atf: [V(0.5, 1.1, 0.9), 1.28, 1.3, 9.5],
+    ata: [V(0.5, 1.1, 0.9), 1.2, 0.98, 9.5],
+    atr: [V(0.5, 1.1, 0.9), 1.08, 1.16, 10],
+    atm: [V(0.5, 1.0, 0.9), 0.5, 0.92, 11.5],
     dessus: [V(0.5, 1.0, 0.9), 0, 0.42, 12.5],
     dessus2: [V(-1.0, 1.0, 1.5), 0, 0.5, 8.6],
     salle: [V(0, 0.9, -0.3), 0.5, 1.02, 21],
@@ -2351,6 +2403,7 @@
       if (free()) return 'libre';
       if (essOn()) return Sim.car(S.frame?.ty) ? 'essaia' : 'essai';
       if (tab == 'atelier') return S.frame && !busy() ? 'eclate' : 'mur';
+      if (tab == 'vehicule' && atI(psel) >= 0 && ATL(S.ty)) return 'at' + Crea.zones(S.ty)[atI(psel)].v;
       if (tab == 'vehicule') return bodyEdit() ? (psel == 'larg' ? (a ? 'dessus' : 'dessus2') : a ? 'corps' : 'ligne') : a ? 'essaia' : 'essai';
       if (tab == 'essai') return 'porte';
       if (tab == 'carnet') return 'b_' + bgOf(SG.carnet);
@@ -2432,11 +2485,18 @@
     Q.a = a;
     Q.p = p;
     const au9 = Sim.car(S.frame?.ty),
-      vu9 = ['corps', 'essaia', 'ligne', 'dessus', 'dessus2'].includes(vk) || (vk == 'essai' && (psel == 'acc' || psel == 'style'));
+      vu9 =
+        ['corps', 'essaia', 'ligne', 'dessus', 'dessus2'].includes(vk) ||
+        vk.startsWith('at') ||
+        (vk == 'essai' && (psel == 'acc' || psel == 'style'));
     if (vu9 && S.frame) {
       const [X9, Z9, R9] = posV(S.frame.ty);
       Q.t.x = X9;
       Q.t.z = Z9;
+      if (vk.startsWith('at') && !au9) {
+        if (vk == 'atf') Q.a = 1.15;
+        Q.t.y = { atr: 1.05, ath: 0.9 }[vk] || 0.85;
+      }
       if (psel == 'acc') {
         const nz = Math.atan2(Math.cos(R9), -Math.sin(R9));
         if (par == 'oa' || par == 'da') Q.a = nz - 0.75;
@@ -2454,7 +2514,9 @@
           )
         : vk == 'essai' && S.frame?.ty == 'side'
           ? 1.15
-          : 1;
+          : vk.startsWith('at')
+            ? (au9 ? 1 : { atc: 0.62, ath: 0.62, atr: 0.56 }[vk] || 0.6)
+            : 1;
     const dq = vk == 'eclate' ? (S.eng?.todo.length ? S.eng.set : D0()) : null;
     if (dq?.cy > 1) Q.t.y += 0.1;
     if (dq?.cf && dq.cy > 1) Q.t.y += 0.12;
@@ -3702,10 +3764,12 @@
 
   /* ---------- fabrication ---------- */
   const same = (k, a, b) =>
-      k == 'rez'
-        ? Math.abs((a.rez ?? a.re ?? 40) - (b.rez ?? b.re ?? 40)) < 0.001
-        : Math.abs((a[k] ?? 0) - (b[k] ?? 0)) < 0.001 &&
-          (!Sim.MATN[k] || Sim.MATN[k].every((q) => q == 'd' || Math.abs((a[q] ?? 0) - (b[q] ?? 0)) < 0.06)),
+      k == 'atl'
+        ? atP(a) === atP(b)
+        : k == 'rez'
+          ? Math.abs((a.rez ?? a.re ?? 40) - (b.rez ?? b.re ?? 40)) < 0.001
+          : Math.abs((a[k] ?? 0) - (b[k] ?? 0)) < 0.001 &&
+            (!Sim.MATN[k] || Sim.MATN[k].every((q) => q == 'd' || Math.abs((a[q] ?? 0) - (b[q] ?? 0)) < 0.06)),
     bodySame = (a, b) => !a.p || !b.p || a.p.every((y, i) => Math.abs(y - b.p[i]) < 0.004);
   const changed = () => {
     const d = D0(),
@@ -3730,14 +3794,16 @@
           (S.own.tourA ? 0.88 : 1) *
           (S.own.fourA ? 0.88 : 1) *
           (1 + gros9(S.ty, d) * 0.45 + (d.cy - 1) * 0.12 + d.tu * 0.25 + (d.hy || 0) * 0.07 + (d.mt == 2 ? 0.08 : 0) + (d.mc == 2 ? 0.15 : 0)) +
-          (cherT(d) + Sim.prixE(d)) * CM[S.ty],
+          (cherT(d) + Sim.prixE(d)) * CM[S.ty] +
+          atCher(d) * CM[S.ty],
       );
     }
     return cost1();
   };
   const cost1 = () =>
     Math.round(
-      (changed().some((k) => ['cc', 'cy', 'dt'].includes(k)) ? BASE[S.ty] * 0.3 * gros9(S.ty, D0()) * (own1('cc') ? 0.66 : 1) : 0) +
+      (S.eng && ATL(S.ty) ? Math.max(0, atCher(D0()) - atCher(S.eng.set)) * CM[S.ty] : 0) +
+        (changed().some((k) => ['cc', 'cy', 'dt'].includes(k)) ? BASE[S.ty] * 0.3 * gros9(S.ty, D0()) * (own1('cc') ? 0.66 : 1) : 0) +
         changed().reduce((s, k) => s + (k == 'p' ? 16 : SET[k].cost + cher(k, D0())) * (own1(k) ? 0.66 : 1), 0) * CM[S.ty] +
         Math.max(
           0,
@@ -3752,6 +3818,8 @@
       pr = cost(),
       ty = S.ty;
     if (!ch.length || S.money < pr || !S.frame) return;
+    const b9 = atBad();
+    if (b9) return say(b9 + ' Regarde dans « Mécanique ».', 0, 6000);
     pay(pr);
     const tol = S.own.mesure ? 0.25 : 1,
       d = Sim.full(ty, D0()),
@@ -3759,8 +3827,12 @@
       w = S.eng ? S.eng.w : Sim.fresh(),
       er = { c: 0.45, r: 260, g: 0.024 * d.g, jp: 0.008 },
       prec = (k) => (TURN.includes(k) && S.own.tourA ? 1 - 0.7 * S.mach.tour : CAST.includes(k) && S.own.fourA ? 1 - 0.7 * S.mach.four : 1);
+    if (ATL(ty)) {
+      d.atl = D0().atl = Crea.ecrire(ty, Crea.lire(ty, d.atl).p, World.bloc9(d));
+      real.atl = d.atl;
+    }
     for (const k of ch)
-      if (k != 'p') {
+      if (k != 'p' && k != 'atl') {
         const [a, b] = Sim.range(ty, k);
         real[k] = clamp(d[k] + rand(-1, 1) * (er[k] || 0) * tol * prec(k), a, b + (k == 'r' ? 300 : 0));
       }
@@ -6494,6 +6566,8 @@
     semi: 'Course de semi-remorques',
     sup: 'Course de supercars',
     mono: 'Grand prix',
+    crea: 'Concours des carrossiers',
+    crem: 'Course des motos dessinées',
   };
   /* ---------- écurie : des pilotes que tu paies courent avec tes véhicules rangés ---------- */
   const PIL = {
@@ -6771,7 +6845,7 @@
             ['pistev', 2, 1.4],
             ['pistel', 5, 1.9],
           ]
-        : ty == 'mono' || ty == 'sup'
+        : ty == 'mono' || ty == 'sup' || ty == 'crea'
           ? [
               ['pistev', 0, 1],
               ['pistet', 0, 1.1],
@@ -8130,12 +8204,12 @@
     return p[a] + (p[b] - p[a]) * (i - a);
   };
   function fluxVu(dt) {
-    const on = tab == 'vehicule' && psel == 'forme' && tec('souf') && !!Sim.TYPES[S.ty].def.p && !!bk;
+    const on = tab == 'vehicule' && !!bk && ((psel == 'forme' && tec('souf') && !!Sim.TYPES[S.ty].def.p) || (!!S.pes && S.ty == 'crea'));
     if (!on) {
       if (FX9) FX9.m.visible = false;
       return;
     }
-    const p = D0().p;
+    const p = D0().p || atP7();
     if (!p) return;
     if (!FX9) {
       const m = new THREE.InstancedMesh(
@@ -10265,6 +10339,7 @@
   let ptScale = 0.01;
   const tv = V(0, 0, 0);
   function movePts() {
+    atMove();
     if ($('pts').hidden || !bk) return;
     const K9 = SKK();
     if (K9) {
@@ -12770,6 +12845,401 @@
     }
     return { ...d, ...o };
   };
+  /* ================= l'atelier de création =================
+     la forme vit dans le texte « atl » du projet. On la montre en direct ; ce qu'elle vaut ne se sait qu'à la pesée */
+  let atK = {},
+    atS = null,
+    atT = 0,
+    atRaf = 0;
+  const atD = () => Crea.lire(S.ty, D0().atl).p,
+    /* la forme seule, sans ses mesures : deux dessins identiques se reconnaissent */
+    atP = (s) => {
+      try {
+        return s?.atl ? JSON.stringify(JSON.parse(s.atl).p) : '{}';
+      } catch {
+        return '{}';
+      }
+    },
+    atCher = (d) => {
+      if (!ATL(S.ty)) return 0;
+      const p = Crea.lire(S.ty, d.atl).p,
+        two = S.ty == 'crea' && Crea.LOU[p.ou].length > 1;
+      return (
+        (two ? 60 + (d.cc || 0) * 0.02 + Sim.prixE(d) : 0) +
+        (p.esc ? 14 : 0) +
+        (p.mob ? 30 : 0) +
+        (p.asp ? 74 : 0) +
+        (p.ail ? 26 : 0) +
+        (p.pou ? 38 : 0) +
+        (p.toit == 2 ? 10 : 0)
+      );
+    },
+    atBad = () => {
+      if (S.ty != 'crea') return '';
+      const d = D0(),
+        p = atD(),
+        q = Crea.maille('crea', p, 0.4);
+      return Crea.bord(p, q.F, q.cab, World.bloc9(d)).pb[0] || '';
+    },
+    atSpe = (k) => !!S.libre || !!S.spec?.[S.ty + k];
+  /* net : le doigt est levé, on mesure et on refait tout le véhicule */
+  function atSet(o, net) {
+    const d = D0(),
+      p = { ...atD(), ...o };
+    DOI9 = performance.now();
+    d.atl = net ? Crea.ecrire(S.ty, p, World.bloc9(d)) : JSON.stringify({ p, m: [] });
+    if (net) {
+      rebuild();
+      save();
+      return;
+    }
+    if (!atRaf)
+      atRaf = requestAnimationFrame(() => {
+        atRaf = 0;
+        if (bk?.peau && bk.ty == S.ty) {
+          World.repeau(bk, S.ty, D0());
+          SHD = Math.max(SHD, 0.2);
+        }
+      });
+  }
+  const atGarde = () => {
+      const L = (S.ath ??= {});
+      (L[S.ty] ??= []).push(D0().atl);
+      if (L[S.ty].length > 24) L[S.ty].shift();
+    },
+    atVal = (k, a, b, e, v) =>
+      e
+        ? b == 1
+          ? v
+            ? 'oui'
+            : 'non'
+          : Math.round(v)
+        : b - a <= 1.3 &&
+            !/^(k|rk|qk|nk|cak|l1k|l2k|nerk|gak|met|mont|vit|lun|ouix|nerz|phz|priz|fez|ouit|prit|pht|fet|phi|prii|fei|ouii|rge|rhv|hv|qpo|npo|jeu|bug|calt|rkf|qkb|nkp|nks|qkm|rkm|rks|cay|cay2|ouv|oux|oue|oul|ouh|phn)/.test(
+              k,
+            )
+          ? num(v * 100 * (S.ty == 'crem' ? 0.53 : 1), b - a < 0.15 ? 1 : 0) + ' cm'
+          : Math.round(((v - a) / (b - a)) * 100) + ' %';
+  const speUI = (ty) =>
+    (Crea.SPE[ty] || [])
+      .map(([k, n, t, sv, pr, du]) => {
+        const id = ty + k,
+          ok = !!S.libre || !!S.spec?.[id],
+          q = S.spx?.id == id ? S.spx : null,
+          ici = tab == 'vehicule' && S.ty == ty,
+          on = ici && (k == 'deu' ? Crea.LOU[atD().ou].length > 1 : atD()[k]);
+        return `<div class="fiche"><h3>${n}<span>${ok ? 'au point' : eur(pr)}</span></h3><p>${t}</p>${
+          ok
+            ? ici
+              ? k == 'deu'
+                ? `<p class="s">${on ? 'Montés.' : 'Choisis « Avant + arrière » ou « Avant + centre » dans Mécanique.'}</p>`
+                : btn('at:sp:' + k, on ? 'Retirer' : 'Monter', { go: !on })
+              : ''
+            : q
+              ? `<div class="pb"><div style="width:${clamp((S.t - q.t0) / (q.t1 - q.t0), 0, 1) * 100}%"></div></div><p>Encore ${Math.max(1, Math.ceil(q.t1 - S.t))} s d'essais.</p>`
+              : `<p class="s">${num(sv, 0)} de savoir, ${Math.round(du / 60)} min d'essais.</p>` +
+                btn('spe:' + id, 'Mettre au point', { go: S.money >= pr && S.sv >= sv && !S.spx, off: S.money < pr || S.sv < sv || !!S.spx })
+        }</div>`;
+      })
+      .join('');
+  function speGo(id) {
+    const ty = id.slice(0, 4),
+      q = Crea.SPE[ty]?.find((q) => q[0] == id.slice(4));
+    if (!q || S.spx || S.spec?.[id] || S.money < q[4] || S.sv < q[3]) return;
+    pay(q[4]);
+    S.sv = Math.round((S.sv - q[3]) * 10) / 10;
+    S.spx = { id, t0: S.t, t1: S.t + q[5] };
+    Snd.fx('paper');
+    say(q[1] + ' : les essais commencent.', 0, 5000);
+    save();
+    draw();
+  }
+  function atTick() {
+    const a = S.spx;
+    if (a && S.t >= a.t1) {
+      (S.spec ??= {})[a.id] = 1;
+      S.spx = null;
+      const q = Crea.SPE[a.id.slice(0, 4)].find((q) => q[0] == a.id.slice(4));
+      Snd.fx('done');
+      say(q[1] + ' : au point. Tu peux monter cette option.', 0, 8000);
+      save();
+      draw();
+    }
+    const b = S.pes;
+    if (b && S.t >= b.t1) {
+      S.pes = null;
+      const k = Sim.prep(b.ty, Sim.full(b.ty, b.set), 0),
+        m = Sim.atlM(b.ty, b.set).m;
+      (S.psr ??= {})[b.ty] = {
+        k: pesK(b.set),
+        kg: Math.round(k.m0),
+        cx: b.ty == 'crea' ? +(m[0] / atAire(b.set)).toFixed(3) : +((0.62 * m[0]) / 1.057).toFixed(2),
+        app: m[2],
+        av: m[3],
+        av0: S.psr?.[b.ty] ? { kg: S.psr[b.ty].kg, cx: S.psr[b.ty].cx } : null,
+      };
+      Snd.fx('done');
+      say(
+        'Pesée et soufflerie terminées : les résultats sont sous la voiture.'.replace('la voiture', b.ty == 'crem' ? 'la moto' : 'la voiture'),
+        0,
+        6000,
+      );
+      save();
+      draw();
+    }
+  }
+  const pesK = (s) => atP(s) + (s.mc | 0) + (s.mf | 0) + (s.en | 0) + s.cc + s.cy,
+    atAire = (s) => {
+      const p = Crea.lire('crea', s.atl).p;
+      return p.W * (p.H + p.bt - p.gs) * 0.84 + p.gs * 0.5;
+    };
+  function pesGo() {
+    const e = S.eng,
+      c = ATL(S.ty) ? (S.ty == 'crea' ? 9000 : 3500) : 0;
+    if (!c || !e || e.todo.length || S.pes || S.money < c) return;
+    pay(c);
+    S.pes = { ty: S.ty, set: { ...e.set }, t0: S.t, t1: S.t + (S.libre ? 6 : 40) };
+    Snd.fx('paper');
+    save();
+    draw();
+  }
+  /* ce qu'on sait de la machine construite : rien tant qu'elle n'est pas passée sur la balance et devant le ventilateur */
+  const pesTx = () => {
+    const e = S.eng,
+      r = S.psr?.[S.ty],
+      c = S.ty == 'crea' ? 9000 : 3500;
+    if (!e || e.todo.length) return `<p class="s c">Poids, prise au vent et appui : inconnus tant qu'elle n'est pas construite et mesurée.</p>`;
+    if (S.pes)
+      return `<div class="pb"><div style="width:${clamp((S.t - S.pes.t0) / (S.pes.t1 - S.pes.t0), 0, 1) * 100}%"></div></div><p class="s c">La balance, puis la soufflerie. Encore ${Math.max(1, Math.ceil(S.pes.t1 - S.t))} s.</p>`;
+    if (r && r.k == pesK(e.set)) {
+      const ap =
+          r.app > 0.08
+            ? 'elle se soulève à grande vitesse'
+            : r.app > 0.02
+              ? 'elle flotte un peu à grande vitesse'
+              : r.app > -0.1
+                ? 'neutre'
+                : r.app > -0.25
+                  ? "elle s'appuie bien"
+                  : 'elle est collée au sol',
+        d = (v, a, u, n) => (a != null && Math.abs(v - a) > 10 ** -n / 2 ? ` (${v > a ? '+' : '−'}${num(Math.abs(v - a), n)}${u})` : '');
+      return `<p class="s c">Mesurée : <b>${kgN(r.kg)}</b>${d(r.kg, r.av0?.kg, ' kg', 0)} avec le pilote, Cx <b>${num(r.cx, 2)}</b>${d(r.cx, r.av0?.cx, '', 2)}, ${ap}${S.ty == 'crea' ? `. Poids sur l'avant : ${Math.round(r.av * 100)} %` : ''}.</p>`;
+    }
+    return btn('pes', `Peser et passer en soufflerie<i>${eur(c)}</i>`, { c: 'wide', off: S.money < c });
+  };
+  /* les hauteurs de la ligne, pour que les filets d'air de la soufflerie la suivent */
+  const atP7 = () => {
+    if (S.ty != 'crea') return null;
+    const p = atD(),
+      k = Crea.SK,
+      q = atP7.q?.[0] == D0().atl ? atP7.q[1] : Crea.maille('crea', p, 0.4);
+    atP7.q = [D0().atl, q];
+    return [-1.71, -1.14, -0.57, 0, 0.57, 1.14, 1.71].map((x) => {
+      const X = x / k,
+        P = q.cab.P;
+      let y = q.F.haut(clamp(X, q.F.xr, q.F.xf));
+      for (let i = 0; i < 3; i++)
+        if (X <= P[i][0] && X >= P[i + 1][0])
+          y = Math.max(y, P[i][1] + ((P[i + 1][1] - P[i][1]) * (P[i][0] - X)) / Math.max(0.001, P[i][0] - P[i + 1][0]));
+      return y * k;
+    });
+  };
+  const atUI = () => {
+    const i = atI(psel),
+      z = Crea.zones(S.ty)[i],
+      p = atD();
+    let h = S.ath?.[S.ty]?.length ? `<div class="row atb">${btn('at:an', 'Annuler le dernier trait')}</div>` : '';
+    if (z.sil) {
+      const col = S.frame?.col ?? COLS[0];
+      h += `<div class="tiles mod">${Crea.sil(S.ty)
+        .map(
+          ([n], j) =>
+            `<button data-a="at:sil:${j}"><img src="${vShot(S.ty, Sim.norme(Sim.full(S.ty, { atl: Crea.modele(S.ty, j) })), col)}" alt=""><b>${n}</b></button>`,
+        )
+        .join(
+          '',
+        )}</div>${btn('at:hz', 'Mélanger au hasard', { c: 'wide' })}<p class="s c">Un point de départ. Tout se retouche ensuite, zone par zone.</p>`;
+      return h;
+    }
+    if (z.spe) return h + speUI(S.ty);
+    if (z.meca) {
+      const two = atSpe('deu'),
+        q = Crea.maille('crea', p, 0.4),
+        b = Crea.bord(p, q.F, q.cab, World.bloc9(D0()));
+      return (
+        h +
+        `<div class="pars">${[
+          ['av', "À l'avant"],
+          ['ce', 'Au centre'],
+          ['ar', "À l'arrière"],
+          ['avar', 'Avant + arrière'],
+          ['avce', 'Avant + centre'],
+        ]
+          .map(([k, n]) => `<button data-a="at:ou:${k}" aria-pressed="${p.ou == k}" ${k.length > 2 && !two ? 'disabled' : ''}>${n}</button>`)
+          .join('')}</div>` +
+        (b.pb.length ? b.pb.map((t) => `<p class="bad c">${t}</p>`).join('') : '<p class="s c ok">Tout rentre.</p>') +
+        `<p class="s c">${b.pla} places, ${b.lit ? b.lit + ' litres de coffre' : 'aucun coffre'}.${two ? '' : ' Deux moteurs : à mettre au point dans « Options spéciales ».'} La taille du moteur se règle à l'établi.</p>`
+      );
+    }
+    const R = [...(z.R || [])],
+      pt = z.poi && atS && z.poi.includes(atS) ? atPts()?.[atS] : null;
+    if (pt?.k) R.unshift([pt.k, 'Angle : ' + pt.n.toLowerCase(), 0, 1]);
+    if (z.aide) h += `<p class="s c">${z.aide}</p>`;
+    if (z.P)
+      h += `<div class="pars">${z.P.map(([n, o], j) => `<button data-a="at:p:${j}" aria-pressed="${Object.keys(o).every((k) => Math.abs(p[k] - o[k]) < 1e-3)}">${n}</button>`).join('')}</div>`;
+    const c = R.find((q) => q[0] == atK[psel]) || R[0];
+    if (c) {
+      const [k, n, a, b, e] = c;
+      h += `<div class="strip atr">${R.map((q) => `<button data-a="at:k:${q[0]}" aria-pressed="${q[0] == k}">${q[1]}</button>`).join('')}</div>`;
+      h +=
+        e && b == 1
+          ? btn('at:bo:' + k, p[k] ? n + ' : oui' : n + ' : non', { c: 'wide', go: !!p[k] })
+          : `<label class="atl"><span>${n}</span><output id="ato">${atVal(k, a, b, e, p[k])}</output><input id="ati" type="range" data-k="${k}" min="${a}" max="${b}" step="${e || (b - a) / 200}" value="${p[k]}"></label>`;
+    }
+    return h;
+  };
+  function atAct(k, v) {
+    if (!ATL(S.ty)) return;
+    const z = Crea.zones(S.ty)[atI(psel)],
+      p = atD();
+    if (k == 'k') {
+      atK[psel] = v;
+      return draw();
+    }
+    if (k == 'an') {
+      const o = S.ath?.[S.ty]?.pop();
+      if (o === undefined) return;
+      D0().atl = o;
+      rebuild();
+      save();
+      return draw();
+    }
+    atGarde();
+    /* changer de silhouette garde tes options spéciales déjà montées, et la place des moteurs si elle n'est pas au point */
+    const gar = (q) => {
+      for (const [s] of Crea.SPE[S.ty]) if (s != 'deu') q[s] = p[s];
+      if (q.ou && Crea.LOU[q.ou].length > 1 && !atSpe('deu')) q.ou = 'av';
+      return q;
+    };
+    if (k == 'sil') atSet(gar({ ...Crea.base(S.ty), ...Crea.sil(S.ty)[v][1] }), 1);
+    if (k == 'hz') atSet(gar(Crea.hasard(S.ty)), 1);
+    if (k == 'p') atSet(z.P[v][1], 1);
+    if (k == 'ou' && (v.length < 3 || atSpe('deu'))) atSet({ ou: v }, 1);
+    if (k == 'bo') atSet({ [v]: p[v] ? 0 : 1 }, 1);
+    if (k == 'sp' && atSpe(v)) atSet({ [v]: p[v] ? 0 : 1 }, 1);
+    Snd.fx('tap');
+    draw();
+  }
+  $('pan').addEventListener('pointerdown', (e) => e.target.id == 'ati' && atGarde());
+  $('pan').addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.id != 'ati' || !ATL(S.ty)) return;
+    const k = t.dataset.k,
+      e9 = +t.step;
+    atSet({ [k]: +t.value }, 0);
+    $('ato').textContent = atVal(k, +t.min, +t.max, e9 == 1 ? 1 : 0, +t.value);
+  });
+  $('pan').addEventListener('change', (e) => {
+    if (e.target.id != 'ati' || !ATL(S.ty)) return;
+    atSet({}, 1);
+    const f = $('fab');
+    if (f) f.innerHTML = fab();
+  });
+  /* les points à tirer, posés sur la vraie machine */
+  const atPts = () => {
+    if (tab != 'vehicule' || !ATL(S.ty) || atI(psel) < 0) return null;
+    const z = Crea.zones(S.ty)[atI(psel)];
+    if (!z?.poi) return null;
+    const k = D0().atl;
+    if (atPts.q?.[0] != S.ty + k) {
+      const p = atD(),
+        q = Crea.maille(S.ty, p, 0.35, bk?.pe9 || {});
+      atPts.q = [S.ty + k, Crea.points(S.ty, p, q.F, q.cab)];
+    }
+    return atPts.q[1];
+  };
+  {
+    const box = document.createElement('div');
+    box.id = 'pta';
+    box.hidden = true;
+    $('pts').after(box);
+    let act = null;
+    for (let i = 0; i < 9; i++) {
+      const b = document.createElement('button');
+      b.onpointerdown = (e) => {
+        b.setPointerCapture(e.pointerId);
+        e.stopPropagation();
+        act = { k: b.dataset.k, x: e.clientX, y: e.clientY, b: 0 };
+        if (atS != act.k) {
+          atS = act.k;
+          atK[psel] = atPts()?.[atS]?.k || atK[psel];
+          draw();
+        }
+      };
+      b.onpointermove = (e) => {
+        if (!act || act.k != b.dataset.k) return;
+        const q = atPts()?.[act.k],
+          dx = e.clientX - act.x,
+          dy = e.clientY - act.y;
+        if (!q || (!act.b && Math.hypot(dx, dy) < 4)) return;
+        if (!act.b) {
+          act.b = 1;
+          atGarde();
+        }
+        act.x = e.clientX;
+        act.y = e.clientY;
+        const s = atEc(q.pos),
+          A = q.ax.map((a) => {
+            const o = [...q.pos];
+            o[a] += 0.1;
+            const t = atEc(o);
+            return [(t[0] - s[0]) * 10, (t[1] - s[1]) * 10];
+          });
+        let d;
+        if (A.length > 1) {
+          const [u, v] = A,
+            D = u[0] * v[1] - u[1] * v[0];
+          d = Math.abs(D) < 300 ? [0, dy / (v[1] || 1)] : [(dx * v[1] - dy * v[0]) / D, (u[0] * dy - u[1] * dx) / D];
+        } else {
+          const n = A[0][0] ** 2 + A[0][1] ** 2;
+          d = [n < 90 ? 0 : (dx * A[0][0] + dy * A[0][1]) / n];
+        }
+        atSet(q.dep(d.map((v) => clamp(v, -0.3, 0.3))), 0);
+      };
+      b.onpointerup = b.onpointercancel = () => {
+        if (act?.b) {
+          atSet({}, 1);
+          draw();
+        }
+        act = null;
+      };
+      box.append(b);
+    }
+  }
+  const atEc = (p) => {
+    const k = S.ty == 'crea' ? Crea.SK : 1;
+    tv.set(p[0] * k, p[1] * k, p[2] * k);
+    if (S.ty == 'crea' && bk.shell) tv.y += bk.shell.position.y;
+    tv.applyMatrix4(bk.matrixWorld).project(cam);
+    return [((tv.x + 1) / 2) * W, ((1 - tv.y) / 2) * HH];
+  };
+  function atMove() {
+    const P = bk && mode == 'garage' && bk.ty == S.ty ? atPts() : null,
+      B = $('pta');
+    B.hidden = !P;
+    if (!P) return;
+    const L = Crea.zones(S.ty)[atI(psel)].poi.filter((k) => P[k]);
+    [...B.children].forEach((b, i) => {
+      const k = L[i];
+      b.hidden = !k;
+      if (!k) return;
+      const [x, y] = atEc(P[k].pos);
+      b.dataset.k = k;
+      b.ariaLabel = P[k].n;
+      b.classList.toggle('on', k == atS);
+      b.style.transform = `translate(${x - 22}px,${y - 22}px)`;
+    });
+  }
   const styUI = () => {
     const d = D0();
     return `<div class="tiles mod">${STY9.map((q, i) => {
@@ -17617,7 +18087,8 @@
     TP.c = Terrain.price(tool, TP.w, TP.h, n);
     TP.own = Terrain.owned(ZC(), TP.x, TP.y, TP.w, TP.h);
     TP.free = Terrain.clear(ZC(), TP.x, TP.y, TP.w, TP.h);
-    TP.ok = TP.own && TP.free && !TP.small && n < q.max;
+    TP.sie = tool == 'cre' && !hasB('sie') && !S.libre;
+    TP.ok = TP.own && TP.free && !TP.small && n < q.max && !TP.sie;
   }
   function tapTer(e) {
     const c = tcell(e);
@@ -17888,7 +18359,7 @@
   const batUI = () => {
     if (tool == 'mv' && MVB) return mvUI();
     const q = tool && Terrain.K[tool];
-    return `<p class="d s c hint">${!q ? 'Choisis un bâtiment. Les parcelles avec un panneau sont à vendre.' : TP ? (TP.small ? 'Trop petit : trace au moins 3 cases sur 2.' : !TP.own ? "Cette parcelle n'est pas à toi." : !TP.free ? 'La place est prise.' : cntB(tool, 1) >= q.max ? 'Tu en as déjà assez.' : tool == 'hall' ? `${TP.w * 4} × ${TP.h * 4} cases à l'intérieur, chantier de ${Math.ceil(Terrain.time('hall', TP.w, TP.h) / 60)} min.` : tool == 'sol' ? `${TP.w * TP.h} rangées : jusqu'à ${num(2.5 * TP.w * TP.h, 1)} unités de courant en plein soleil.` : q.d) : !q.s ? 'Pose le doigt et glisse pour tracer sa taille.' : 'Pose le doigt où tu veux le construire.'}</p>${tool ? `<div class="make"><button data-a="tnone2" aria-label="Annuler">${I.undo}</button>${btn('tbuild', `Construire<i>${TP ? eur(TP.c) : ''}</i>`, { go: 1, off: !TP?.ok || S.money < TP.c })}</div>${TP?.ok && S.money < TP.c ? `<p class="bad s c">Il manque ${eur(TP.c - S.money)}.</p>` : ''}` : ''}${
+    return `<p class="d s c hint">${!q ? 'Choisis un bâtiment. Les parcelles avec un panneau sont à vendre.' : TP ? (TP.sie ? "Il faut d'abord ton Siège social." : TP.small ? 'Trop petit : trace au moins 3 cases sur 2.' : !TP.own ? "Cette parcelle n'est pas à toi." : !TP.free ? 'La place est prise.' : cntB(tool, 1) >= q.max ? 'Tu en as déjà assez.' : tool == 'hall' ? `${TP.w * 4} × ${TP.h * 4} cases à l'intérieur, chantier de ${Math.ceil(Terrain.time('hall', TP.w, TP.h) / 60)} min.` : tool == 'sol' ? `${TP.w * TP.h} rangées : jusqu'à ${num(2.5 * TP.w * TP.h, 1)} unités de courant en plein soleil.` : q.d) : !q.s ? 'Pose le doigt et glisse pour tracer sa taille.' : 'Pose le doigt où tu veux le construire.'}</p>${tool ? `<div class="make"><button data-a="tnone2" aria-label="Annuler">${I.undo}</button>${btn('tbuild', `Construire<i>${TP ? eur(TP.c) : ''}</i>`, { go: 1, off: !TP?.ok || S.money < TP.c })}</div>${TP?.ok && S.money < TP.c ? `<p class="bad s c">Il manque ${eur(TP.c - S.money)}.</p>` : ''}` : ''}${
       tool
         ? ''
         : `<div class="strip">${ZC()
@@ -18566,6 +19037,8 @@
     camp: ['Roulotte Belair', 1962, "Elle a fait trois fois le tour du pays, rideaux d'origine.", { eq: 0 }, 0xc8b48a],
     semi: ['Le Grand Mistral', 1959, 'Quinze ans de fret de nuit entre le port et la capitale.', { eq: 0 }, 0x7a2f2a],
     sup: ['Corvane Étoile', 1967, 'Six exemplaires. Les cinq autres sont chez des gens qui ne vendent pas.', { eq: 0 }, 0xb9bdc2],
+    crea: ['Prototype Vallombre', 1969, 'Une seule au monde, dessinée à la règle par un fou.', { atl: 1 }, 0xc9ccc8],
+    crem: ['Brisco Obus', 1956, 'Elle a dépassé le record de la plaine, une fois, un matin sans vent.', { atl: 7 }, 0x8c1f1f],
     mono: ['La Flèche de 1961', 1961, 'Elle a mené quarante tours sur quarante et un.', { eq: 0 }, 0x1f4a36],
   };
   const RSTP = [
@@ -19400,6 +19873,7 @@
           mag: { ex: [], mg: 15, v: 0, lib: 1, cl: [], nb: 0, ca: 0 },
           mus: { prix: 8, ex: [] },
           sie: { pub: 2 },
+          cre: {},
           des: { n: 1 },
         }[b.k] || {}),
     findB = (k) => ALLB().filter((b) => b.k == k && doneB(b));
@@ -19563,6 +20037,7 @@
           cit: 99,
           sie: Math.min(4, (1 + o.pub / 3) | 0),
           dep: 2,
+          cre: 4,
           cir: 2,
           mus: Math.min(12, Math.round(musV(b).n / 2)),
         }[b.k] || 0;
@@ -19676,6 +20151,13 @@
           );
         },
         mag: () => magUI(b),
+        cre: () =>
+          ['crea', 'crem']
+            .map(
+              (t) =>
+                `<h2>${TN[t]}</h2>` + (ouvert(t) ? speUI(t) : `<p class="s">Ouvre d'abord cet atelier, dans ton garage : Véhicule, Changer.</p>`),
+            )
+            .join(''),
         sie: () =>
           stepr('ipub', eur(o.pub * 150), 'de publicité par minute') +
           `<p class="s c">Ta marque attire ${Math.round(pubK() * 100 - 100)} % de plus face aux concurrentes. Au-delà d'un certain budget, chaque euro compte de moins en moins.</p>`,
@@ -20674,13 +21156,15 @@
   const chg = (T, k) => S.eng && partKeys(T, k).some((q) => !same(q, D0(), S.eng.set));
   const EPE = { crank: 'Rotor', carter: 'Moteur', cover: 'Onduleur', elec: 'Batterie' },
     epn = (T, k) =>
-      T === EP && NEN[D0().en]?.[k]?.[1]
-        ? NEN[D0().en][k][1]
-        : T === EP && D0().en && EPE[k]
-          ? k == 'elec' && D0().en == 2
-            ? 'Bouteilles'
-            : EPE[k]
-          : T[k][0],
+      T === VP && atI(k) >= 0
+        ? Crea.zones(S.ty)[atI(k)]?.n || ''
+        : T === EP && NEN[D0().en]?.[k]?.[1]
+          ? NEN[D0().en][k][1]
+          : T === EP && D0().en && EPE[k]
+            ? k == 'elec' && D0().en == 2
+              ? 'Bouteilles'
+              : EPE[k]
+            : T[k][0],
     strip = (T) =>
       `<div class="strip ${T === EP ? 'deux' : ''}">${Object.keys(T)
         .filter((k) => partOn(T, k))
@@ -20717,6 +21201,7 @@
       );
     }
     $('ttl').dataset.p = epn(T, psel);
+    if (T === VP && atI(psel) >= 0) return strip(T) + atUI() + `<div id="fab">${fab()}</div>`;
     const [ks] = parsK(T);
     if (T === EP && psel == 'box' && !ks.length) return strip(T) + `<p class="c">${whyNot('n')}</p><div id="fab">${fab()}</div>`;
     if (!ks.includes(par)) par = ks[0];
@@ -20781,9 +21266,12 @@
       semi: 'La remorque suit avec un temps de retard, et coupe les virages. Prends large.',
       sup: 'Basse et large, collée à la route.',
       mono: 'Elle tourne avant que tu y penses.',
+      crea: 'Tout dépend de ce que tu as dessiné.',
+      crem: 'Tout dépend de ce que tu as dessiné.',
     };
   const tenTxt = () => {
     if (tab != 'vehicule' || !['pneus', 'susp', 'forme', 'caisse', 'ligne', 'ailes', 'aero'].includes(psel)) return '';
+    if (ATL(S.ty)) return '';
     const a = gT(S.ty, {}),
       b = gT(S.ty, D0()),
       x = (v) => clamp((v / 1.35) * 100, 2, 100),
@@ -20813,6 +21301,7 @@
     kgN = (v) => v.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0') + '\u00a0kg';
   const poiTxt = () => {
     if ((tab != 'atelier' && tab != 'vehicule') || sub != 'regler') return '';
+    if (ATL(S.ty)) return tab == 'vehicule' ? pesTx() : '';
     const a = kgV(S.ty, D0()),
       b = S.eng?.ty == S.ty ? kgV(S.ty, S.eng.set) : a,
       d = a - b,
@@ -20857,7 +21346,7 @@
     `${S.frame && !busy() && !S.eng?.todo.length ? btn('neuf', S.frame.rep ? 'Ranger ce véhicule de client' : 'Ranger ' + esc(vname({ frame: S.frame, eng: S.eng })) + ' et en commencer ' + (FEM.includes(S.ty) ? 'une' : 'un') + ' autre', { c: 'wide' }) : ''}<div class="tiles">${mineT()
       .map(
         (t) =>
-          `<button data-a="ty:${t}" aria-pressed="${t == S.ty}"><img src="${vShot(t, S.draft[t], t == S.ty && S.frame ? S.frame.col : COLS[TY.indexOf(t) % COLS.length])}" alt=""><b>${TN[t]}</b><span>${kgN(kgV(t, {}))}, virage ${num(gT(t, {}), 2)} g</span></button>`,
+          `<button data-a="ty:${t}" aria-pressed="${t == S.ty}"><img src="${vShot(t, S.draft[t], t == S.ty && S.frame ? S.frame.col : COLS[TY.indexOf(t) % COLS.length])}" alt=""><b>${TN[t]}</b><span>${ATL(t) ? 'à toi de la dessiner' : `${kgN(kgV(t, {}))}, virage ${num(gT(t, {}), 2)} g`}</span></button>`,
       )
       .join('')}</div>`;
   const machCard = (k, t) =>
@@ -23538,6 +24027,16 @@
       save();
       draw();
     },
+    at(x) {
+      const [k, ...v] = x.split(':');
+      atAct(k, v.join(':'));
+    },
+    pes() {
+      pesGo();
+    },
+    spe(x) {
+      speGo(x);
+    },
     gen(t) {
       const g = GEN[t];
       if (!g || genBad(t) || S.money < g[1] || ouvert(t)) return;
@@ -23968,8 +24467,8 @@
           for (const k of ['p', 'k', 'b', 'h', 't', 's', 'v']) if (k in e.w && !Number.isFinite(e.w[k])) e.w[k] = 0;
           if (fou) e.w.s = 0;
         }
-      for (const t in S.rec || {}) if (S.rec[t] > (t == 'sup' || t == 'mono' ? 330 : 240)) delete S.rec[t];
-      for (const k of ['last', 'last2']) if (S[k]?.vmax > 240 && !(S[k].hill < 330 && ['sup', 'mono'].includes(S.ty))) S[k] = null;
+      for (const t in S.rec || {}) if (S.rec[t] > (['sup', 'mono', 'crea', 'crem'].includes(t) ? 420 : 240)) delete S.rec[t];
+      for (const k of ['last', 'last2']) if (S[k]?.vmax > 240 && !(S[k].hill < 330 && ['sup', 'mono', 'crea', 'crem'].includes(S.ty))) S[k] = null;
     }
     if (!S.cy9) {
       S.cy9 = 1;
@@ -24098,6 +24597,7 @@
     magTick(dt);
     rapTick(dt);
     agrTick();
+    atTick();
     pisteTick(dt);
     encTick(dt);
     ancTick(dt);

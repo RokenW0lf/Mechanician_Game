@@ -2191,6 +2191,109 @@ const Sim = (() => {
       },
     },
   });
+  /* les créations du joueur : la carrosserie est un texte (atl) fait par creation.js, avec ses mesures */
+  Object.assign(TYPES, {
+    crea: {
+      b: 'auto',
+      tl: 0.66,
+      n: 'Voiture sur mesure',
+      m: 470,
+      cx: 0.44,
+      R: 0.275,
+      vd: 40,
+      wl: 0.34,
+      va: 32,
+      ch: 110,
+      f: { p: 18, v: 1.7, h: 1.8, k: 0.7, l: 0.3, c: 2, w: 0.14 },
+      rng: { cy: [2, 8, 1], cc: [900, 6500, 20], n: [4, 7, 1], g: [2, 9, 0.05], r: [4000, 9500, 100] },
+      def: {
+        atl: '',
+        cc: 2400,
+        c: 9,
+        r: 6600,
+        f: 6,
+        n: 5,
+        e: 1.36,
+        g: 3.7,
+        d: 3,
+        z: 8,
+        y: 0,
+        cy: 6,
+        cf: 1,
+        ds: 2,
+        lw: 7,
+        sp: 5,
+        am: 6,
+        ro: 1,
+      },
+    },
+    crem: {
+      b: 'moto',
+      n: 'Moto sur mesure',
+      m: 178,
+      cx: 0.36,
+      R: 0.31,
+      vd: 34,
+      wl: 0.5,
+      va: 26,
+      ch: 30,
+      f: { p: 10, v: 1.45, h: 1.5, k: 0.8, l: 0.5, c: 1.3, w: 0.2 },
+      rng: { cy: [1, 6, 1], cc: [200, 1600, 10], n: [3, 7, 1], g: [3, 14, 0.05], r: [3500, 11500, 100] },
+      def: { atl: '', cc: 650, c: 7.8, r: 6800, f: 6, d: 4, n: 5, e: 1.34, g: 5.2, cy: 2, cf: 0, ds: 1, z: 7, lw: 6, sp: 5, am: 6, y: 0 },
+    },
+  });
+  /* ce que mesure une création ; sans texte, la forme de départ */
+  const AT0 = { crea: [0.649, 15.776, 0.119, 0.612, 2, 400, 0, 4.25, 0.335], crem: [1.057, 2.652, 0, 0.5, 2, 0, 0, 2.6, 0.585, 0, 0] },
+    ATM = new Map(),
+    atlM = (t, s) => {
+      if (!AT0[t]) return null;
+      const k = t + (s.atl || '');
+      let q = ATM.get(k);
+      if (!q) {
+        let o = {};
+        try {
+          o = s.atl ? JSON.parse(s.atl) : {};
+        } catch {}
+        q = { m: Array.isArray(o.m) && o.m.every(isFinite) ? o.m : AT0[t], p: o.p || {} };
+        if (ATM.size > 300) ATM.clear();
+        ATM.set(k, q);
+      }
+      return q;
+    };
+  /* deuxième moteur, options : tout ce que la création change à la conduite */
+  const atlK = (t, s, k) => {
+    const A = atlM(t, s);
+    if (!A) return;
+    const [cxa, aire, app, av, , , mot] = A.m,
+      V = TYPES[t],
+      mc = [1, 0.74, 0.55][s.mc | 0] ?? 1,
+      p = A.p;
+    if (t == 'crem') {
+      k.cx *= cxa / 1.057;
+      k.m0 += (aire - 2.652) * 2.3 * mc + (p.ail ? 1.6 : 0) + (p.pou ? 4.5 : 0);
+      k.dn += p.ail ? 0.05 : 0;
+      k.sw *= 1 + (p.pou ? 0.1 : 0);
+      k.ag = (k.ag || 1) * (1 - Math.max(0, aire - 5) * 0.008 - (p.pou ? 0.06 : 0));
+      k.hf *= 1 - (A.m[9] || 0) * 0.07 + (p.oun > 0 && p.car ? 0.02 * p.oun : 0);
+      return;
+    }
+    k.cx *= cxa / 0.6;
+    k.m0 += (aire / 15.776 - 1) * V.m * 0.16 * mc + (A.m[7] - 4.25) * 22 + (p.esc ? 7 : 0) + (p.mob ? 9 : 0) + (p.asp ? 16 : 0);
+    k.dn += Math.max(-0.12, -app * 1.15);
+    k.R *= A.m[8] / 0.335;
+    k.tl = clamp(k.tl + [-0.06, 0.05 + (0.5 - av) * 0.4][Math.min(1, mot)], 0.45, 0.97);
+    /* moteur devant : elle pousse du nez ; derrière : elle tourne vite et prévient moins */
+    k.ag = (k.ag || 1) * (1 + (0.5 - av) * 0.45 + (2.55 - (p.e ?? 2.55)) * 0.12);
+    k.lt *= (1 - Math.abs(av - 0.47) * 0.25) * (1 + ((p.W ?? 1.86) - 1.86) * 0.35 - ((p.gs ?? 0.13) - 0.13) * 0.55);
+    k.hf *= 1 + (p.cal === 0 ? -0.07 : 0) + (p.oui && mot ? 0.05 : 0) + (p.ouc ? 0.03 : 0) - (mot == 1 ? 0.03 : 0);
+    if (p.asp) k.du = 1.06;
+    if (mot == 2) {
+      k.m0 += 34 + (s.en ? 45 : s.cc * 0.016 + (s.cy - 1) * 2);
+      k.du = 1.9 * (k.du || 1);
+      k.tl = 0.97;
+      k.sw *= 1.12;
+    }
+  };
   for (const k in TYPES)
     if (TYPES[k].b == 'auto') {
       TYPES[k].def.gr ??= 0.5;
@@ -2684,6 +2787,8 @@ const Sim = (() => {
     camp: [350, 1500],
     semi: [900, 2750],
     sup: [180, 820],
+    crea: [110, 820],
+    crem: [42, 500],
     mono: [120, 640],
   };
   /* place dans le châssis : ce que tient le bloc avec un cylindre, puis ce que chaque cylindre de plus permet de loger */
@@ -3104,6 +3209,8 @@ const Sim = (() => {
     semi: [0.52, 0.5, 0.38, 1.8, 4.6],
     sup: [1.2, 1.12, 0.06, 0.45, 0],
     mono: [1.38, 1.3, 0.04, 0.15, 0],
+    crea: [1.12, 1.08, 0.07, 0.6, 0],
+    crem: [1.15, 1.15, 0.07, 1, 0],
   };
   /* ce que tes réglages y changent : voie large et ressorts fermes tiennent mieux, hauteur, longueur et charge pèsent */
   function route(T0, s, k, load) {
@@ -3161,6 +3268,8 @@ const Sim = (() => {
       util: 70,
       sup: 80,
       mono: 110,
+      crea: 60,
+      crem: 14,
       trac: 80,
       cam: 190,
       bus: 220,
@@ -3230,6 +3339,8 @@ const Sim = (() => {
       semi: ['pt', 'pf', 'pa', ...D5.slice(1)],
       quad: ['pa', 'pb', 'ps', 'pm', 'd1', 'd2', 'd6', 'n2', 'n3'],
       bug: ['pa', 'pb', 'pm', 'd1', 'd2', 'n3', 'd7', 'n1', 'd6'],
+      crea: ['d6'],
+      crem: [],
       mono: ['pm', 'd1', 'd3', 'd6', 'n1', 'n3', 'n5', 'n6'],
       tond: ['pa', 'pb', 'n2', 'd1', 'd2', 'n3', 'n4', 'd7', 'n1', 'd6'],
       trac: ['pa', 'pb', 'n2', 'd1', 'd2', 'n3', 'n4', 'd7', 'n1', 'd6'],
@@ -3648,9 +3759,14 @@ const Sim = (() => {
       semi: 0.01,
       sup: 0.002,
       mono: 0,
+      crea: 0.006,
+      crem: 0.006,
     },
     aise = (T0, s) => {
-      const t = taille(s);
+      const t = taille(s),
+        A = atlM(T0, s);
+      /* une création se vend aussi sur ses places et son coffre */
+      if (A) return T0 == 'crea' ? (A.m[4] - 2) * 0.016 + Math.min(0.03, A.m[5] * 0.00005) : (A.m[4] - 1) * 0.012;
       return t ? clamp(t.h * 0.5 + t.w * 0.7, -5, 5) * (AI9[T0] ?? 0.006) : 0;
     },
     ornA = (t, s) => (orne(t, s)?.a || 0) + (s.wi > 0 ? VOI[s.ws | 0][5] : 0);
@@ -3734,6 +3850,7 @@ const Sim = (() => {
       k.sw *= clamp(1 - t.w * 0.04 - t.h * 0.022, 0.78, 1.36);
     }
     if (s.ot == 1 || s.oq == 3 || s.dq == 1 || s.dq == 2) k.lt *= 0.985;
+    if (V.def.atl !== undefined) atlK(T0, s, k);
     if (z9) {
       z9.k = k;
       z9.l = load;
@@ -3988,6 +4105,8 @@ const Sim = (() => {
     camp: 27,
     semi: 50,
     sup: 60,
+    crea: 40,
+    crem: 22,
     mono: 90,
   };
   /* l'écart choisi fixe l'étendue de la boîte, qui se tasse quand la première devient trop courte. Les écarts sont plus grands en bas qu'en haut, comme sur une vraie boîte */
@@ -4071,7 +4190,7 @@ const Sim = (() => {
     let q0 = dead ? 0 : torque(s, w, e.rpm) * (s.en > 2 ? th * tu9 : th);
     if (e.T > E[5]) q0 *= clamp(1 - (e.T - E[5]) / 70, 0.3, 1);
     if (e.live && e.bat < 0.08) q0 *= clamp(e.bat / 0.08, 0.12, 1);
-    let F = (q0 * red * k.eff) / k.R;
+    let F = (q0 * red * k.eff * (k.du > 1.5 ? 1.9 : 1)) / k.R;
     const gw = grip(s, e.wet, e.sn, e.te),
       lim = k.mu * (m * G + k.dn * v * v) * k.tl * (grass ? GL[s.tr] : 1) * gw;
     e.slip = F > lim;
@@ -4079,7 +4198,7 @@ const Sim = (() => {
     e.el = th > 0.1 ? 1 : 0;
     const xr9 = e.rpm / E[1],
       ef9 = E[0] - Math.max(0, xr9 - 0.5) * E[7];
-    const P = ((F / Math.max(0.2, k.eff)) * v) / 1000,
+    const P = ((F / Math.max(0.2, k.eff) / (k.du > 1.5 ? 1.9 : 1)) * v) / 1000,
       Pin = dead ? 0 : P / ef9 + (0.012 + E[12] * (s.ey == 2 ? 3 * clamp(e.sn || 0, 0, 1) : 1)) * s.p0;
     const rg9 = s.en == 5 ? (s.a5 ? 3 : 0) : s.en < 3 ? (s.en == 2 && s.p4 ? s.rg * 1.25 : s.rg) : 0;
     let rec = 0;
@@ -4095,7 +4214,7 @@ const Sim = (() => {
       e.T + (((heat / s.p0) * 7.5 - (((s.ro ? 0.95 : 0.55) * vent9(s, v / k.V.va)) / 100) * k.air * k.hf * (GF9[t] || 1) * (e.T - 20)) / 0.3) * dt,
     );
     if (s.en == 5) e.T = 20 - 34 * (e.gl || 0);
-    const dW = ((Pin - ((rec * v) / 1000) * 0.72 * E[0]) * dt) / 3600;
+    const dW = ((Pin * (k.du || 1) - ((rec * v) / 1000) * 0.72 * E[0]) * dt) / 3600;
     e.kwh = (e.kwh || 0) + dW;
     e.bat = clamp(e.bat - (dW * (e.live ? 6 : 1)) / (W * froid9 * (1 - 0.25 * w.p)), 0, 1);
     e.fuel += dW * (s.en == 2 ? 0.34 : s.en == 3 ? 0.098 : s.en == 4 ? 0.098 : s.en == 5 ? 0.2 + (s.uh == 2 ? 0.08 : 0) : 0.13) * E.x.F;
@@ -4254,6 +4373,7 @@ const Sim = (() => {
         e.bat = Math.min(1, e.bat + (m * Math.min(2.2, brake ? 2.2 : 0.5) * v * dt * 0.6) / 1000 / cap);
       else e.bat = Math.min(1, e.bat + (0.8 * k.hk * dt) / cap);
     }
+    if (k.du > 1.5) F *= 1.9;
     const gw = grip(s, e.wet, e.sn, e.te),
       lim = k.mu * (m * G + k.dn * v * v) * k.tl * (grass ? GL[s.tr] : 1) * gw;
     e.slip = F > lim;
@@ -4317,6 +4437,7 @@ const Sim = (() => {
         [1, 0.6, 1.36, 1.24, 0.92 * (1 + ((s.hr ?? 5) - 5) * 0.03) * [1, 0.96, 0.9][s.hj | 0] * ((s.hb ?? 1) == 3 ? 1.14 : 1)][s.ca] *
         [1, 1.5, 1.34, 0.8, 0.92, 0.96][s.dt] *
         k.X.co *
+        (k.du || 1) *
         (1 - ((s.vw ?? 5) - 5) * 0.005) *
         (s.al ? 0.87 : 1) *
         (HM < 0 ? 1 : 1 - s.hy * [0.016, 0.024, 0.034, 0.038][HM]) *
@@ -4725,6 +4846,7 @@ const Sim = (() => {
     cylMax,
     tient,
     taille,
+    atlM,
     sty,
     HD,
     MATN,

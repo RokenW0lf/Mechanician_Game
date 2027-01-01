@@ -1,6 +1,6 @@
 /* Terrain : parcelles à acheter et bâtiments à construire autour du garage. */
 const Terrain = (() => {
-  const { V, T, grp, box, cyl, bar, ball, pipe, bake, mats, std, put, px, N1, N2, N3, mix, cl } = World,
+  const { V, T, grp, box, cyl, bar, tor, ball, pipe, bake, mats, std, put, px, N1, N2, N3, mix, cl } = World,
     H = Math.PI / 2,
     CS = 3.2,
     PW = 8,
@@ -109,6 +109,14 @@ const Terrain = (() => {
       up: 200,
       max: 1,
       d: 'Les grands contrats paient moitié plus. Un budget de publicité fait connaître ta marque.',
+    },
+    cre: {
+      n: 'Maison de création',
+      s: [4, 3],
+      c: 18000000,
+      up: 900,
+      max: 1,
+      d: "Des maquettistes, des tôliers et une soufflerie. Tu y ouvres les ateliers où tu dessines toi-même tes voitures et tes motos, et tu y mets au point des options que personne d'autre n'a.",
     },
   };
   /* la parcelle du départ, en bas au milieu, porte déjà le garage */
@@ -406,6 +414,43 @@ const Terrain = (() => {
       put(g, 'copper', new THREE.SphereGeometry(1.5, 28, 12, 0, 6.3, 0, H), T(0, 3.5, -0.8));
       for (let i = 0; i < 3; i++) box(g, 'white', W * 0.5, 0.13, 0.4, T(0, 0.07 + i * 0.13, D / 2 + 1.35 - i * 0.3), 0.01);
       box(g, 'win', 1.1, 2, 0.1, T(0, 1.4, D / 2 - 0.28), 0.01);
+    },
+    /* la maison de création : un grand porte-à-faux vitré sur un socle noir, une voiture d'argile en vitrine, la gueule de la soufflerie derrière */
+    cre(g, w, h) {
+      const W = w * CS - 1.2,
+        D = h * CS - 1.4;
+      box(g, 'dark', W * 0.92, 2.5, D * 0.86, T(0, 1.25, -0.3), 0.04);
+      box(g, 'win', W * 0.56, 2, 0.1, T(-W * 0.12, 1.25, D * 0.43 - 0.28), 0.01);
+      for (let i = 0; i <= 6; i++) box(g, 'steel', 0.06, 2.1, 0.14, T(-W * 0.4 + i * W * 0.0935, 1.25, D * 0.43 - 0.28), 0.01);
+      box(g, 'white', W, 0.5, D, T(0, 2.75, 0.3), 0.12);
+      box(g, 'glassd', W * 0.96, 1.9, D * 0.92, T(0, 3.95, 0.3), 0.1);
+      for (let i = 0; i <= 14; i++)
+        for (const q of [-1, 1]) box(g, 'steel', 0.05, 1.9, 0.07, T(-W * 0.48 + (i * W * 0.96) / 14, 3.95, 0.3 + q * D * 0.46), 0.01);
+      box(g, 'white', W, 0.5, D, T(0, 5.15, 0.3), 0.12);
+      for (let i = 0; i < 4; i++) {
+        const s = new THREE.Shape();
+        s.moveTo(-D * 0.4, 0);
+        s.lineTo(D * 0.4, 0);
+        s.lineTo(D * 0.4, 1.1);
+        s.closePath();
+        put(g, 'zinc', new THREE.ExtrudeGeometry(s, { depth: W * 0.2, bevelEnabled: false }), T(-W * 0.44 + i * W * 0.23, 5.4, 0.3, 0, H));
+      }
+      cyl(g, 'white', 1.5, 3.4, T(W * 0.3, 2, -D * 0.5 + 0.2, H), 1.1, 32);
+      tor(g, 'steel', 1.5, 0.09, T(W * 0.3, 2, -D * 0.5 - 1.5));
+      cyl(g, 'dark', 1.38, 0.1, T(W * 0.3, 2, -D * 0.5 - 1.46, H), 1.38, 32);
+      for (let i = 0; i < 6; i++)
+        box(
+          g,
+          'steel',
+          0.18,
+          1.25,
+          0.05,
+          T(W * 0.3 + Math.sin(i * 1.047) * 0.66, 2 + Math.cos(i * 1.047) * 0.66, -D * 0.5 - 1.52, 0, 0.5, -i * 1.047),
+          0.01,
+        );
+      for (let i = 0; i < 3; i++) box(g, 'white', 2.6, 0.12, 0.45, T(W * 0.3, 0.06 + i * 0.12, D / 2 + 0.1 - i * 0.3), 0.01);
+      box(g, 'body', 1.5, 2, 0.1, T(W * 0.3, 1.35, D * 0.43 - 0.27), 0.02);
+      cyl(g, 'white', 1.25, 0.14, T(-W * 0.3, 0.07, D / 2 + 0.05), 1.25, 32);
     },
     sie(g, w, h) {
       const W = w * CS - 1.4,

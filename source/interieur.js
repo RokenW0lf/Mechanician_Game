@@ -1,6 +1,6 @@
 /* Intérieurs des bâtiments de service : une salle, des gens au travail, et ce qu'on y décide se voit. */
 const Interieur = (() => {
-  const { V, T, grp, box, cyl, bar, tor, ball, pipe, bake, mats, std, px, mix, N1, N2 } = World,
+  const { V, T, grp, box, cyl, bar, tor, ball, pipe, bake, put, mats, std, px, mix, N1, N2 } = World,
     H = Math.PI / 2;
   mats.parq = World.proc('parquet', 0.55);
   mats.carr = World.proc('carreaux', 0.35);
@@ -246,6 +246,50 @@ const Interieur = (() => {
       box(g, 'tapis', 11, 0.015, 1.2, T(0, 0.008, 0.25), 0.002);
       for (const x of [-5.4, 5.4]) plant(g, x, -4);
       return [];
+    },
+    /* la maquette d'argile à l'échelle un, ses gabarits, le mur de croquis et le ventilateur */
+    cre(g) {
+      shell(g, 'carr', { b: 'dark' });
+      cyl(g, 'dark', 2.9, 0.14, T(-0.6, 0.07, 0.5), 2.9, 56);
+      cyl(g, 'white', 2.8, 0.03, T(-0.6, 0.145, 0.5), 2.8, 56);
+      if (typeof Crea != 'undefined') {
+        const q = Crea.maille('crea', { ...Crea.BASEA, ...Crea.SILA[4][1], lig: 0, ret: 0, aile: 0, toit: 0 }, 0.8).M;
+        for (const [k, m] of q.geo(1))
+          put(g, { p: 'card', v: 'card', c: 'steel', l: 'white', r: 'white' }[k] || 'dark', m, T(-0.6, 0.17, 0.5, 0, 0.5));
+        for (const x of [-1.375, 1.375])
+          for (const z of [-0.86, 0.86]) {
+            const m = T(-0.6, 0.17, 0.5, 0, 0.5).multiply(T(x, 0.35, z, H));
+            cyl(g, 'dark', 0.35, 0.24, m, 0.35, 30);
+            cyl(g, 'card', 0.25, 0.25, m, 0.25, 30);
+          }
+      }
+      for (let i = 0; i < 4; i++) {
+        box(g, 'wood', 0.9, 1.25, 0.05, T(-4.4 + i * 1.15, 2.2, -D / 2 - 0.1), 0.01);
+        box(g, 'paper', 0.78, 0.5, 0.06, T(-4.4 + i * 1.15, 2.45, -D / 2 - 0.09), 0.004);
+        box(g, 'paper', 0.5, 0.36, 0.06, T(-4.5 + i * 1.15, 1.92, -D / 2 - 0.09, 0, 0, 0.06), 0.004);
+      }
+      cyl(g, 'steel', 1.15, 0.5, T(3.6, 1.7, -3.9, H), 1.15, 40);
+      cyl(g, 'dark', 1.05, 0.52, T(3.6, 1.7, -3.89, H), 1.05, 40);
+      for (let i = 0; i < 7; i++)
+        box(g, 'steel', 0.16, 0.95, 0.04, T(3.6 + Math.sin(i * 0.8976) * 0.52, 1.7 + Math.cos(i * 0.8976) * 0.52, -3.6, 0, 0.5, -i * 0.8976), 0.01);
+      box(g, 'wood', 2.2, 0.08, 0.9, T(4.2, 0.9, 2.6), 0.03);
+      for (const x of [3.3, 5.1]) box(g, 'dark', 0.08, 0.88, 0.8, T(x, 0.44, 2.6), 0.01);
+      for (let i = 0; i < 5; i++)
+        box(
+          g,
+          ['orec', 'steel', 'wood', 'white', 'red'][i],
+          0.28,
+          0.06 + (i % 3) * 0.03,
+          0.2,
+          T(3.5 + i * 0.36, 0.98, 2.5 + (i % 2) * 0.24, 0, i * 0.5),
+          0.01,
+        );
+      return [
+        [-3.2, 1.4, 0.6],
+        [1.9, -0.8, -2.2],
+        [4.2, 1.7, H],
+        [-2.2, 3.4, 2.6],
+      ];
     },
     sie(g) {
       shell(g, 'parq');

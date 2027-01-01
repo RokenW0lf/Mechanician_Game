@@ -1056,7 +1056,7 @@ const Plus = (() => {
                 ? ['pisteq', 'pistek', 'pisteq', 'bois']
                 : ['trac', 'cam', 'bus', 'camp', 'semi'].includes(ty)
                   ? ['pisteo', ty == 'trac' ? 'pisteq' : 'pistev', 'pisteo']
-                  : ty == 'mono' || ty == 'sup'
+                  : ty == 'mono' || ty == 'sup' || ty == 'crea'
                     ? ['pistev', 'pistet', 'pistew', 'pistel', 'pisteo']
                     : ty == 'util'
                       ? ['pisteo', 'col', 'pistet', 'plaine']
@@ -1513,6 +1513,36 @@ const Plus = (() => {
       t: ['Quatorze lacets avant le petit déjeuner. Donnez-moi envie de me lever.'],
     },
     {
+      ty: 'crea',
+      r: 'nationale',
+      load: [0, 30],
+      km: [200, 700],
+      f: 'flat',
+      sport: 1,
+      j: ['galeriste', 'couturière', 'armateur'],
+      t: ["Je ne veux pas la même que mon voisin. Je veux celle qui n'existe pas.", 'On m’a dit que vous dessiniez. Montrez-moi.'],
+    },
+    {
+      ty: 'crea',
+      r: 'col',
+      load: [0, 20],
+      km: [150, 500],
+      f: 'hill',
+      sport: 1,
+      j: ['cinéaste', 'collectionneur'],
+      t: ['Elle sera dans mon prochain film. Elle doit être belle de dos, et monter le col pour de vrai.'],
+    },
+    {
+      ty: 'crem',
+      r: 'col',
+      load: [0, 10],
+      km: [150, 500],
+      f: 'hill',
+      sport: 1,
+      j: ['photographe', 'chirurgien', 'ancienne championne'],
+      t: ["J'en ai eu douze. Aucune n'était à moi. Faites-m'en une.", 'Je la garderai toute ma vie, alors prenez votre temps.'],
+    },
+    {
       ty: 'mono',
       r: 'col',
       load: [0, 0],
@@ -1710,7 +1740,7 @@ const Plus = (() => {
   }
   /* ---- ce qui compte vraiment pour celui qui passe la porte. Les profils se contredisent : aucune machine ne plaît à tous ----
      pq : combien il paie, kq : la distance, vq : la part de vitesse qu'il garde, l : poids dans le tirage */
-  const LEG = ['velo', 'mob', 'moto', 'auto', 'sup', 'mono', 'bug', 'quad', 'scoot', 'side', 'trip'];
+  const LEG = ['velo', 'mob', 'moto', 'auto', 'sup', 'mono', 'bug', 'quad', 'scoot', 'side', 'trip', 'crea', 'crem'];
   const PRO = {
     presse: {
       n: 'Pressé',
@@ -1771,7 +1801,7 @@ const Plus = (() => {
         'Le médecin a dit : plus de secousses. Je vous transmets.',
         'Je transporte des œufs. Vous voyez le problème.',
         "La dernière m'a fait tomber un plombage.",
-        ['Ma mère monte avec moi. Elle a quatre-vingt-deux ans et elle donne son avis.', 'moto auto side util camp bus sup'],
+        ['Ma mère monte avec moi. Elle a quatre-vingt-deux ans et elle donne son avis.', 'moto auto side util camp bus sup crea'],
         'Après une heure, je veux encore sentir mes mains.',
         "Je livre des gâteaux de mariage. À l'arrivée, il faut qu'ils aient encore trois étages.",
       ],

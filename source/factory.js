@@ -334,6 +334,7 @@ const Fac = (() => {
       semi: [0.75, 5.85, 1.75, 2.3, 'seul'],
       sup: [1, 4.27, 1.97, 1.29, 'pv'],
       mono: [1, 3.78, 1.78, 0.98, 'pv'],
+      crea: [1, 3.9, 1.75, 1.3, 'pv'],
     },
     TYP = {};
   const tyV = (k) => (base(k) == 'veh' ? TYP[tag(k)] || M.ty || 'velo' : null),

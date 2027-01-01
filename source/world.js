@@ -487,6 +487,8 @@ const World = (() => {
     semi: [-3.95, 3.75, 0.6, 2.85, 1.02, 1.2, 0.5, 0.12],
     sup: [-1.74, 1.72, 0.2, 1.05, 0.76, 0.42, 0.42, 0.3],
     mono: [-1.54, 1.76, 0.16, 0.66, 0.36, 0.4, 0.5, 0.4],
+    crea: [-1.76, 1.74, 0.2, 1.06, 0.76, 0.42, 0.42, 0.3],
+    crem: [-1.82, 1.92, 0.6, 1.8, 0.37, 0.6, 0.7, 0.2],
   };
   const boite = (u, ty, k = 1, c = 0) => {
     const b = BXT[ty] || BXT.auto;
@@ -532,6 +534,8 @@ const World = (() => {
     semi: [3.85, 2.9, 1.04],
     sup: [2, 2.02, 0.94],
     mono: [1.76, 1.54, 0.85],
+    crea: [1.78, 1.78, 0.8],
+    crem: [1.92, 1.82, 0.27],
   };
   const dent = (u, d, ty, s = 1, c = 0) => {
     u.dm.value.set(...(d || [0, 0, 0, 0]));
@@ -6991,7 +6995,146 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     bar(G, 'dark', V(...f), V(a[0] - L * 0.3, a[1], a[2]), 0.014);
     B.out = silencieux(G, s, A, d, r, L, er);
   }
+  /* ---------- les créations du joueur ----------
+     creation.js rend des surfaces par matière ; ici on leur donne les matières du jeu. Le groupe B.peau se refait seul pendant que le doigt tire un point */
+  const PEAU = {
+      p: 0,
+      v: 'glassd',
+      n: 'dark',
+      t: 'sombre',
+      g: 'sombre',
+      c: 'chrome',
+      a: 'steel',
+      l: 'phhal',
+      r: 'feur',
+      w: 'white',
+      b: 'white',
+      cuir: 'leather',
+    },
+    peau9 = (P, ty, s, C, e) => {
+      const q = Crea.lire(ty, s.atl).p,
+        r = Crea.maille(ty, q, e.fin || 1, e);
+      for (const [k, g] of r.M.geo(ty == 'crem' ? 1 : Crea.SK))
+        put(P, k == 'p' ? C : k == 'l' && FEL ? FEL : k == 'v' && ty == 'crem' ? 'vitre' : PEAU[k], g);
+      return { ...r, p: q };
+    },
+    /* la boîte qu'occupe le moteur, en mètres : elle suit la cylindrée, le nombre de cylindres et leur forme */
+    bloc9 = (s) => {
+      if (s.en) return { l: 0.34 + (s.pe || 5) * 0.012, w: 0.46, h: 0.34 + (s.en > 2 ? 0.1 : 0) };
+      const c = s.cy || 1,
+        d = ((s.cc / c / 400) ** (1 / 3) || 1) * 0.11,
+        v = s.cf || s.dt > 3,
+        n = v ? Math.ceil(c / 2) : c;
+      return { l: 0.2 + n * d, w: v ? (s.cf == 2 ? 0.78 : 0.62) : 0.44, h: v ? (s.cf == 2 ? 0.34 : 0.47) : 0.5 };
+    };
+  /* un moteur pas encore cuit, ramené dans une boîte : milieu en x, pied en y, longueur, hauteur, largeur */
+  function cale9(e, x, y, L, H9, W9) {
+    const v = new THREE.Vector3(1e9, 1e9, 1e9),
+      w = v.clone().negate(),
+      q = new THREE.Vector3(),
+      va = (o, M) => {
+        o.updateMatrix();
+        M = M.clone().multiply(o.matrix);
+        for (const { g } of o.list || []) {
+          if (!g.boundingBox) g.computeBoundingBox();
+          const { min: a, max: b } = g.boundingBox;
+          for (let i = 0; i < 8; i++) {
+            q.set(i & 1 ? b.x : a.x, i & 2 ? b.y : a.y, i & 4 ? b.z : a.z).applyMatrix4(M);
+            v.min(q);
+            w.max(q);
+          }
+        }
+        for (const c of o.children) va(c, M);
+      };
+    va(e, new THREE.Matrix4());
+    const k = Math.min(1, H9 / (w.y - v.y), L / (w.x - v.x), W9 / (w.z - v.z));
+    e.scale.multiplyScalar(k);
+    e.position.x = x - ((v.x + w.x) / 2 - e.position.x) * k;
+    e.position.y = y - (v.y - e.position.y) * k;
+  }
+  /* pendant qu'on dessine : seule la peau est refaite, le reste suit quand le doigt se lève */
+  function repeau(B, ty, s) {
+    const P = B.peau;
+    if (!P) return;
+    while (P.children.length) trash(P.children[0]);
+    P.list = [];
+    dans9(ty, s, {}, () => {
+      OWN = 0;
+      peau9(P, ty, s, 'veh', { ...(B.pe9 || {}), fin: 0.8 });
+    });
+    bake(P);
+  }
+  /* ce qu'il y a dedans : sièges, têtes, coffre. Le moteur, lui, est le vrai */
+  function dedans9(B, s) {
+    if (B.plan) {
+      trash(B.plan);
+      B.plan = null;
+    }
+    const p = Crea.lire('crea', s.atl).p,
+      { F, cab } = Crea.maille('crea', p, 0.5),
+      b = Crea.bord(p, F, cab, bloc9(s)),
+      G = (B.plan = grp(B, new THREE.Matrix4().makeScale(Crea.SK, Crea.SK, Crea.SK)));
+    for (const q of b.B) {
+      if (q.t == 'm') {
+        for (const x of [-q.l / 2, q.l / 2])
+          for (const z of [-q.w / 2, q.w / 2]) bar(G, q.ok ? 'hv' : 'red', V(x + q.x, q.y, z), V(x + q.x, q.y + q.h, z), 0.008);
+        for (const y of [q.y, q.y + q.h]) {
+          for (const z of [-q.w / 2, q.w / 2]) bar(G, q.ok ? 'hv' : 'red', V(q.x - q.l / 2, y, z), V(q.x + q.l / 2, y, z), 0.008);
+          for (const x of [-q.l / 2, q.l / 2]) bar(G, q.ok ? 'hv' : 'red', V(q.x + x, y, -q.w / 2), V(q.x + x, y, q.w / 2), 0.008);
+        }
+      } else if (q.t == 's') {
+        const y = p.gs + 0.1;
+        for (const z of [0.36, -0.36]) {
+          box(G, 'leather', 0.5, 0.14, 0.44, T(q.x + 0.18, y + 0.14, z, 0, 0, 0.15), 0.05);
+          box(G, 'leather', 0.13, 0.58, 0.42, T(q.x - 0.12, y + 0.44, z, 0, 0, 0.3), 0.05);
+          ball(G, q.ok ? 'white' : 'red', q.x - 0.06, y + 0.76 - (q.ar ? 0.06 : 0), z, 0.12, 0.13, 0.11);
+        }
+      } else box(G, 'vitre', q.l, q.h, Math.max(0.2, q.w), T(q.x, p.gs + 0.26 + q.h / 2, 0), 0.03);
+    }
+    bake(G);
+  }
   const ENG = {
+    crea(B, U, F, s, C, g) {
+      const P = (B.peau = grp(U)),
+        K = Crea.SK,
+        { p, F: f, cab } = peau9(P, 'crea', s, C, {}),
+        b = Crea.bord(p, f, cab, bloc9(s)),
+        mo = b.B.filter((q) => q.t == 'm'),
+        zr = (x) => {
+          const c = f.sec(x);
+          return (f.cote(c, c.yb) - 0.012 + p.voie) * K;
+        },
+        xf = f.xA * K,
+        xr = f.xB * K,
+        ra = p.R * K,
+        rb = p.Rb * K,
+        tk = 0.72 + (s.lw ?? 4) * 0.07;
+      for (const z of [-1, 1]) {
+        roue4(B, C, s, xf, z * (zr(f.xA) - 0.1 * tk), ra, 0.2, { dir: 1, rr: 0.72, rim: 'steel' });
+        roue4(B, C, s, xr, z * (zr(f.xB) - 0.115 * tk), rb, 0.23, { rr: 0.72, rim: 'steel' });
+        for (const [x, y] of [
+          [xf, ra],
+          [xr, rb],
+        ]) {
+          for (const q of [-0.16, 0.16]) bar(F, 'dark', V(x + q, y * 0.8, z * 0.16), V(x, y * 0.92, z * (zr(f.xA) - 0.2)), 0.018);
+          ressort(F, s, x - 0.03, y * 0.95, y + 0.2, z * (zr(f.xA) - 0.24), 0.8);
+        }
+        bar(F, 'steel', V(xr, rb, z * 0.08), V(xr, rb, z * (zr(f.xB) - 0.18)), 0.022);
+      }
+      rail(F, s, xr - 0.16, xf + 0.1, (p.gs + 0.05) * K, 0.26, 0.8);
+      box(F, 'dark', (xf - xr) * 0.86, 0.02, zr(0) * 1.5, T((xf + xr) / 2, (p.gs + 0.02) * K, 0), 0.006);
+      if (ECH(s)) B.out = V(f.xr * K - 0.08, (p.gs + 0.1) * K, p.ech == 3 ? 0 : 0.38);
+      g.seat = [b.xs * K, (p.gs + 0.16) * K, p.toit == 3 ? 0.3 : 0.28, 0.35];
+      g.e = [mo[0].x * K, (p.gs + 0.09) * K, 0.86];
+      B.e2 = mo[1] ? (mo[1].x - mo[0].x) * K : 0;
+      g.ax = [xf, xr, ra, rb, zr(f.xA)];
+      g.y = (p.gs + 0.06) * K;
+      g.top = p.H * K;
+      g.cr = [f.x3 * K, f.x0 * K];
+      g.nz = [f.xf * K - 0.06, p.hn * 0.8 * K];
+      g.len = [f.xr * K, f.xf * K];
+      g.wy = p.ht * K + 0.1;
+    },
     /* tondeuse autoportée */
     tond(B, U, F, s, C, g, lf, hf) {
       const xf = 0.58 * lf,
@@ -9372,6 +9515,11 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     {
       const e = (B.eng = engine(F, T(g.e[0], g.e[1], 0, 0, H, 0), s));
       e.scale.setScalar(0.4 * g.e[2] * (s.cc / Sim.TYPES[ty].def.cc) ** 0.14);
+      /* sur une création, le moteur tient dans la boîte annoncée au dessinateur */
+      if (ty == 'crea') {
+        const b = bloc9(s);
+        cale9(e, g.e[0], g.e[1], b.l * 1.15 * Crea.SK, b.h * Crea.SK, b.w * 1.15 * Crea.SK);
+      }
       OWN = 1;
     }
     if (ECH(s)) {
@@ -11706,7 +11854,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     VT9 = s && Sim.pieces(ty).includes('d4') ? s.d4 | 0 : 0;
     FR9 = s;
     FEL = s ? ['phamp', 'phhal', 'phxen', 'phdio'][s.fe | 0] : '';
-    STY = s ? s.bs | 0 : 0;
+    STY = s && s.atl === undefined ? s.bs | 0 : 0;
     SVC = o.role || 'veh';
     SGB = ['bus', 'camp', 'cam', 'semi', 'util'].includes(ty) ? 1 : 0;
     try {
@@ -16297,6 +16445,15 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
       B.stand = grp(B);
       OWN = 0;
       bake(B);
+      if (B.e2 && B.eng) {
+        const e = B.eng,
+          c = e.clone(true);
+        e.updateMatrix();
+        const m = e.matrix.clone(),
+          w = m.clone().setPosition(e.position.x + B.e2, e.position.y, e.position.z);
+        m.invert().multiply(w).decompose(c.position, c.quaternion, c.scale);
+        e.add(c);
+      }
       /* un long moteur recule jusqu'à la tôle arrière de l'autobus, pas au travers */ if (t0 == 'bus' && B.eng) {
         const e = B.eng,
           p9 = e.parent;
@@ -16934,8 +17091,14 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
       wheel2(B, a, 0.585, hr, { rim: 'chrome', sp: 24, drum: dr, tr: s?.tr, zm: s?.zm, d: s?.d, zf: zr });
       wheel2(B, b, 0.585, hf, { rim: 'chrome', sp: 24, drum: dr, tr: s?.tr, zm: s?.zm, d: s?.d, zf });
       if (s) cyl(B.wheels[0], 'dark', cs, 0.03, T(0, 0, -Math.max(0.17, hr + 0.02), H));
-      garde(B, C, a, 0.685 + up, 0.08, hr, 0.75, PI * 0.55);
-      garde(B, C, b, 0.672 + up, 0.065, hf, 0.75, PI * 0.45);
+      const CM9 = t0 == 'crem' && !!s;
+      if (CM9) {
+        B.pe9 = { fx, sy };
+        peau9((B.peau = grp(B)), 'crem', s, C, B.pe9);
+      } else {
+        garde(B, C, a, 0.685 + up, 0.08, hr, 0.75, PI * 0.55);
+        garde(B, C, b, 0.672 + up, 0.065, hf, 0.75, PI * 0.45);
+      }
       for (const z of [-0.15, 0.15]) {
         const g = Math.sign(z),
           rr = [0.031, 0.024, 0.03][mf] * t3 ** (mf ? 0.5 : 1),
@@ -17095,7 +17258,8 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
           for (let i = 0; i < 7; i++) tor(B, 'red', da + 0.024, cs2, T(-1.125 - i * 0.005, 1.14 - i * 0.055, zs, H));
         });
       }
-      if (DZ('pr')) reserv9(B, C, 0.2, 1.52, 0.06, 1.12 * (1 + rv * 0.06), 0.46 * (1 + rv * 0.16), 0.235 * (1 + rv * 0.16), DZ('pr'));
+      if (CM9);
+      else if (DZ('pr')) reserv9(B, C, 0.2, 1.52, 0.06, 1.12 * (1 + rv * 0.06), 0.46 * (1 + rv * 0.16), 0.235 * (1 + rv * 0.16), DZ('pr'));
       else if (EN9 == 1 && !RP9()) {
         coque(
           B,
@@ -17318,7 +17482,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
           2,
         );
         for (const x of [-0.86, -0.52]) bar(B, 'dark', V(x, 1.29, 0), V(x, 1.47 + sy, 0), 0.02);
-      } else if (!PS('ps')) {
+      } else if (!PS('ps') && !CM9) {
         /* une selle d'un seul tenant : assise creusée, bosse du passager, bec qui se glisse sous le réservoir */ {
           const xr = -1.33 + qx * 0.8 - qu * 0.12,
             h = Math.max(0, qu) * 0.03;
@@ -17362,9 +17526,9 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
             );
         }
       }
-      if (sy > 0.02) box(B, C, 0.9, sy + 0.05, 0.24, T(-0.66, 1.36 + sy / 2, 0), 0.03);
-      if (qu < -0.3 && !PS('pq') && !DZ('pq')) ball(B, C, -1.15, 1.5 + sy, 0, 0.26, 0.13, 0.19, 0.22);
-      if (!PS('pf') && !DZ('pf'))
+      if (sy > 0.02 && !CM9) box(B, C, 0.9, sy + 0.05, 0.24, T(-0.66, 1.36 + sy / 2, 0), 0.03);
+      if (qu < -0.3 && !CM9 && !PS('pq') && !DZ('pq')) ball(B, C, -1.15, 1.5 + sy, 0, 0.26, 0.13, 0.19, 0.22);
+      if (!PS('pf') && !DZ('pf') && !CM9)
         for (const z of [-0.18, 0.18]) {
           box(B, C, 0.52, 0.34, 0.06, T(-0.52, 1.06, z), 0.06);
           box(B, 'chrome', 0.16, 0.06, 0.02, T(-0.5, 1.1, z * 1.2), 0.006);
@@ -17405,7 +17569,8 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         hx = CAR9 && !T9 ? (S9 == 1 ? 1.2 + s.y * 0.016 : 1.13 + s.y * 0.01) : 1;
       bar(B, 'dark', V(0.8, 1.64, 0), V(hx, 1.63, 0), 0.05);
       for (const z of [-0.1, 0.1]) bar(B, 'dark', V(0.8, 1.65, z), V(0.86, 1.82, z), 0.02);
-      if (T9) tete9(B, C, s, hx, 1.62, 0.165, T9);
+      if (CM9);
+      else if (T9) tete9(B, C, s, hx, 1.62, 0.165, T9);
       else if (EN9 == 1) masque(B, hx + 0.05, 1.63);
       else {
         if (EN9 == 2) halo(B, hx + 0.125, 1.62, 0, CAR9 ? 0.137 : 0.16);
@@ -17432,16 +17597,22 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
           if (STY == 4) for (const y of [1.47, 1.77]) bar(B, 'steel', V(hx + 0.14, y, 0), V(hx - 0.02, y > 1.6 ? 1.74 : 1.5, 0), 0.009);
         }
       }
-      if (!T9) feu(B, s, hx + 0.13, 1.62, 0.145);
+      if (!T9 && !CM9) feu(B, s, hx + 0.13, 1.62, 0.145);
       for (const z of [-0.1, 0.1]) {
         cyl(B, 'dark', 0.075, 0.1, T(0.86, 1.83, z, 0, 0, -0.7));
         cyl(B, 'white', 0.06, 0.012, T(0.825, 1.875, z, 0, 0, -0.7));
       }
-      if (!DZ('pq')) box(B, 'lampr', 0.08, 0.1, 0.2, T(-1.72 + Math.max(-0.1, qx * 0.4), 1.2, 0), 0.03);
+      if (!DZ('pq') && !CM9) box(B, 'lampr', 0.08, 0.1, 0.2, T(-1.72 + Math.max(-0.1, qx * 0.4), 1.2, 0), 0.03);
       if ((PS('pb') && !DZ('pq')) || DZ('pb'))
         for (const z of [-1, 1])
           bar(B, 'dark', V(-1.7 + Math.max(-0.1, qx * 0.4), 1.2, z * 0.08), V(-1.4 + qx, 1.24 + Math.max(0, qu) * 0.05, z * 0.15), 0.014);
       for (const z of [-0.26, 0.26]) {
+        if (CM9) {
+          const q = Crea.lire('crem', s.atl).p;
+          ball(B, 'lamp', q.qx + 0.16, q.qy - q.qh - 0.04, z * 0.62, 0.045, 0.03, 0.05);
+          if (!q.car) ball(B, 'lamp', 0.95, 1.42, z * 1.05, 0.05, 0.05, 0.05);
+          continue;
+        }
         ball(B, 'lamp', -1.5, 1.22, z, 0.05, 0.05, 0.05);
         ball(B, 'lamp', 0.95, 1.42, z * 1.05, 0.05, 0.05, 0.05);
       }
@@ -17683,6 +17854,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
         const e = (B.eng = engine(B, T(0.1, 0.32, 0), s));
         OWN = 1;
         e.scale.setScalar(es);
+        /* sous un réservoir dessiné, le moteur ne dépasse pas */ if (CM9) cale9(e, 0.06, 0.24, 1.16, 1.06 - Crea.lire('crem', s.atl).p.rbj, 0.66);
         const ze = Math.max(0.31, zr + 0.15),
           zh = Math.max(0.195, zr + 0.045) + da + 0.024 + cs2 + 0.1;
         ligne(B, B, e, s, {
@@ -17710,7 +17882,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
           },
         });
       }
-      for (const z of [-1, 1]) {
+      for (const z of CM9 ? [] : [-1, 1]) {
         bar(B, 'dark', V(-1.5, 1.22, z * 0.26), V(-1.42 + Math.min(0, qx), 1.24, z * 0.14), 0.012);
         bar(B, 'dark', V(0.95, 1.42, z * 0.273), V(0.9, 1.4, z * zf), 0.012);
       }
@@ -21617,6 +21789,9 @@ gl_FragColor=vec4(vec3(1.,.87,.66)*a*k*s.w,1.);
     pipe,
     engine,
     vehicle,
+    repeau,
+    dedans9,
+    bloc9,
     tint,
     xray,
     wx,

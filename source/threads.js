@@ -156,7 +156,7 @@ const Threads = (() => {
     st.go = 1;
     const c = navigator.hardwareConcurrency || 4;
     for (let i = 0; i < (c > 3 ? 2 : 1); i++) ouvre('sim', ['sim.js']);
-    if (c > 1) ouvre('geo', ['three.min.js', 'sim.js', 'carrosserie.js', 'world.js']);
+    if (c > 1) ouvre('geo', ['three.min.js', 'sim.js', 'carrosserie.js', 'creation.js', 'world.js']);
   }
   /* toute simulation demandée par « yield* Sim.useG » part dans un atelier ; sinon elle continue ici, en tranches */
   const G0 = Sim.useG;
