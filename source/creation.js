@@ -88,7 +88,13 @@ const Crea = (() => {
       }
       return -1;
     };
-    const sec = (x) => {
+    const SEC = new Map(),
+      sec = (x) => {
+        let s = SEC.get(x);
+        if (!s) SEC.set(x, (s = sec9(x)));
+        return s;
+      };
+    const sec9 = (x) => {
       const dA = xf - x,
         dR = x - xr,
         iz = rond(dA, p.rAv) + rond(dR, p.rAr),
@@ -231,14 +237,24 @@ const Crea = (() => {
         W = new Map();
       for (const [q, n] of this.l) N.set(n, q * 3);
       /* deux bords de tôle qui se touchent et se suivent partagent leur lumière : pas de fausse pliure entre deux panneaux */
+      const nx = new Int32Array(this.v.length / 3);
       for (const m of ['p', 'P']) {
         W.clear();
-        for (const q of new Set(this.g[m] || [])) {
-          const k = ((Math.round(P[q * 3] * 3e3) + 2e4) * 4e4 + Math.round(P[q * 3 + 1] * 3e3) + 2e4) * 4e4 + Math.round(P[q * 3 + 2] * 3e3) + 2e4;
-          W.has(k) ? W.get(k).push(q) : W.set(k, [q]);
+        nx.fill(0);
+        const multi = [];
+        for (const q of this.g[m] || []) {
+          if (nx[q]) continue;
+          nx[q] = -1;
+          const k = ((Math.round(P[q * 3] * 3e3) + 2e4) * 4e4 + Math.round(P[q * 3 + 1] * 3e3) + 2e4) * 4e4 + Math.round(P[q * 3 + 2] * 3e3) + 2e4,
+            a = W.get(k);
+          if (a === undefined) W.set(k, q);
+          else if (typeof a == 'number') {
+            const L = [a, q];
+            W.set(k, L);
+            multi.push(L);
+          } else a.push(q);
         }
-        for (const L of W.values()) {
-          if (L.length < 2) continue;
+        for (const L of multi) {
           const o = L.map((q) => [N[q * 3], N[q * 3 + 1], N[q * 3 + 2]]);
           L.forEach((q, i) => {
             const a = [0, 0, 0];
@@ -249,8 +265,17 @@ const Crea = (() => {
         }
       }
       for (const m in this.g) {
-        const L = (O[m] = []);
-        for (const q of this.g[m]) L.push(P[q * 3] * k, P[q * 3 + 1] * k, P[q * 3 + 2] * k, N[q * 3], N[q * 3 + 1], N[q * 3 + 2]);
+        const G9 = this.g[m],
+          L = (O[m] = new Float32Array(G9.length * 6));
+        for (let i = 0, j = 0; i < G9.length; i++, j += 6) {
+          const q = G9[i] * 3;
+          L[j] = P[q] * k;
+          L[j + 1] = P[q + 1] * k;
+          L[j + 2] = P[q + 2] * k;
+          L[j + 3] = N[q];
+          L[j + 4] = N[q + 1];
+          L[j + 5] = N[q + 2];
+        }
       }
       g.dispose();
       return O;
@@ -258,26 +283,31 @@ const Crea = (() => {
   }
   /* toutes les surfaces d'une voiture, prêtes à dessiner : [matière, géométrie] */
   function surfaces(r, k = 1) {
-    const S = r.M.plat(),
+    const S = { ...(r.M.PL ??= r.M.plat()) },
       D = r.D.plat(),
       N = r.N.plat(),
       O = {};
-    S.p = perce(S.p, r.T);
+    S.p = perce(S.p.slice(), r.T);
     if (N.n) N.n = perce(N.n, r.T);
     for (const L of [S, D, N]) for (const m in L) (O[m] ||= []).push(L[m]);
     return Object.entries(O).map(([m, L]) => {
-      const n = L.reduce((s, a) => s + a.length, 0) / 6,
-        p = new Float32Array(n * 3),
-        q = new Float32Array(n * 3);
+      let n = 0;
+      /* un triangle coupé porte NaN : il n'est pas dessiné */
+      for (const a of L) for (let j = 0; j < a.length; j += 18) if (a[j] === a[j]) n += 9;
+      const p = new Float32Array(n),
+        q = new Float32Array(n);
       let i = 0;
       for (const a of L)
-        for (let j = 0; j < a.length; j += 6, i += 3) {
-          p[i] = a[j] * k;
-          p[i + 1] = a[j + 1] * k;
-          p[i + 2] = a[j + 2] * k;
-          q[i] = a[j + 3];
-          q[i + 1] = a[j + 4];
-          q[i + 2] = a[j + 5];
+        for (let t = 0; t < a.length; t += 18) {
+          if (a[t] !== a[t]) continue;
+          for (let j = t; j < t + 18; j += 6, i += 3) {
+            p[i] = a[j] * k;
+            p[i + 1] = a[j + 1] * k;
+            p[i + 2] = a[j + 2] * k;
+            q[i] = a[j + 3];
+            q[i + 1] = a[j + 4];
+            q[i + 2] = a[j + 5];
+          }
         }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(p, 3));
@@ -460,14 +490,32 @@ const Crea = (() => {
       b1: Math.max(...H.map((q) => q[1])),
     });
   };
+  /* le même, regardé de biais : d = [x, z], la direction d'où l'on regarde. Sert aux pièces qui tournent avec le coin */
+  const trouD = (L, pts, d, marge = 0.06) => {
+    const Q = pts.map((q) => [q[2] * d[0] - q[0] * d[1], q[1], q[0] * d[0] + q[2] * d[1]]);
+    trou(
+      L,
+      Q.map((q) => [q[2], q[1], q[0]]),
+      0,
+      1,
+      marge,
+    );
+    const h = L[L.length - 1],
+      g = Math.abs(d[0]) > 0.7 ? 2 : 0,
+      w = pts.map((q) => q[g]);
+    Object.assign(h, { d, g, g0: Math.min(...w), g1: Math.max(...w) });
+  };
   /* A : sommets à la suite, six nombres chacun (place, normale). Rend la même liste, trouée */
-  function perce(A, trous) {
+  function perce(A0, trous) {
+    if (!trous.length) return A0;
+    let A = A0,
+      fin = A0.length;
     /* les triangles sont rangés par tranches de 8 cm, en x et en z : chaque trou ne regarde que ses voisins */
     const c9 = 0.08,
       G = [[], [], []],
       vu = [],
       range = (i) => {
-        for (const w of [0, 2]) {
+        for (let w = 0; w < 3; w += 2) {
           const a = A[i + w],
             b = A[i + 6 + w],
             c = A[i + 12 + w],
@@ -475,41 +523,45 @@ const Crea = (() => {
           for (let k = Math.floor(Math.min(a, b, c) / c9) + 64; k <= n; k++) (G[w][k] ||= []).push(i);
         }
       };
-    for (let i = 0; i < A.length; i += 18) range(i);
+    for (let i = 0; i < fin; i += 18) range(i);
     let num = 0;
     for (const h of trous) {
       const [u, v] = AX2[h.axe],
         w = h.axe,
-        { a0, a1, b0, b1, H } = h,
+        { a0, a1, b0, b1, H, d: bi } = h,
+        /* place le long du trou, et avancée vers celui qui regarde */
+        U = bi ? (B, i) => B[i + 2] * bi[0] - B[i] * bi[1] : (B, i) => B[i + u],
+        Wd = bi ? (B, i) => B[i] * bi[0] + B[i + 2] * bi[1] : (B, i) => B[i + w] * h.s,
+        gg = bi ? h.g : u,
         L = [];
       num++;
-      for (let k = Math.floor(a0 / c9) + 64; k <= Math.floor(a1 / c9) + 64; k++)
-        for (const i of G[u][k] || [])
+      for (let k = Math.floor((bi ? h.g0 : a0) / c9) + 64; k <= Math.floor((bi ? h.g1 : a1) / c9) + 64; k++)
+        for (const i of G[gg][k] || [])
           if (vu[i] !== num) {
             vu[i] = num;
             L.push(i);
           }
       for (const i of L) {
-        const u0 = A[i + u],
-          u1 = A[i + 6 + u],
-          u2 = A[i + 12 + u];
+        const u0 = U(A, i),
+          u1 = U(A, i + 6),
+          u2 = U(A, i + 12);
         /* un triangle déjà coupé porte NaN : il ne passe aucune de ces portes */
         if (!(u0 <= a1 || u1 <= a1 || u2 <= a1) || !(u0 >= a0 || u1 >= a0 || u2 >= a0)) continue;
         const v0 = A[i + v],
           v1 = A[i + 6 + v],
           v2 = A[i + 12 + v];
         if (!(v0 <= b1 || v1 <= b1 || v2 <= b1) || !(v0 >= b0 || v1 >= b0 || v2 >= b0)) continue;
-        if ((A[i + 3 + w] + A[i + 9 + w] + A[i + 15 + w]) * h.s < 0.06) continue;
-        const c = (A[i + w] + A[i + 6 + w] + A[i + 12 + w]) / 3;
+        if (Wd(A, i + 3) + Wd(A, i + 9) + Wd(A, i + 15) < 0.06) continue;
+        const c = ((Wd(A, i) + Wd(A, i + 6) + Wd(A, i + 12)) / 3) * (bi ? 1 : h.s);
         if (c < h.w0 || c > h.w1) continue;
-        let P = [A.slice(i, i + 6), A.slice(i + 6, i + 12), A.slice(i + 12, i + 18)];
+        let P = [0, 6, 12].map((o) => [A[i + o], A[i + o + 1], A[i + o + 2], A[i + o + 3], A[i + o + 4], A[i + o + 5]]);
         const S = [];
         for (let e = 0; e < H.length && P.length > 2; e++) {
           const a = H[e],
             b = H[(e + 1) % H.length],
             nx = b[1] - a[1],
             ny = a[0] - b[0],
-            d = P.map((q) => (q[u] - a[0]) * nx + (q[v] - a[1]) * ny);
+            d = P.map((q) => (U(q, 0) - a[0]) * nx + (q[v] - a[1]) * ny);
           if (!d.some((q) => q > 0)) continue;
           const I = [],
             O = [];
@@ -530,14 +582,21 @@ const Crea = (() => {
         if (P.length < 3) continue;
         for (const O of S)
           for (let k = 1; k + 1 < O.length; k++) {
-            const i9 = A.length;
-            for (const q of [O[0], O[k], O[k + 1]]) A.push(q[0], q[1], q[2], q[3], q[4], q[5]);
-            range(i9);
+            if (fin + 18 > A.length) {
+              const B = new Float32Array(A.length * 1.4 + 1800);
+              B.set(A);
+              A = B;
+            }
+            A.set(O[0], fin);
+            A.set(O[k], fin + 6);
+            A.set(O[k + 1], fin + 12);
+            range(fin);
+            fin += 18;
           }
         for (let k = 0; k < 18; k++) A[i + k] = NaN;
       }
     }
-    return A.filter((q) => q === q);
+    return A.subarray(0, fin);
   }
 
   /* ---- l'habitacle : des montants épais, et de vraies vitres posées en retrait dans leur joint ---- */
@@ -907,6 +966,115 @@ const Crea = (() => {
       pr = l;
     }
   }
+  /* le même autour d'une direction quelconque n */
+  function tourneN(M, P, c, n, N = 24) {
+    const l = Math.hypot(n[0], n[2]) || 1,
+      u = [-n[2] / l, 0, n[0] / l],
+      v = [u[1] * n[2] - u[2] * n[1], u[2] * n[0] - u[0] * n[2], u[0] * n[1] - u[1] * n[0]];
+    let pr = null;
+    for (const [m, d, r] of P) {
+      const k = [];
+      for (let i = 0; i < N; i++) {
+        const a = Math.cos((i / N) * TAU) * r,
+          b = Math.sin((i / N) * TAU) * r;
+        k.push(M.pt(...[0, 1, 2].map((h) => c[h] + n[h] * d + u[h] * a + v[h] * b)));
+      }
+      if (pr) for (let i = 0; i < N; i++) M.q(m, pr[i], k[i], k[(i + 1) % N], pr[(i + 1) % N]);
+      pr = k;
+    }
+  }
+  /* le tour de la caisse, du milieu du pare-chocs jusqu'à la roue, en passant par le coin. s : 1 devant, -1 derrière.
+     La tôle est tranchée à chaque hauteur ; on s'y repère par la distance parcourue depuis le milieu */
+  function ruban(F, M, s) {
+    const xl = s > 0 ? Math.min(F.xA + F.Ra + 0.035, F.xf - 0.08) : Math.max(F.xB - F.Rb - 0.035, F.xr + 0.08),
+      xo = s > 0 ? F.xA : F.xB,
+      A = M.v,
+      I = M.g.p,
+      c = 0.03,
+      pas = 0.006,
+      B = new Map(),
+      K = new Map();
+    for (let t = 0; t < I.length; t += 3) {
+      const q = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+      if (q.every((i) => A[i] * s < xl * s - 0.02) || q.every((i) => A[i + 2] < -1e-6)) continue;
+      const y = q.map((i) => A[i + 1]);
+      for (let k = Math.floor(Math.min(...y) / c); k <= Math.floor(Math.max(...y) / c); k++) B.has(k) ? B.get(k).push(q) : B.set(k, [q]);
+    }
+    const tranche = (k) => {
+      if (K.has(k)) return K.get(k);
+      const y = k * pas + 1.3e-5,
+        P = [];
+      for (const q of B.get(Math.floor(y / c)) || [])
+        for (let e = 0; e < 3; e++) {
+          const a = q[e],
+            b = q[(e + 1) % 3],
+            ya = A[a + 1] - y,
+            yb = A[b + 1] - y;
+          if (ya > 0 == yb > 0) continue;
+          const t = ya / (ya - yb),
+            x = mix(A[a], A[b], t),
+            z = mix(A[a + 2], A[b + 2], t);
+          if (z > -1e-5) P.push([Math.atan2(z, (x - xo) * s), x, z]);
+        }
+      P.sort((a, b) => a[0] - b[0]);
+      let r = null;
+      if (P.length > 2 && P[0][2] < 0.08) {
+        r = { S: [P[0][2]], X: [P[0][1]], Z: [P[0][2]] };
+        for (let i = 1; i < P.length; i++) {
+          const n = r.S.length - 1,
+            d = Math.hypot(P[i][1] - r.X[n], P[i][2] - r.Z[n]);
+          if (d < 1e-4) continue;
+          if (d > 0.35 || P[i][1] * s < xl * s) break;
+          r.S.push(r.S[n] + d);
+          r.X.push(P[i][1]);
+          r.Z.push(P[i][2]);
+        }
+        r.fin = r.S[r.S.length - 1];
+      }
+      K.set(k, r);
+      return r;
+    };
+    const lit = (r, d) => {
+      const S = r.S;
+      if (d > r.fin) return null;
+      let a = 0,
+        b = S.length - 1;
+      if (d <= S[0]) return [r.X[0], d];
+      while (b - a > 1) {
+        const m = (a + b) >> 1;
+        S[m] <= d ? (a = m) : (b = m);
+      }
+      const t = (d - S[a]) / (S[b] - S[a] || 1);
+      return [mix(r.X[a], r.X[b], t), mix(r.Z[a], r.Z[b], t)];
+    };
+    return {
+      /* la tôle à la hauteur y, à la distance d du milieu (d < 0 : l'autre côté) */
+      pt(y, d) {
+        const k = Math.floor(y / pas),
+          r0 = tranche(k),
+          r1 = tranche(k + 1);
+        if (!r0 || !r1) return null;
+        const a = lit(r0, Math.abs(d)),
+          b = lit(r1, Math.abs(d));
+        if (!a || !b) return null;
+        const t = y / pas - k;
+        return [mix(a[0], b[0], t), y, mix(a[1], b[1], t) * (d < 0 ? -1 : 1)];
+      },
+      fin(y) {
+        return tranche(Math.floor(y / pas))?.fin ?? 0;
+      },
+      /* jusqu'où la face regarde encore franchement devant (ou derrière) */
+      face(y) {
+        const r = tranche(Math.floor(y / pas));
+        if (!r) return 0;
+        for (let i = 1, j = 0; i < r.S.length; i++) {
+          while (r.S[i] - r.S[j + 1] > 0.07) j++;
+          if (Math.abs(r.X[i] - r.X[j]) > (r.Z[i] - r.Z[j]) * 1.15 && r.S[i] > 0.1) return r.S[j];
+        }
+        return r.fin;
+      },
+    };
+  }
   /* un trait fin qui suit la peau : sert seulement pendant que le doigt tire un point */
   /* P : le tracé, dans les deux coordonnées de la surface f. Le trait garde la même largeur partout, même sur une tôle en pente */
   const bords9 = (P, f, ep) =>
@@ -1008,11 +1176,10 @@ const Crea = (() => {
       T = [],
       A = { opt: [], ret: [], sie: [] },
       manque = [],
-      TA = [palpe(M, 0, 1), palpe(M, 0, -1), palpe(M, 1, 1), palpe(M, 2, 1)],
+      TA = (M.TA ??= [palpe(M, 0, 1), palpe(M, 0, -1), palpe(M, 1, 1), palpe(M, 2, 1)]),
       nez = (s, y, z) => {
-        const a = F.face(s, y, z),
-          b = TA[s > 0 ? 0 : 1](z, y);
-        return a == null ? null : b != null && Math.abs(a - b) < 0.3 ? b : a;
+        const b = TA[s > 0 ? 0 : 1](z, y);
+        return b != null && Math.abs((s > 0 ? F.xf : F.xr) - b) < 0.6 ? b : F.face(s, y, z);
       },
       haut = (x, z) => TA[2](x, z) ?? F.dessus(F.sec(x), z),
       flan = (x, y) => TA[3](x, y) ?? F.cote(F.sec(x), y),
@@ -1032,32 +1199,64 @@ const Crea = (() => {
           };
         return Object.assign(f, { h, l: l9, y: y0 });
       },
+      RU = (M.RU ??= { 1: ruban(F, M, 1), '-1': ruban(F, M, -1) }),
+      /* la tôle sous une pièce : a le long du tour de caisse, b en hauteur, d au milieu de la pièce. Elle peut donc tourner avec le coin et finir sur l'aile */
+      place = (s, y0, d, h, l) => Object.assign((a, b) => RU[s].pt(y0 + b * h, d + a * l), { h, l, y: y0 }),
       /* une pièce ne disparaît jamais : trop haute ou trop basse, elle glisse jusqu'à tenir sur la tôle ; trop grande, elle rapetisse */
       cale = (s, C, y, z, h, l, raide = 9) => {
-        /* à côté de la calandre, pas dedans */
-        const z9 = s > 0 && bouche && Math.abs(y - bouche.y) < bouche.h + h ? bouche.l + 0.045 : 0.03;
-        const X = s > 0 ? F.xf : F.xr,
-          S = F.sec(X),
-          ym = mix(S.b0, F.haut(X) - (s > 0 ? p.vAv : p.vAr), 0.55);
+        const R = RU[s],
+          /* à côté de la calandre, pas dedans */
+          z9 = s > 0 && bouche && Math.abs(y - bouche.y) < bouche.h + h * Math.max(...C.map((q) => Math.abs(q[1]))) + 0.02 ? bouche.l + 0.045 : 0.03,
+          X = s > 0 ? F.xf : F.xr,
+          b9 = F.sec(X).b0,
+          ym = mix(b9, Math.max(F.haut(X) - (s > 0 ? p.vAv : p.vAr), mix(b9, F.haut(X), 0.75)), 0.55);
+        let f;
         for (let g = 0; g < 7; g++) {
           for (let k = 0; k <= 12; k++) {
-            const f = face(s, mix(y, ym, k / 12), z, h, l, z9),
-              R = C.map(([a, b]) => f(a * (1 + 0.016 / f.l), b * (1 + 0.016 / h)));
-            if (R.some((q) => !q)) continue;
-            const x = R.map((q) => q[0]);
-            if (Math.max(...x) - Math.min(...x) < 0.42 && (raide > 8 || Math.abs(f(0, 1.35)?.[0] - f(0, 0.8)?.[0]) < raide * 1.8 * h)) return f;
+            const yy = mix(y, ym, k / 12);
+            if (z) {
+              const fin = Math.min(R.fin(yy - h * 0.9), R.fin(yy), R.fin(yy + h * 0.9)) - 0.02,
+                l9 = Math.min(l, (fin - z9) / 2);
+              if (l9 < 0.02) continue;
+              f = place(s, yy, cl(z, l9 + z9, fin - l9), h, l9);
+              /* on perce de biais, en regardant la pièce bien en face */
+              const a = f(-1, 0),
+                b = f(1, 0);
+              if (!a || !b) continue;
+              const n = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
+              f.D = [(-s * (b[2] - a[2])) / n, 0, (s * (b[0] - a[0])) / n];
+            } else {
+              f = place(s, yy, 0, h, Math.min(l, R.face(yy) - 0.01));
+              f.D = s > 0 ? AV : AR;
+            }
+            const Q = C.map(([a, b]) => f(a * (1 + 0.016 / f.l), b * (1 + 0.016 / h)));
+            if (Q.some((q) => !q)) continue;
+            const prof = (q) => q && q[0] * f.D[0] + q[2] * f.D[2],
+              e = Q.map(prof);
+            if (Math.max(...e) - Math.min(...e) < 0.42 && (raide > 8 || Math.abs(prof(f(0, 1.35)) - prof(f(0, 0.8))) < raide * 1.8 * h)) return f;
           }
           h *= 0.82;
           l *= 0.9;
           raide *= 1.3;
         }
-        return face(s, ym, z, h, l, z9);
+        return f && f.D ? f : Object.assign(() => null, { h, l, y, D: AV });
+      },
+      /* la normale de la tôle sous une pièce, vers dehors */
+      norme = (f, a, b, k) => {
+        const q = [f(a + k / f.l, b), f(a - k / f.l, b), f(a, b + k / f.h), f(a, b - k / f.h)];
+        if (q.some((v) => !v)) return null;
+        const u = q[0].map((v, i) => v - q[1][i]),
+          w = q[2].map((v, i) => v - q[3][i]),
+          n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]],
+          o = Math.hypot(...n) * (n[0] * f.D[0] + n[2] * f.D[2] > 0 ? -1 : 1) || 1;
+        return n.map((v) => v / o);
       };
     /* un logement : la tôle est ouverte, un bourrelet en fait le tour, et on voit le fond */
+    const OCC = [];
     let bouche = null,
       feu = null;
     const loge = (C, f, h, l, s, axe, prof, mir, r = {}) => {
-      const Di = axe == 0 ? (s > 0 ? AV : AR) : axe == 1 ? [0, -1, 0] : [0, 0, -1],
+      const Di = axe == 0 ? f.D || (s > 0 ? AV : AR) : axe == 1 ? [0, -1, 0] : [0, 0, -1],
         /* vu de face, z va vers la gauche : le contour tourne à l'envers */ sens = axe == 0 ? -s : axe == 1 ? (r.sy ?? -1) : 1,
         lv = r.lv ?? 0.009,
         m = r.levre || 'g',
@@ -1081,6 +1280,25 @@ const Crea = (() => {
         mir,
       );
       if (!ok) return false;
+      if (f.D) {
+        const [dx, , dz] = Di;
+        trouD(T, R, [-dx, -dz], r.marge);
+        if (mir)
+          trouD(
+            T,
+            R.map((q) => [q[0], q[1], -q[2]]),
+            [-dx, dz],
+            r.marge,
+          );
+        if (mir)
+          OCC.push([
+            Math.min(...R.map((q) => q[0])),
+            Math.max(...R.map((q) => q[0])),
+            Math.min(...R.map((q) => q[1])),
+            Math.max(...R.map((q) => q[1])),
+          ]);
+        return true;
+      }
       trou(T, R, axe, axe == 2 ? 1 : s, r.marge ?? 0.06);
       if (mir)
         trou(
@@ -1099,34 +1317,30 @@ const Crea = (() => {
         inc = C.i || 0,
         av = s > 0;
       /* plus la tôle est couchée, plus le logement est profond : les optiques restent d'aplomb derrière leur glace */
-      const X = C.map(([a, b]) => f(a, b)?.[0] ?? 0),
+      const Di = f.D,
+        X = C.map(([a, b]) => f(a, b) || [0, 0, 0]).map((q) => q[0] * Di[0] + q[2] * Di[2]),
         pente = Math.max(...X) - Math.min(...X);
       if (!loge(C, f, h, l, s, 0, (av ? 0.075 : 0.05) + pente * 0.9, mir, { paroi: av ? 'c' : 'g', fond: 'g', pente: 0.08 })) return false;
       const V = mir ? [1, -1] : [1],
         rond = (a, b, r, n9 = 0) => {
-          const P = [f(a, b)];
-          for (let i = 0; i < 8; i++) P.push(f(a + (Math.cos(i * 0.785) * r * 1.08) / l, b + (Math.sin(i * 0.785) * r * 1.08) / h));
-          for (let i = P.length; i--;) if (!P[i]) P.splice(i, 1);
-          if (!P.length) return;
-          const x = av ? Math.min(...P.map((q) => q[0])) : Math.max(...P.map((q) => q[0])),
-            [, y, z] = P[0];
+          const c = f(a, b),
+            n = c && norme(f, a, b, r * 0.5);
+          if (!n) return;
+          const b9 = [];
+          for (let i = 0; i < 8; i++) {
+            const v = f(a + (Math.cos(i * 0.785) * r * 1.08) / l, b + (Math.sin(i * 0.785) * r * 1.08) / h);
+            if (v) b9.push((v[0] - c[0]) * n[0] + (v[1] - c[1]) * n[1] + (v[2] - c[2]) * n[2]);
+          }
+          /* la tôle tourne trop à cet endroit : une optique plus petite, sinon elle dépasserait par le côté */
+          if (Math.min(...b9) < -0.45 * r && n9 < 5) return rond(a, b, r * 0.84, n9 + 1);
+          /* l'optique s'incline avec la tôle : elle reste juste sous la glace */
+          const e = (av ? r * 0.2 + 0.014 : 0.018) - Math.min(0, ...b9);
           for (const g of V) {
-            if (av) {
-              /* l'optique s'incline avec la tôle : elle reste juste sous la glace */
-              const k = r * 0.5,
-                q = [f(a + k / l, b), f(a - k / l, b), f(a, b + k / h), f(a, b - k / h)];
-              if (q.some((v) => !v)) return;
-              const n = [1, (q[3][0] - q[2][0]) / (2 * k), (q[1][0] - q[0][0]) / (2 * k)],
-                o = Math.hypot(...n),
-                c = f(a, b),
-                b9 = P.map((v) => ((v[0] - c[0]) * n[0] + (v[1] - c[1]) * n[1] + (v[2] - c[2]) * n[2]) / o),
-                e = r * 0.2 + 0.014 - Math.min(0, ...b9);
-              /* la tôle tourne trop à cet endroit : une optique plus petite, sinon elle dépasserait par le côté */
-              if (Math.min(...b9) < -0.45 * r && n9 < 5) return rond(a, b, r * 0.84, n9 + 1);
-              for (let m = 0; m < 3; m++) n[m] /= o;
-              A.opt.push([c[0] - n[0] * e, c[1] - n[1] * e, (c[2] - n[2] * e) * g, r, [n[0], n[1], n[2] * g]]);
-            } else
-              tourneX(
+            const q = [c[0] - n[0] * e, c[1] - n[1] * e, (c[2] - n[2] * e) * g],
+              m = [n[0], n[1], n[2] * g];
+            if (av) A.opt.push([...q, r, m]);
+            else
+              tourneN(
                 D,
                 [
                   ['c', -0.05, r],
@@ -1140,10 +1354,8 @@ const Crea = (() => {
                   ['r', 0.012, r * 0.22],
                   ['r', 0.014, 0.0005],
                 ],
-                x + 0.02,
-                y,
-                z * g,
-                -1,
+                q,
+                m,
               );
           }
         },
@@ -1153,7 +1365,7 @@ const Crea = (() => {
             fil(
               D,
               av ? 'E' : 'r',
-              P.map((q) => [q[0] - s * 0.024, q[1], q[2]]),
+              P.map((q) => [q[0] + Di[0] * 0.024, q[1], q[2] + Di[2] * 0.024]),
               r,
               8,
               mir,
@@ -1193,7 +1405,7 @@ const Crea = (() => {
         tige(Q, Math.max(0.004, Math.min(0.009, h * 0.12)));
         au(0, 0.5, 0.56);
       }
-      glace(D, av ? 'V' : 'R', C, f, h, l, s > 0 ? AV : AR, -0.004, 0.001, -s, mir);
+      glace(D, av ? 'V' : 'R', C, f, h, l, Di, -0.004, 0.001, -s, mir, 4);
       return true;
     };
     const yN = F.haut(F.xf);
@@ -1282,14 +1494,14 @@ const Crea = (() => {
         for (let k = 0; k <= 10; k++) {
           const a = -0.86 + k * 0.17,
             q = f(a, (C.i || 0) * a);
-          if (q) P.push([q[0] - 0.02, q[1], q[2]]);
+          if (q) P.push([q[0] + f.D[0] * 0.02, q[1], q[2] + f.D[2] * 0.02]);
         }
-        if (P.length > 2) barreau(D, 'n', P, [0, 1, 0], 0.008, AV, 0.05, true);
+        if (P.length > 2) barreau(D, 'n', P, [0, 1, 0], 0.008, f.D, 0.05, true);
       }
     }
     /* feux */
     if (p.feb) {
-      const C = contour(8, 0, 0, 40),
+      const C = contour(8, 0, 0, 72),
         f = cale(-1, C, p.fey, 0, p.feh * 0.55, F.w * p.wt * 0.86, 0.2),
         { h, l } = f;
       if (!loge(C, f, h, l, -1, 0, 0.05, false, { fond: 'g', pente: 0.1 })) manque.push('feux');
@@ -1311,31 +1523,42 @@ const Crea = (() => {
       [-1, Math.min(p.bnr, (F.haut(F.xr) - p.vAr - F.sec(F.xr).b0) * 0.8)],
     ]) {
       if (k < 0.02) continue;
-      const X = s > 0 ? F.xf : F.xr,
-        y = F.sec(X).b0 + 0.012,
-        w = (F.larg(X) - (s > 0 ? p.rAv : p.rAr) * 0.8 - 0.02) * 0.97,
-        C = contour(7, 0, 0, 44),
-        f = face(s, y + k / 2, 0, k / 2, w),
-        Di = s > 0 ? AV : AR;
-      if (
-        gigogne(
-          N,
-          C,
-          f,
-          k / 2,
-          w,
-          Di,
-          [
-            [0.004, -0.003, 'n'],
-            [0.003, 0.008, 'n'],
-            [-0.004, 0.013, 'n'],
-          ],
-          -s,
-          false,
-          false,
-        )
-      )
-        glace(N, 'n', C, f, k / 2, w, Di, -0.004, 0.013, -s, false, 7);
+      const y = F.sec(s > 0 ? F.xf : F.xr).b0 + 0.012,
+        R = RU[s],
+        w = Math.min(R.fin(y + 0.012), R.fin(y + k / 2), R.fin(y + k)) - 0.012,
+        n = 64,
+        f = Object.assign(place(s, y + k / 2, 0, k / 2, w), { D: s > 0 ? AV : AR });
+      if (w < 0.2) continue;
+      let pr = null;
+      for (let i = 0; i <= n; i++) {
+        const a = mix(-0.998, 0.998, i / n),
+          b = Math.pow(1 - Math.pow(Math.abs(a), 30), 1 / 6) * 0.99,
+          L = [];
+        for (const [t, e] of [
+          [-1, -0.004],
+          [-1, 0.008],
+          [-0.94, 0.013],
+          [-0.35, 0.013],
+          [0.35, 0.013],
+          [0.94, 0.013],
+          [1, 0.008],
+          [1, -0.004],
+        ]) {
+          const q = f(a, b * t),
+            A9 = f(Math.max(-1, a - 0.012), b * t),
+            B9 = f(Math.min(1, a + 0.012), b * t);
+          if (!q || !A9 || !B9) break;
+          const u = [B9[0] - A9[0], B9[2] - A9[2]],
+            o = (Math.hypot(...u) || 1) * s;
+          L.push(N.pt(q[0] + (u[1] / o) * e, q[1], q[2] - (u[0] / o) * e));
+        }
+        if (L.length < 8) {
+          pr = null;
+          continue;
+        }
+        if (pr) for (let j = 0; j < 7; j++) s < 0 ? N.q('n', pr[j], L[j], L[j + 1], pr[j + 1]) : N.q('n', L[j], pr[j], pr[j + 1], L[j + 1]);
+        pr = L;
+      }
     }
     /* pas la place pour la plaque au-dessus d'une sortie au milieu : les sorties s'écartent */
     const serre = p.ech == 3 && feu && feu.y - feu.h - 0.1 < F.sec(F.xr).b0 + 0.225;
@@ -1613,9 +1836,12 @@ const Crea = (() => {
         for (let i = 0; i <= 8; i++) {
           const x = mix(x1, x2, i / 8),
             s = F.sec(x);
-          A.push([x, mix(s.b0, s.yS, 0.58)]);
+          const y9 = mix(s.b0, s.yS, 0.58),
+            q = boutS(x, y9);
+          if (OCC.some(([a, b, c, d]) => q[0] > a - 0.02 && q[0] < b + 0.02 && y9 > c - 0.02 && y9 < d + 0.02)) break;
+          A.push([x, y9]);
         }
-        if (Math.abs(x2 - x1) > 0.1) jour(A, boutS, 2, true);
+        if (A.length > 2 && Math.abs(x2 - x1) > 0.1) jour(A, boutS, 2, true);
       }
     }
     /* poignées : un creux pour les doigts, une barre devant */
@@ -2709,8 +2935,8 @@ const Crea = (() => {
         ['chr', 'Chromée', 0, 1, 1],
         ['pri', 'Prises de côté', 0, 1, 1],
         ['priy', 'Prises : hauteur', 0.16, 0.8],
-        ['priz', 'Prises : écart', 0.35, 0.86],
-        ['pril', 'Prises : largeur', 0.03, 0.3],
+        ['priz', "Prises : écart, jusque sur l'aile", 0.3, 1.3],
+        ['pril', 'Prises : largeur', 0.03, 0.4],
         ['prih', 'Prises : épaisseur', 0.02, 0.18],
         ['prit', 'Prises : effilées', -0.9, 0.9],
         ['prii', 'Prises : inclinées', -0.8, 0.8],
@@ -2730,8 +2956,8 @@ const Crea = (() => {
       ],
       R: [
         ['phy', 'Hauteur', 0.3, 1.1],
-        ['phz', 'Écart', 0.45, 0.88],
-        ['phl', 'Longueur', 0.03, 0.3],
+        ['phz', "Écart, jusque sur l'aile", 0.3, 1.3],
+        ['phl', 'Longueur', 0.03, 0.42],
         ['phh', 'Épaisseur', 0.012, 0.16],
         ['phn', 'Rond ou carré', 1.3, 9],
         ['pht', 'Effilé', -0.9, 0.98],
@@ -2887,8 +3113,8 @@ const Crea = (() => {
       ],
       R: [
         ['fey', 'Hauteur', 0.35, 1.15],
-        ['fez', 'Écart', 0.3, 0.88],
-        ['fel', 'Longueur', 0.03, 0.32],
+        ['fez', "Écart, jusque sur l'aile", 0.25, 1.3],
+        ['fel', 'Longueur', 0.03, 0.42],
         ['feh', 'Épaisseur', 0.012, 0.2],
         ['fen', 'Rond ou carré', 1.3, 9],
         ['fet', 'Effilé', -0.9, 0.98],
@@ -2946,15 +3172,88 @@ const Crea = (() => {
     };
 
   /* e.mot : la boîte du moteur ; e.vif : on est en train de tirer un point, les jours entre tôles restent de simples traits */
+  /* ces réglages posent des pièces sur la tôle sans la changer : tant qu'on ne touche qu'à eux, la tôle déjà pliée resert */
+  const POSE9 = /^(ph[yzhlntis]|cal[yhlnt]?|chr|pri[yzlhntie]?|feb|fe[yzhlntis]|bn[vr]|immy?|dif|ech|lig|poi|oui[xylhnti]?|ouc|esc|mob|asp)$/;
+  let NU9 = null;
   function maille(ty, p, fin = 1, e = {}) {
-    const M = new Maille(),
-      F = forme(p);
-    peau(F, M, fin);
-    const cab = cabine(F, M, fin),
-      b = bord(p, F, cab, e.mot || MOT0);
+    const cle =
+      fin +
+      Object.keys(p)
+        .filter((k) => !POSE9.test(k))
+        .map((k) => k + p[k])
+        .join();
+    if (NU9?.cle != cle) {
+      const M = new Maille(),
+        F = forme(p);
+      peau(F, M, fin);
+      NU9 = { cle, M, F, cab: cabine(F, M, fin) };
+    }
+    const { M, cab } = NU9,
+      F = { ...NU9.F, p: { ...NU9.F.p } };
+    for (const k in p) if (POSE9.test(k)) F.p[k] = p[k];
+    const b = bord(p, F, cab, e.mot || MOT0);
     return { M, F, cab, b, ...details(F, M, cab, b, e.vif) };
   }
   /* la caisse et la cellule seules, sans rien dessus : pour mesurer et pour placer les points */
+  /* comment passer d'une forme à une autre : pour un point de la première voiture, où est-il sur la seconde ?
+     Sert à faire suivre la carrosserie déjà dessinée, tout de suite, pendant que la vraie se fabrique à côté */
+  function plieur(pa, pb) {
+    const A = forme(pa),
+      B = forme(pb),
+      rep = (F) => {
+        const X = [F.xr, F.xB - F.Rb, F.xB, F.xB + F.Rb, F.xA - F.Ra, F.xA, F.xA + F.Ra, F.xf];
+        for (let i = 1; i < X.length; i++) X[i] = Math.max(X[i], X[i - 1] + 0.02);
+        return X;
+      },
+      Xa = rep(A),
+      Xb = rep(B),
+      lin = (x, U, V) => {
+        let i = 1;
+        while (i < U.length - 1 && x > U[i]) i++;
+        return V[i - 1] + ((x - U[i - 1]) * (V[i] - V[i - 1])) / (U[i] - U[i - 1]);
+      },
+      toitY = (F, x) => {
+        const q = F.p;
+        return x > q.x1 ? q.H : x < q.x2 ? q.h2 : mix(q.h2, q.H, (x - q.x2) / Math.max(0.01, q.x1 - q.x2));
+      },
+      bord9 = (F, x) => {
+        const u = cl(x, F.xr, F.xf);
+        return [F.sec(u), F.haut(u)];
+      };
+    return (x, y, z, o) => {
+      const v0 = A.plie(x, y, z) - x,
+        xa = x - v0,
+        xb = lin(xa, Xa, Xb),
+        [sa, ha] = bord9(A, xa),
+        [sb, hb] = bord9(B, xb),
+        /* au-dessus de la ceinture, on suit les vitres et le toit */
+        t = xa < A.x0 + 0.1 && xa > A.x3 - 0.15 ? lis(ha - 0.02, ha + 0.1, y) : 0;
+      let X = xb,
+        Y = y <= ha ? sb.b0 + ((y - sa.b0) * (hb - sb.b0)) / Math.max(0.1, ha - sa.b0) : hb + (y - ha),
+        Z = (z * F9(B, sb, Y)) / F9(A, sa, y);
+      if (t > 0) {
+        const qa = A.p,
+          qb = B.p,
+          v = cl((y - ha) / Math.max(0.1, toitY(A, xa) - ha), 0, 1.2),
+          w = Math.min(v, 1),
+          a0 = mix(A.x3, qa.x2, w),
+          a1 = mix(A.x0, qa.x1, w),
+          b0 = mix(B.x3, qb.x2, w),
+          b1 = mix(B.x0, qb.x1, w),
+          X2 = b0 + ((xa - a0) * (b1 - b0)) / Math.max(0.05, a1 - a0),
+          hc = B.haut(cl(X2, B.xr, B.xf)),
+          Y2 = hc + v * (toitY(B, X2) - hc),
+          Z2 = (z * Math.max(0.2, B.sec(cl(xb, B.xr, B.xf)).zS - qb.epl - qb.fru * w)) / Math.max(0.2, sa.zS - qa.epl - qa.fru * w);
+        X = mix(X, X2, t);
+        Y = mix(Y, Y2, t);
+        Z = mix(Z, Z2, t);
+      }
+      o[0] = X + (B.plie(X, Y, Z) - X);
+      o[1] = Y;
+      o[2] = Z;
+    };
+  }
+  const F9 = (F, s, y) => F.cote(s, cl(y, s.b0, s.yS));
   function nue(p, fin = 0.5) {
     const M = new Maille(),
       F = forme(p);
@@ -3178,6 +3477,29 @@ const Crea = (() => {
       ],
     ],
   };
-  return { BASEA, mix, cl, lis, base, sil, zones, lire, ecrire, maille, nue, surfaces, mesure, bord, points, hasard, modele, LOU, SPE, SK, SILA };
+  return {
+    BASEA,
+    mix,
+    cl,
+    lis,
+    base,
+    sil,
+    zones,
+    lire,
+    ecrire,
+    maille,
+    nue,
+    plieur,
+    surfaces,
+    mesure,
+    bord,
+    points,
+    hasard,
+    modele,
+    LOU,
+    SPE,
+    SK,
+    SILA,
+  };
 })();
 if (typeof module !== 'undefined') module.exports = Crea;

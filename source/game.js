@@ -12906,11 +12906,11 @@
       p = { ...atD(), ...o };
     DOI9 = performance.now();
     d.atl = net ? Crea.ecrire(S.ty, p, World.bloc9(d)) : JSON.stringify({ p, m: [] });
-    if (net) {
-      rebuild();
-      save();
-      return;
-    }
+    /* d'abord la tôle, qui va vite ; le véhicule entier suit derrière */
+    if (net && Threads.st.geo && Object.keys(o).length) setTimeout(rebuild, 40);
+    else if (net) rebuild();
+    if (net) save();
+    if (net && (!Threads.st.geo || !Object.keys(o).length)) return;
     if (!atRaf)
       atRaf = requestAnimationFrame(() => {
         atRaf = 0;
@@ -12921,8 +12921,12 @@
           if (!g) return;
           if (b !== bk || b.parent !== G.scene) return World.trash(g);
           World.repeau(b, g);
+          /* le doigt a avancé pendant la fabrication : on rattrape */
+          if (b.ty == S.ty) World.suit(b, ty, D0());
           SHD = Math.max(SHD, 0.2);
         };
+        World.suit(b, ty, D0());
+        SHD = Math.max(SHD, 0.2);
         /* l'atelier de calcul plie la tôle à côté : l'écran et le doigt ne l'attendent jamais. Sans lui, la page le fait, mais moins souvent */
         if (Threads.build('peau', 'peau', () => [ty, { ...D0() }], pose)) return;
         const t = performance.now();

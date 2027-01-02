@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.77 : Autour du coin
+
+*2 janvier 2027*
+
+- Voiture sur mesure : phares, feux et prises d'air passent sur les coins du pare-chocs et continuent sur l'aile. Pousse leur écart ou leur longueur, ils tournent avec la tôle au lieu de s'arrêter avant.
+- Phares, feux et prises d'air peuvent être plus longs qu'avant.
+- Le bas noir fait le tour du pare-chocs, d'une roue à l'autre, devant comme derrière.
+- La voiture suit de nouveau ton doigt tout de suite. Elle se déforme pendant que tu glisses, et la tôle définitive arrive juste après.
+- Les pièces posées sur la tôle, comme les phares et la calandre, se refont environ trois fois plus vite.
+
 ## 1.76 : Des coins qui tiennent
 
 *2 janvier 2027*

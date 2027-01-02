@@ -7228,13 +7228,116 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     });
     OWN = 0;
     bake(P);
+    P.atl9 = s.atl;
     return P;
+  }
+  /* la carrosserie déjà dessinée suit le doigt tout de suite : on la tord dans une grille de points, sans rien refabriquer */
+  const PLI = { nx: 30, ny: 9, nz: 7 };
+  function suit(B, ty, s) {
+    const P = B.peau;
+    if (!P?.atl9 || P.atl9 == s.atl) return 0;
+    const K = Crea.SK,
+      { nx, ny, nz } = PLI,
+      p0 = Crea.lire(ty, P.atl9).p;
+    let G = P.pli;
+    if (!G || G.L.some((q) => q.g.attributes.position.array !== q.a)) {
+      const L = [],
+        b = [1e9, -1e9, 1e9, -1e9, 0, 0];
+      for (const m of P.children) {
+        const a = m.geometry.attributes.position.array;
+        L.push({ g: m.geometry, a, o: a.slice() });
+        for (let i = 0; i < a.length; i += 3) {
+          if (a[i] < b[0]) b[0] = a[i];
+          if (a[i] > b[1]) b[1] = a[i];
+          if (a[i + 1] < b[2]) b[2] = a[i + 1];
+          if (a[i + 1] > b[3]) b[3] = a[i + 1];
+          const z = Math.abs(a[i + 2]);
+          if (z > b[5]) b[5] = z;
+        }
+      }
+      const px = (b[1] - b[0]) / (nx - 1.001),
+        py = (b[3] - b[2]) / (ny - 1.001),
+        pz = b[5] / (nz - 1.001);
+      /* la case et la place dans la case de chaque point, une fois pour toutes */
+      for (const q of L) {
+        const n = q.o.length / 3;
+        q.c = new Uint16Array(n);
+        q.f = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          const x = (q.o[i * 3] - b[0]) / px,
+            y = (q.o[i * 3 + 1] - b[2]) / py,
+            z = Math.abs(q.o[i * 3 + 2]) / pz,
+            c = Math.floor(x),
+            d = Math.floor(y),
+            e = Math.floor(z);
+          q.c[i] = (c * ny + d) * nz + e;
+          q.f[i * 3] = x - c;
+          q.f[i * 3 + 1] = y - d;
+          q.f[i * 3 + 2] = z - e;
+        }
+      }
+      G = P.pli = { L, b, px, py, pz, D: new Float32Array(nx * ny * nz * 3) };
+    }
+    const { L, b, px, py, pz, D } = G,
+      va = Crea.plieur(p0, Crea.lire(ty, s.atl).p),
+      o = [0, 0, 0];
+    let k = 0,
+      mx = 0;
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < ny; j++)
+        for (let h = 0; h < nz; h++, k += 3) {
+          const x = (b[0] + i * px) / K,
+            y = (b[2] + j * py) / K,
+            z = Math.max(0.001, (h * pz) / K);
+          va(x, y, z, o);
+          D[k] = (o[0] - x) * K;
+          D[k + 1] = (o[1] - y) * K;
+          D[k + 2] = h ? (o[2] - z) * K : 0;
+          mx = Math.max(mx, Math.abs(D[k]), Math.abs(D[k + 1]), Math.abs(D[k + 2]));
+        }
+    /* un réglage qui ne déforme pas la tôle : rien à tordre */
+    if (mx < 2e-4 && !G.tors) return 0;
+    G.tors = mx >= 2e-4;
+    const Y = nz * 3,
+      X = ny * nz * 3;
+    for (const q of L) {
+      const { a, o, c, f } = q;
+      for (let i = 0, j = 0; i < c.length; i++, j += 3) {
+        const n = c[i] * 3,
+          u = f[j],
+          v = f[j + 1],
+          w = f[j + 2],
+          u1 = 1 - u,
+          v1 = 1 - v,
+          w1 = 1 - w,
+          A = u1 * v1,
+          B = u * v1,
+          C = u1 * v,
+          E = u * v;
+        a[j] =
+          o[j] +
+          w1 * (A * D[n] + B * D[n + X] + C * D[n + Y] + E * D[n + X + Y]) +
+          w * (A * D[n + 3] + B * D[n + X + 3] + C * D[n + Y + 3] + E * D[n + X + Y + 3]);
+        a[j + 1] =
+          o[j + 1] +
+          w1 * (A * D[n + 1] + B * D[n + X + 1] + C * D[n + Y + 1] + E * D[n + X + Y + 1]) +
+          w * (A * D[n + 4] + B * D[n + X + 4] + C * D[n + Y + 4] + E * D[n + X + Y + 4]);
+        const dz =
+          w1 * (A * D[n + 2] + B * D[n + X + 2] + C * D[n + Y + 2] + E * D[n + X + Y + 2]) +
+          w * (A * D[n + 5] + B * D[n + X + 5] + C * D[n + Y + 5] + E * D[n + X + Y + 5]);
+        a[j + 2] = o[j + 2] + (o[j + 2] < 0 ? -dz : dz);
+      }
+      q.g.attributes.position.needsUpdate = true;
+    }
+    return 1;
   }
   function repeau(B, N) {
     const P = B.peau;
     if (!P) return trash(N);
     while (P.children.length) trash(P.children[0]);
     for (const m of [...N.children]) P.add(m);
+    P.atl9 = N.atl9;
+    P.pli = null;
   }
   /* ce qu'il y a dedans : sièges, têtes, coffre. Le moteur, lui, est le vrai */
   function dedans9(B, s) {
@@ -7263,6 +7366,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
   const ENG = {
     crea(B, U, F, s, C, g) {
       const P = (B.peau = grp(U)),
+        /* de quel dessin vient cette tôle */ a9 = (P.atl9 = s.atl),
         K = Crea.SK,
         { p, F: f, cab, A } = peau9(P, 'crea', s, C, {}),
         b = Crea.bord(p, f, cab, bloc9(s)),
@@ -21962,6 +22066,7 @@ gl_FragColor=vec4(vec3(1.,.87,.66)*a*k*s.w,1.);
     vehicle,
     repeau,
     peauF,
+    suit,
     dedans9,
     bloc9,
     tint,
