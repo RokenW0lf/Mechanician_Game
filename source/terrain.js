@@ -116,7 +116,7 @@ const Terrain = (() => {
       c: 18000000,
       up: 900,
       max: 1,
-      d: "Des maquettistes, des tôliers et une soufflerie. Tu y ouvres les ateliers où tu dessines toi-même tes voitures et tes motos, et tu y mets au point des options que personne d'autre n'a.",
+      d: "Des maquettistes, des tôliers et une soufflerie. Tu y ouvres les ateliers où tu dessines toi-même tes voitures, et tu y mets au point des options que personne d'autre n'a.",
     },
   };
   /* la parcelle du départ, en bas au milieu, porte déjà le garage */

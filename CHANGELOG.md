@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.75 : De la vraie tôle
+
+*2 janvier 2027*
+
+- Voiture sur mesure refaite : plus rien n'est collé sur la caisse. Phares, feux, calandre, prises d'air avant, entrées d'air des côtés, ouïes du capot et plaque sont des trous dans la tôle, avec un conduit et un fond.
+- Les phares reprennent les optiques du jeu, derrière une glace, et suivent ta technique d'éclairage. Les feux arrière ont leurs tubes et leurs ronds en relief sous un verre rouge. Les portes, le capot et le coffre ont de vrais jours.
+- De vraies vitres, avec leur joint et leurs essuie-glaces. On voit dedans : sièges, volant, compteurs, pédales, levier, et le moteur sous la lunette quand il est derrière.
+- Les pièces des autres voitures s'y montent : ailerons et leurs huit formes, rétroviseurs, pare-chocs, décors de capot et de toit, teintes de vitres, sièges, volants et accessoires. Mes doublons sont partis.
+- Jantes ouvertes, sur tous les véhicules à quatre roues : on voit le disque et l'étrier entre les branches. Les jantes à trous et à trois branches sont vraiment percées.
+- La moto sur mesure s'en va. Celles que tu avais redeviennent des motos ordinaires, et l'atelier est remboursé, avec ses essais.
+- Corrigé : le radiateur pouvait traverser le capot d'une voiture sur mesure.
+
 ## 1.74 : La Maison de création
 
 *1er janvier 2027*

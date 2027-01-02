@@ -1533,16 +1533,6 @@ const Plus = (() => {
       t: ['Elle sera dans mon prochain film. Elle doit être belle de dos, et monter le col pour de vrai.'],
     },
     {
-      ty: 'crem',
-      r: 'col',
-      load: [0, 10],
-      km: [150, 500],
-      f: 'hill',
-      sport: 1,
-      j: ['photographe', 'chirurgien', 'ancienne championne'],
-      t: ["J'en ai eu douze. Aucune n'était à moi. Faites-m'en une.", 'Je la garderai toute ma vie, alors prenez votre temps.'],
-    },
-    {
       ty: 'mono',
       r: 'col',
       load: [0, 0],
@@ -1740,7 +1730,7 @@ const Plus = (() => {
   }
   /* ---- ce qui compte vraiment pour celui qui passe la porte. Les profils se contredisent : aucune machine ne plaît à tous ----
      pq : combien il paie, kq : la distance, vq : la part de vitesse qu'il garde, l : poids dans le tirage */
-  const LEG = ['velo', 'mob', 'moto', 'auto', 'sup', 'mono', 'bug', 'quad', 'scoot', 'side', 'trip', 'crea', 'crem'];
+  const LEG = ['velo', 'mob', 'moto', 'auto', 'sup', 'mono', 'bug', 'quad', 'scoot', 'side', 'trip', 'crea'];
   const PRO = {
     presse: {
       n: 'Pressé',

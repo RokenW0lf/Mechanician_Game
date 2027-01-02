@@ -2208,6 +2208,7 @@ const Sim = (() => {
       rng: { cy: [2, 8, 1], cc: [900, 6500, 20], n: [4, 7, 1], g: [2, 9, 0.05], r: [4000, 9500, 100] },
       def: {
         atl: '',
+        d6: 4,
         cc: 2400,
         c: 9,
         r: 6600,
@@ -2227,23 +2228,9 @@ const Sim = (() => {
         ro: 1,
       },
     },
-    crem: {
-      b: 'moto',
-      n: 'Moto sur mesure',
-      m: 178,
-      cx: 0.36,
-      R: 0.31,
-      vd: 34,
-      wl: 0.5,
-      va: 26,
-      ch: 30,
-      f: { p: 10, v: 1.45, h: 1.5, k: 0.8, l: 0.5, c: 1.3, w: 0.2 },
-      rng: { cy: [1, 6, 1], cc: [200, 1600, 10], n: [3, 7, 1], g: [3, 14, 0.05], r: [3500, 11500, 100] },
-      def: { atl: '', cc: 650, c: 7.8, r: 6800, f: 6, d: 4, n: 5, e: 1.34, g: 5.2, cy: 2, cf: 0, ds: 1, z: 7, lw: 6, sp: 5, am: 6, y: 0 },
-    },
   });
   /* ce que mesure une création ; sans texte, la forme de départ */
-  const AT0 = { crea: [0.649, 15.776, 0.119, 0.612, 2, 400, 0, 4.25, 0.335], crem: [1.057, 2.652, 0, 0.5, 2, 0, 0, 2.6, 0.585, 0, 0] },
+  const AT0 = { crea: [0.633, 15.529, 0.134, 0.612, 2, 400, 0, 4.25, 0.335] },
     ATM = new Map(),
     atlM = (t, s) => {
       if (!AT0[t]) return null;
@@ -2268,17 +2255,8 @@ const Sim = (() => {
       V = TYPES[t],
       mc = [1, 0.74, 0.55][s.mc | 0] ?? 1,
       p = A.p;
-    if (t == 'crem') {
-      k.cx *= cxa / 1.057;
-      k.m0 += (aire - 2.652) * 2.3 * mc + (p.ail ? 1.6 : 0) + (p.pou ? 4.5 : 0);
-      k.dn += p.ail ? 0.05 : 0;
-      k.sw *= 1 + (p.pou ? 0.1 : 0);
-      k.ag = (k.ag || 1) * (1 - Math.max(0, aire - 5) * 0.008 - (p.pou ? 0.06 : 0));
-      k.hf *= 1 - (A.m[9] || 0) * 0.07 + (p.oun > 0 && p.car ? 0.02 * p.oun : 0);
-      return;
-    }
-    k.cx *= cxa / 0.6;
-    k.m0 += (aire / 15.776 - 1) * V.m * 0.16 * mc + (A.m[7] - 4.25) * 22 + (p.esc ? 7 : 0) + (p.mob ? 9 : 0) + (p.asp ? 16 : 0);
+    k.cx *= cxa / 0.585;
+    k.m0 += (aire / 15.529 - 1) * V.m * 0.16 * mc + (A.m[7] - 4.25) * 22 + (p.esc ? 7 : 0) + (p.mob ? 9 : 0) + (p.asp ? 16 : 0);
     k.dn += Math.max(-0.12, -app * 1.15);
     k.R *= A.m[8] / 0.335;
     k.tl = clamp(k.tl + [-0.06, 0.05 + (0.5 - av) * 0.4][Math.min(1, mot)], 0.45, 0.97);
@@ -2788,7 +2766,6 @@ const Sim = (() => {
     semi: [900, 2750],
     sup: [180, 820],
     crea: [110, 820],
-    crem: [42, 500],
     mono: [120, 640],
   };
   /* place dans le châssis : ce que tient le bloc avec un cylindre, puis ce que chaque cylindre de plus permet de loger */
@@ -3210,7 +3187,6 @@ const Sim = (() => {
     sup: [1.2, 1.12, 0.06, 0.45, 0],
     mono: [1.38, 1.3, 0.04, 0.15, 0],
     crea: [1.12, 1.08, 0.07, 0.6, 0],
-    crem: [1.15, 1.15, 0.07, 1, 0],
   };
   /* ce que tes réglages y changent : voie large et ressorts fermes tiennent mieux, hauteur, longueur et charge pèsent */
   function route(T0, s, k, load) {
@@ -3269,7 +3245,6 @@ const Sim = (() => {
       sup: 80,
       mono: 110,
       crea: 60,
-      crem: 14,
       trac: 80,
       cam: 190,
       bus: 220,
@@ -3339,8 +3314,7 @@ const Sim = (() => {
       semi: ['pt', 'pf', 'pa', ...D5.slice(1)],
       quad: ['pa', 'pb', 'ps', 'pm', 'd1', 'd2', 'd6', 'n2', 'n3'],
       bug: ['pa', 'pb', 'pm', 'd1', 'd2', 'n3', 'd7', 'n1', 'd6'],
-      crea: ['d6'],
-      crem: [],
+      crea: ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'n1'],
       mono: ['pm', 'd1', 'd3', 'd6', 'n1', 'n3', 'n5', 'n6'],
       tond: ['pa', 'pb', 'n2', 'd1', 'd2', 'n3', 'n4', 'd7', 'n1', 'd6'],
       trac: ['pa', 'pb', 'n2', 'd1', 'd2', 'n3', 'n4', 'd7', 'n1', 'd6'],
@@ -3760,13 +3734,12 @@ const Sim = (() => {
       sup: 0.002,
       mono: 0,
       crea: 0.006,
-      crem: 0.006,
     },
     aise = (T0, s) => {
       const t = taille(s),
         A = atlM(T0, s);
       /* une création se vend aussi sur ses places et son coffre */
-      if (A) return T0 == 'crea' ? (A.m[4] - 2) * 0.016 + Math.min(0.03, A.m[5] * 0.00005) : (A.m[4] - 1) * 0.012;
+      if (A) return (A.m[4] - 2) * 0.016 + Math.min(0.03, A.m[5] * 0.00005);
       return t ? clamp(t.h * 0.5 + t.w * 0.7, -5, 5) * (AI9[T0] ?? 0.006) : 0;
     },
     ornA = (t, s) => (orne(t, s)?.a || 0) + (s.wi > 0 ? VOI[s.ws | 0][5] : 0);
@@ -4106,7 +4079,6 @@ const Sim = (() => {
     semi: 50,
     sup: 60,
     crea: 40,
-    crem: 22,
     mono: 90,
   };
   /* l'écart choisi fixe l'étendue de la boîte, qui se tasse quand la première devient trop courte. Les écarts sont plus grands en bas qu'en haut, comme sur une vraie boîte */
@@ -4725,7 +4697,8 @@ const Sim = (() => {
     if (k == 'oa' && i == 4 && s.bs) return 'Cette carrosserie a déjà sa calandre.';
     if (k == 'oq' && i == 4 && s.bs == 3 && (TYPES[ty].def.p || ty == 'mono')) return 'Il y a déjà une dérive.';
     if (k == 'oq' && i == 1 && s.wi > 0 && car1(ty)) return 'Il y a déjà un aileron ici.';
-    if (k == 'oq' && i == 4 && !['auto', 'sup'].includes(ty)) return 'Ces ailerons demandent une malle basse et longue.';
+    if (k == 'oa' && i == 4 && ty == 'crea') return 'La calandre se dessine dans « Calandre et prises ».';
+    if (k == 'oq' && i == 4 && !['auto', 'sup', 'crea'].includes(ty)) return 'Ces ailerons demandent une malle basse et longue.';
     if (k == 'oc' && i == 3 && ['mono', 'bug'].includes(ty)) return 'Ici, les roues sont loin de la caisse.';
     if (k == 'oc' && i == 3 && ((s.pa > 5 && s.pa < 11) || (s.pb > 5 && s.pb < 11))) return 'Tes ailes sont déjà fondues autour des roues.';
     if (k == 'oq' && i == 2 && ty == 'trac') return "Le relevage et l'attelage occupent l'arrière.";

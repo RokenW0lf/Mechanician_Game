@@ -20,6 +20,12 @@ const Carrosserie = (K) => {
       moyeu = (q = 0.2, role = 'chrome') => ball(w, role, 0, 0, f + g * 0.03 * r, q * r, q * r, 0.12 * r),
       bord = (role = M) => tor(w, role, r * 0.93, r * 0.06, T(0, 0, f)),
       ecrous = (n = 5, q = 0.28, role = 'dark') => tour(n, (a) => cyl(w, role, r * 0.035, r * 0.08, P(a, q, 0.04, H), r * 0.035, 6)),
+      /* un plateau percé pour de bon : n trous, à q du centre ; long : allongés le long du rayon ou ronds */
+      perce = (q, n, q1, a1, b1) => {
+        const S = new K.THREE.Shape().absarc(0, 0, q * r, 0, PI * 2, false);
+        tour(n, (a) => S.holes.push(new K.THREE.Path().absellipse(Math.cos(a) * q1 * r, Math.sin(a) * q1 * r, a1 * r, b1 * r, 0, PI * 2, true, a)));
+        put(w, M, new K.THREE.ExtrudeGeometry(S, { depth: r * 0.06, bevelEnabled: false, curveSegments: n > 10 ? 10 : 18 }), T(0, 0, f - r * 0.03));
+      },
       plat = (role, q, o = 0) => cyl(w, role, r * q, r * 0.06, T(0, 0, f + g * o * r, H), r * q, 36);
     if (d == 1) {
       tour(5, (a) => branche(a, 0.1, 0.95, 0.24, 0.16));
@@ -48,8 +54,8 @@ const Carrosserie = (K) => {
       bord();
     }
     if (d == 5) {
-      plat(M, 0.92);
-      tour(16, (a) => box(w, 'dark', r * 0.13, r * 0.045, r * 0.03, P(a, 0.76, 0.03, 0, 0, a), r * 0.015));
+      perce(0.95, 14, 0.73, 0.13, 0.055);
+      bord();
       tor(w, 'dark', r * 0.5, r * 0.014, T(0, 0, f + g * 0.035 * r));
       moyeu(0.17);
     }
@@ -71,8 +77,9 @@ const Carrosserie = (K) => {
     }
     if (d == 8) {
       tour(3, (a) => {
-        branche(a + H, 0.1, 0.95, 0.4, 0.14);
-        branche(a + H, 0.3, 0.86, 0.16, 0.05, 'dark', 0.06);
+        /* trois branches évidées : deux longerons et un trou entre les deux */
+        for (const o of Z) box(w, M, 0.85 * r, 0.11 * r, 0.14 * r, P(a + H, 0, 0, 0, 0, a + H).multiply(T(0.525 * r, o * 0.145 * r, 0)), 0.04 * r);
+        branche(a + H, 0.1, 0.32, 0.36, 0.14);
       });
       moyeu(0.26, M);
       bord();
@@ -95,11 +102,9 @@ const Carrosserie = (K) => {
       tour(18, (a) => cyl(w, 'steel', r * 0.035, r * 0.05, P(a, 0.88, 0.11, H), r * 0.035, 6));
     }
     if (d == 11) {
-      plat(M, 0.92);
-      tour(8, (a) => {
-        cyl(w, 'dark', r * 0.135, r * 0.04, P(a, 0.63, 0.025, H), r * 0.135, 18);
-        tor(w, M, r * 0.14, r * 0.02, P(a, 0.63, 0.04));
-      });
+      perce(0.95, 8, 0.62, 0.17, 0.17);
+      bord();
+      tour(8, (a) => tor(w, M, r * 0.175, r * 0.022, P(a, 0.62, 0.03)));
       ecrous(5, 0.24);
       moyeu(0.14);
     }
@@ -921,6 +926,7 @@ const Carrosserie = (K) => {
   const CAPOT = {
       auto: [0.07, 0.33, 0.52],
       sup: [0.07, 0.32, 0.5],
+      crea: [0.08, 0.28, 0.42],
       util: [0.06, 0.26, 0.5],
       cam: [0.03, 0.15, 0.5],
       camp: [0.02, 0.12, 0.5],
@@ -934,6 +940,7 @@ const Carrosserie = (K) => {
     CHOC = {
       auto: [0.33, 0.68],
       sup: [0.3, 0.66],
+      crea: [0.3, 0.66],
       util: [0.36, 0.68],
       cam: [0.56, 0.9],
       camp: [0.56, 0.86],

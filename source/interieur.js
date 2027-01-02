@@ -253,9 +253,14 @@ const Interieur = (() => {
       cyl(g, 'dark', 2.9, 0.14, T(-0.6, 0.07, 0.5), 2.9, 56);
       cyl(g, 'white', 2.8, 0.03, T(-0.6, 0.145, 0.5), 2.8, 56);
       if (typeof Crea != 'undefined') {
-        const q = Crea.maille('crea', { ...Crea.BASEA, ...Crea.SILA[4][1], lig: 0, ret: 0, aile: 0, toit: 0 }, 0.8).M;
-        for (const [k, m] of q.geo(1))
-          put(g, { p: 'card', v: 'card', c: 'steel', l: 'white', r: 'white' }[k] || 'dark', m, T(-0.6, 0.17, 0.5, 0, 0.5));
+        const q = Crea.maille('crea', { ...Crea.BASEA, ...Crea.SILA[4][1], toit: 0 }, 0.8, { vif: 1 });
+        for (const [k, m] of Crea.surfaces(q))
+          put(
+            g,
+            { p: 'card', P: 'card', v: 'card', f: 'card', c: 'steel', V: 'white', R: 'white', i: 'card' }[k] || 'dark',
+            m,
+            T(-0.6, 0.17, 0.5, 0, 0.5),
+          );
         for (const x of [-1.375, 1.375])
           for (const z of [-0.86, 0.86]) {
             const m = T(-0.6, 0.17, 0.5, 0, 0.5).multiply(T(x, 0.35, z, H));
