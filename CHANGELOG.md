@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.76 : Des coins qui tiennent
+
+*2 janvier 2027*
+
+- Voiture sur mesure : tirer un point ou un réglage ne bloque plus l'écran. La tôle est pliée à côté pendant que tu glisses, et la voiture suit.
+- Corrigé : la tôle se repliait sur elle-même dans les coins des pare-chocs, avant et arrière, quand le nez ou l'arrière était très courbé ou très incliné.
+- Corrigé : phares, feux, calandre et prises d'air ne disparaissent plus. Une pièce qui déborde d'un coin rentre vers le centre, et une pièce trop haute ou trop basse glisse jusqu'à tenir sur la tôle.
+- Le bas des pare-chocs arrondis reste d'aplomb au lieu de remonter au milieu. Les lignes du capot et du coffre suivent la tôle jusqu'au bord.
+- Les prises d'air ne mordent plus sur la calandre, et la plaque ne passe plus sur les feux.
+
 ## 1.75 : De la vraie tôle
 
 *2 janvier 2027*

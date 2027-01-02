@@ -16,7 +16,7 @@ const Threads = (() => {
     if (k == 'sim') return postMessage({ id, r: Sim.use(...a) });
     if (k == 'veh') { const q = World.fabrique(...a); if (q.d) { const { T, fin, ...r } = q; if (r.sub) r.sub = r.sub.map(g => { if (!g) return null; const [N, t] = emballe(g); T.push(...t); return N; }); postMessage({ id, r }, T); fin?.(); return; } const [N, T] = emballe(q.o, q.copie); q.fin?.(); return postMessage({ id, r: N }, T); }
     if (k == 'png') { const [w, h, px] = a, G = self.GM9 ??= Uint8Array.from({ length: 256 }, (_, i) => 255 * Math.pow(i / 255, 1 / 2.2)), c = new OffscreenCanvas(w, h), x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data; for (let y = 0; y < h; y++) { let s = (h - 1 - y) * w * 4, t = y * w * 4; for (let i = 0; i < w; i++, s += 4, t += 4) { d[t] = G[px[s]]; d[t + 1] = G[px[s + 1]]; d[t + 2] = G[px[s + 2]]; d[t + 3] = px[s + 3]; } } x.putImageData(im, 0, 0); c.convertToBlob({ type: 'image/png' }).then(b => postMessage({ id, r: new FileReaderSync().readAsDataURL(b) })).catch(() => postMessage({ id, r: null })); return; }
-    const g = new THREE.Group(), o = k == 'rem' ? World.stored(...a) : World.bake(World.engine(g, new THREE.Matrix4().fromArray(a[1]), a[0])), [N, T] = emballe(o); postMessage({ id, r: N }, T);
+    const g = new THREE.Group(), o = k == 'peau' ? World.peauF(...a) : k == 'rem' ? World.stored(...a) : World.bake(World.engine(g, new THREE.Matrix4().fromArray(a[1]), a[0])), [N, T] = emballe(o); postMessage({ id, r: N }, T);
   } catch (x) { postMessage({ id, ko: String(x) }); } };
   postMessage({ pret: 1 });`;
   /* un atelier n'a pas de page : les textures dessinées au canvas n'y servent à rien */

@@ -7101,7 +7101,7 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
           w = Math.min(1.5, f.w * 1.72) * K;
         voile(P, C, s.ws | 0, angA(s), 0.3, w, (f.xr + 0.06) * K, (y + 0.3) * K, [x * K, (y - 0.01) * K, z * K]);
       }
-      if (!e.vif) habit9(P, s, C, p, r, K, v9);
+      habit9(P, s, C, p, r, K, v9);
       return { ...r, p };
     },
     /* l'habitacle : sièges, volant, compteurs, pédales, levier, arceaux */
@@ -7218,17 +7218,23 @@ vec3 pb(vec3 p,vec3 n,float h,float s){vec3 x=dFdx(p),y=dFdy(p),r1=cross(y,n),r2
     e.position.y = y - (v.y - e.position.y) * k;
   }
   /* pendant qu'on dessine : seule la peau est refaite, le reste suit quand le doigt se lève */
-  function repeau(B, ty, s) {
-    const P = B.peau;
-    if (!P) return;
-    while (P.children.length) trash(P.children[0]);
-    P.list = [];
+  /* la carrosserie seule, en version légère : fabriquée à part pendant que le doigt tire un point */
+  function peauF(ty, s) {
+    const P = grp(new THREE.Group());
+    P.removeFromParent();
     dans9(ty, s, {}, () => {
       OWN = 1;
       peau9(P, ty, s, 'veh', { fin: 0.55, vif: 1 });
     });
     OWN = 0;
     bake(P);
+    return P;
+  }
+  function repeau(B, N) {
+    const P = B.peau;
+    if (!P) return trash(N);
+    while (P.children.length) trash(P.children[0]);
+    for (const m of [...N.children]) P.add(m);
   }
   /* ce qu'il y a dedans : sièges, têtes, coffre. Le moteur, lui, est le vrai */
   function dedans9(B, s) {
@@ -21955,6 +21961,7 @@ gl_FragColor=vec4(vec3(1.,.87,.66)*a*k*s.w,1.);
     engine,
     vehicle,
     repeau,
+    peauF,
     dedans9,
     bloc9,
     tint,

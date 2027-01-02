@@ -12900,6 +12900,7 @@
     },
     atSpe = (k) => !!S.libre || !!S.spec?.[S.ty + k];
   /* net : le doigt est levé, on mesure et on refait tout le véhicule */
+  let atLent = 0;
   function atSet(o, net) {
     const d = D0(),
       p = { ...atD(), ...o };
@@ -12913,10 +12914,21 @@
     if (!atRaf)
       atRaf = requestAnimationFrame(() => {
         atRaf = 0;
-        if (bk?.peau && bk.ty == S.ty) {
-          World.repeau(bk, S.ty, D0());
+        const b = bk,
+          ty = S.ty;
+        if (!b?.peau || b.ty != ty) return;
+        const pose = (g) => {
+          if (!g) return;
+          if (b !== bk || b.parent !== G.scene) return World.trash(g);
+          World.repeau(b, g);
           SHD = Math.max(SHD, 0.2);
-        }
+        };
+        /* l'atelier de calcul plie la tôle à côté : l'écran et le doigt ne l'attendent jamais. Sans lui, la page le fait, mais moins souvent */
+        if (Threads.build('peau', 'peau', () => [ty, { ...D0() }], pose)) return;
+        const t = performance.now();
+        if (t < atLent) return;
+        pose(World.peauF(ty, D0()));
+        atLent = performance.now() + (performance.now() - t) * 1.5;
       });
   }
   const atGarde = () => {

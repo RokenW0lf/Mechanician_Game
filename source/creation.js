@@ -45,8 +45,23 @@ const Crea = (() => {
       w = p.W / 2,
       Ra = p.R * (1 + p.jeu),
       Rb = p.Rb * (1 + p.jeu);
-    const x0 = p.x0,
-      x3 = Math.max(p.x3, xr + 0.04);
+    /* la longueur de tôle qu'on peut plier devant et derrière les roues. Les arrondis s'y tiennent */
+    const sAv = Math.max(0.12, Math.min(0.7, p.pf - Ra - 0.02)),
+      sAr = Math.max(0.12, Math.min(0.7, p.pa - Rb - 0.02));
+    p = { ...p };
+    for (const [k, l] of [
+      ['rAv', sAv],
+      ['vAv', sAv],
+      ['rAr', sAr],
+      ['vAr', sAr],
+    ])
+      p[k] = Math.min(p[k], l * 1.05);
+    /* de combien la face recule : jamais plus que la tôle ne peut se plier, sinon elle se retournerait sur elle-même */
+    const recul = (a, l) => (a <= 0 ? a : a / Math.pow(1 + Math.pow(a / (l * 0.56), 3), 1 / 3));
+    const x0 = p.x0;
+    /* la lunette s'arrête avant l'arrondi du coffre et avant le creux de la face arrière */
+    const x3 = Math.max(p.x3, xr + 0.04 + Math.max(0, p.vAr * 0.7 + Math.max(0, recul(p.cAr * 0.5 - p.iAr * (0.6 - p.ht), sAr))));
+    p.x2 = Math.max(p.x2, x3 + 0.06);
     const haut = ligne([
       [xr, p.ht],
       [Math.min(xr + 0.22, x3 - 0.02), p.ht, p.kt],
@@ -62,8 +77,6 @@ const Crea = (() => {
       [xA, w * p.wa, p.kwa],
       [xf, w * p.wn],
     ]);
-    const sAv = Math.max(0.12, Math.min(0.7, p.pf - Ra - 0.02)),
-      sAr = Math.max(0.12, Math.min(0.7, p.pa - Rb - 0.02));
     const rond = (d, r) => (d >= r ? 0 : r * (1 - Math.sqrt(Math.max(0, 1 - (1 - d / r) ** 2))));
     const arc = (x) => {
       for (const [c, R, r0] of [
@@ -80,7 +93,7 @@ const Crea = (() => {
         dR = x - xr,
         iz = rond(dA, p.rAv) + rond(dR, p.rAr),
         ih = rond(dA, p.vAv) + rond(dR, p.vAr),
-        b0 = p.gs + lis(0.5, 0, dA) * p.rmAv + lis(0.6, 0, dR) * p.rmAr + ih * 0.6,
+        b0 = p.gs + lis(0.5, 0, dA) * p.rmAv + lis(0.6, 0, dR) * p.rmAr + Math.min(0.04, ih * 0.6),
         yT = haut(x) - ih,
         W = Math.max(0.1, larg(x) - iz),
         aile = p.ailA * Math.exp(-(((x - xA) / 0.42) ** 2)) + p.ailR * Math.exp(-(((x - xB) / 0.5) ** 2)),
@@ -141,10 +154,10 @@ const Crea = (() => {
       const v = z / w;
       if (x > xf - sAv) {
         const t = lis(xf - sAv, xf, x);
-        x += t * (-p.cAv * v * v + p.iAv * (0.5 - y) + p.nzAv * Math.exp(-(((y - p.nzy) / 0.1) ** 2)));
+        x -= t * recul(p.cAv * v * v - p.iAv * (0.5 - y) - p.nzAv * Math.exp(-(((y - p.nzy) / 0.1) ** 2)), sAv);
       } else if (x < xr + sAr) {
         const t = lis(xr + sAr, xr, x);
-        x += t * (p.cAr * v * v - p.iAr * (0.6 - y) + 0);
+        x += t * recul(p.cAr * v * v - p.iAr * (0.6 - y), sAr);
       }
       return x;
     };
@@ -1005,15 +1018,44 @@ const Crea = (() => {
       flan = (x, y) => TA[3](x, y) ?? F.cote(F.sec(x), y),
       AV = [-1, 0, 0],
       AR = [1, 0, 0],
-      bz = (x, r, z) => Math.min(z, F.larg(x) - r * 0.35 - 0.03),
-      face = (s, y0, z0, h, l) => (a, b) => {
+      /* une place sur la face avant ou arrière. La pièce rentre vers le centre si elle déborde du coin */
+      face = (s, y0, z0, h, l, z9 = 0.03) => {
         const X = s > 0 ? F.xf : F.xr,
-          y = y0 + b * h,
-          z = z0 > 0.05 ? Math.max(0.02, bz(X, s > 0 ? p.rAv : p.rAr, z0 + a * l)) : z0 + a * l,
-          x = nez(s, y, z);
-        return x == null ? null : [x, y, z];
+          lim = F.larg(X) - (s > 0 ? p.rAv : p.rAr) * 0.35 - 0.045,
+          l9 = Math.min(l, z0 > 0.05 ? (lim - z9) / 2 : lim),
+          zc = z0 > 0.05 ? cl(z0, l9 + z9, lim - l9) : 0,
+          f = (a, b) => {
+            const y = y0 + b * h,
+              z = z0 > 0.05 ? Math.max(0.02, zc + a * l9) : a * l9 + z0,
+              x = nez(s, y, z);
+            return x == null ? null : [x, y, z];
+          };
+        return Object.assign(f, { h, l: l9, y: y0 });
+      },
+      /* une pièce ne disparaît jamais : trop haute ou trop basse, elle glisse jusqu'à tenir sur la tôle ; trop grande, elle rapetisse */
+      cale = (s, C, y, z, h, l, raide = 9) => {
+        /* à côté de la calandre, pas dedans */
+        const z9 = s > 0 && bouche && Math.abs(y - bouche.y) < bouche.h + h ? bouche.l + 0.045 : 0.03;
+        const X = s > 0 ? F.xf : F.xr,
+          S = F.sec(X),
+          ym = mix(S.b0, F.haut(X) - (s > 0 ? p.vAv : p.vAr), 0.55);
+        for (let g = 0; g < 7; g++) {
+          for (let k = 0; k <= 12; k++) {
+            const f = face(s, mix(y, ym, k / 12), z, h, l, z9),
+              R = C.map(([a, b]) => f(a * (1 + 0.016 / f.l), b * (1 + 0.016 / h)));
+            if (R.some((q) => !q)) continue;
+            const x = R.map((q) => q[0]);
+            if (Math.max(...x) - Math.min(...x) < 0.42 && (raide > 8 || Math.abs(f(0, 1.35)?.[0] - f(0, 0.8)?.[0]) < raide * 1.8 * h)) return f;
+          }
+          h *= 0.82;
+          l *= 0.9;
+          raide *= 1.3;
+        }
+        return face(s, ym, z, h, l, z9);
       };
     /* un logement : la tôle est ouverte, un bourrelet en fait le tour, et on voit le fond */
+    let bouche = null,
+      feu = null;
     const loge = (C, f, h, l, s, axe, prof, mir, r = {}) => {
       const Di = axe == 0 ? (s > 0 ? AV : AR) : axe == 1 ? [0, -1, 0] : [0, 0, -1],
         /* vu de face, z va vers la gauche : le contour tourne à l'envers */ sens = axe == 0 ? -s : axe == 1 ? (r.sy ?? -1) : 1,
@@ -1050,20 +1092,11 @@ const Crea = (() => {
         );
       return true;
     };
-    /* sous l'arête du coffre la tôle se couche : un feu posé là descend jusqu'à trouver une face bien droite */
-    const droit = (y, z, h, l) => {
-      for (let i = 0; i < 14; i++) {
-        const f = face(-1, y, z, h, l),
-          a = f(0, 1.1),
-          b = f(0, 0.8);
-        if (a && b && Math.abs(a[0] - b[0]) < 0.3 * h * 1.1) break;
-        y -= 0.01;
-      }
-      return y;
-    };
     /* une optique : logement, modules, et une glace qui suit la tôle */
-    const lampe = (s, f, C, h, l, sig, mir) => {
-      const inc = C.i || 0,
+    const lampe = (s, C, y, z, h0, l0, sig, mir) => {
+      const f = cale(s, C, y, z, h0, l0, s > 0 ? 9 : 0.33),
+        { h, l } = f,
+        inc = C.i || 0,
         av = s > 0;
       /* plus la tôle est couchée, plus le logement est profond : les optiques restent d'aplomb derrière leur glace */
       const X = C.map(([a, b]) => f(a, b)?.[0] ?? 0),
@@ -1165,21 +1198,16 @@ const Crea = (() => {
     };
     const yN = F.haut(F.xf);
 
-    /* phares */
-    if (p.esc) {
-      const L = Math.min(p.phl, 0.16),
-        z = Math.min(p.phz * F.w, F.larg(F.xf) - L - 0.06),
-        x = F.xf - Math.max(0.2, p.vAv * 0.9 + 0.1);
-      A.esc = { L, z, x, y: haut(x, z) };
-    } else if (!lampe(1, face(1, p.phy, p.phz * F.w, p.phh, p.phl), contour(p.phn, p.pht, p.phi), p.phh, p.phl, p.phs, true)) manque.push('phares');
     /* calandre : une bouche, le radiateur au fond, des barreaux devant */
     if (p.cal) {
       const C = coque9(contour(p.caln, 0, 0, 36).map(([a, b]) => [a, b * (1 - p.calt * Math.abs(a))])),
         y0 = Math.min(p.caly, yN - p.vAv * 0.8 - p.calh - 0.015),
-        f = face(1, y0, 0, p.calh, p.call),
+        f = cale(1, C, y0, 0, p.calh, p.call),
+        { h: ch, l: cw } = f,
         mb = p.chr ? 'c' : 'n';
-      if (!loge(C, f, p.calh, p.call, 1, 0, 0.13, false, { levre: p.chr ? 'c' : 'g', lv: 0.014, pente: 0.05 })) manque.push('calandre');
+      if (!loge(C, f, ch, cw, 1, 0, 0.13, false, { levre: p.chr ? 'c' : 'g', lv: 0.014, pente: 0.05 })) manque.push('calandre');
       else {
+        bouche = f;
         const lim = (a) => {
             let m0 = 9,
               m1 = -9;
@@ -1214,8 +1242,8 @@ const Crea = (() => {
             }
             if (P.length > 2) barreau(D, r, P, [0, 0, 1], e, AV, d);
           };
-        const nh = Math.round(cl((p.calh * 2) / 0.036, 1, 9)),
-          nv = Math.round(cl((p.call * 2) / 0.05, 2, 26));
+        const nh = Math.round(cl((ch * 2) / 0.036, 1, 9)),
+          nv = Math.round(cl((cw * 2) / 0.05, 2, 26));
         if (p.cal == 1) for (let i = 0; i < nh; i++) hor(-1 + (2 * (i + 0.5)) / nh, 0.009, 0.03);
         if (p.cal == 2) {
           for (let i = 1; i < nh; i++) hor(-1 + (2 * i) / nh, 0.0045, 0.012);
@@ -1237,11 +1265,19 @@ const Crea = (() => {
         }
       }
     }
+    /* phares */
+    if (p.esc) {
+      const L = Math.min(p.phl, 0.16),
+        z = Math.min(p.phz * F.w, F.larg(F.xf) - L - 0.06),
+        x = F.xf - Math.max(0.2, p.vAv * 0.9 + 0.1);
+      A.esc = { L, z, x, y: haut(x, z) };
+    } else if (!lampe(1, contour(p.phn, p.pht, p.phi), p.phy, p.phz * F.w, p.phh, p.phl, p.phs, true)) manque.push('phares');
     if (p.pri) {
       const C = contour(p.prin, p.prit, p.prii),
-        f = face(1, p.priy, p.priz * F.w, p.prih, p.pril);
-      if (!loge(C, f, p.prih, p.pril, 1, 0, 0.15, true, { pente: 0.12 })) manque.push("prises d'air avant");
-      else if (p.prih > 0.035) {
+        f = cale(1, C, p.priy, p.priz * F.w, p.prih, p.pril),
+        { h: ih, l: il } = f;
+      if (!loge(C, f, ih, il, 1, 0, 0.15, true, { pente: 0.12 })) manque.push("prises d'air avant");
+      else if (ih > 0.035) {
         const P = [];
         for (let k = 0; k <= 10; k++) {
           const a = -0.86 + k * 0.17,
@@ -1253,12 +1289,12 @@ const Crea = (() => {
     }
     /* feux */
     if (p.feb) {
-      const l = F.w * p.wt * 0.86,
-        h = p.feh * 0.55,
-        C = contour(8, 0, 0, 40),
-        f = face(-1, droit(p.fey, 0, h, l), 0, h, l);
+      const C = contour(8, 0, 0, 40),
+        f = cale(-1, C, p.fey, 0, p.feh * 0.55, F.w * p.wt * 0.86, 0.2),
+        { h, l } = f;
       if (!loge(C, f, h, l, -1, 0, 0.05, false, { fond: 'g', pente: 0.1 })) manque.push('feux');
       else {
+        feu = f;
         const P = [];
         for (let i = 0; i <= 24; i++) {
           const q = f(-0.96 + (1.92 * i) / 24, 0);
@@ -1267,22 +1303,12 @@ const Crea = (() => {
         fil(D, 'r', P, Math.max(0.005, Math.min(0.011, h * 0.34)), 8);
         glace(D, 'R', C, f, h, l, AR, -0.004, 0.001, 1, false, 6);
       }
-    } else if (
-      !lampe(
-        -1,
-        face(-1, droit(p.fey, p.fez * F.w, p.feh, p.fel), p.fez * F.w, p.feh, p.fel),
-        contour(p.fen, p.fet, p.fei),
-        p.feh,
-        p.fel,
-        p.fes,
-        true,
-      )
-    )
-      manque.push('feux');
+    } else if (!lampe(-1, contour(p.fen, p.fet, p.fei), p.fey, p.fez * F.w, p.feh, p.fel, p.fes, true)) manque.push('feux');
     /* bas noir : une dalle de plastique épaisse, rapportée sur le pare-chocs */
     for (const [s, k] of [
-      [1, p.bnv],
-      [-1, p.bnr],
+      /* jamais plus haut que la face elle-même */
+      [1, Math.min(p.bnv, (F.haut(F.xf) - p.vAv - F.sec(F.xf).b0) * 0.8)],
+      [-1, Math.min(p.bnr, (F.haut(F.xr) - p.vAr - F.sec(F.xr).b0) * 0.8)],
     ]) {
       if (k < 0.02) continue;
       const X = s > 0 ? F.xf : F.xr,
@@ -1311,11 +1337,13 @@ const Crea = (() => {
       )
         glace(N, 'n', C, f, k / 2, w, Di, -0.004, 0.013, -s, false, 7);
     }
+    /* pas la place pour la plaque au-dessus d'une sortie au milieu : les sorties s'écartent */
+    const serre = p.ech == 3 && feu && feu.y - feu.h - 0.1 < F.sec(F.xr).b0 + 0.225;
     /* la plaque, vissée au fond de son logement */
     if (p.imm) {
       /* une sortie au milieu : la plaque monte pour lui laisser la place */
       const C = contour(9, 0, 0, 24),
-        yi = p.ech == 3 ? Math.max(p.immy, F.sec(F.xr).b0 + 0.085 + 0.048 + 0.1) : p.immy,
+        yi = Math.min(feu ? feu.y - feu.h - 0.1 : 9, p.ech == 3 && !serre ? Math.max(p.immy, F.sec(F.xr).b0 + 0.085 + 0.048 + 0.1) : p.immy),
         f = face(-1, yi, 0, 0.072, 0.3);
       if (loge(C, f, 0.072, 0.3, -1, 0, 0.032, false, { lv: 0.006, pente: 0 })) {
         const q = f(0, 0),
@@ -1362,13 +1390,13 @@ const Crea = (() => {
     if (p.dif) {
       const y = F.sec(F.xr + 0.02).b0;
       for (let i = -2; i <= 2; i++) boite(D, 'n', F.xr - 0.03 - p.dif * 0.06, F.xr + 0.45, y - 0.05, y + 0.07, i * 0.2 - 0.007, i * 0.2 + 0.007);
-      boite(D, 'n', F.xr + 0.02, F.xr + 0.5, y - 0.01, y + 0.02, -0.55, 0.55);
+      boite(D, 'n', (nez(-1, y + 0.05, 0.42) ?? F.xr) + 0.02, F.xr + 0.55, y - 0.008, y + 0.02, -0.45, 0.45);
     }
     /* sorties d'échappement : un tube à double paroi dans sa découpe */
     if (p.ech) {
       const y = F.sec(F.xr).b0 + 0.085,
         R = p.ech == 4 ? 0.04 : 0.048,
-        Z = p.ech == 1 ? [0.5] : p.ech == 2 ? [0.46, -0.46] : p.ech == 3 ? [0.055, -0.055] : [0.4, 0.5, -0.4, -0.5];
+        Z = p.ech == 1 ? [0.5] : p.ech == 2 ? [0.46, -0.46] : p.ech == 3 ? (serre ? [0.4, -0.4] : [0.055, -0.055]) : [0.4, 0.5, -0.4, -0.5];
       for (const z of Z) {
         const f = face(-1, y, 0, R + 0.014, R + 0.014),
           g = (a, b) => f(a + z / (R + 0.014), b);
@@ -1481,9 +1509,13 @@ const Crea = (() => {
     }
     if (p.lig) {
       const flanc = (x, y) => [x, y, flan(x, y)],
-        sur = (x, z) => [x, haut(x, Math.abs(z)), z],
+        sur = (x, z) => {
+          const X = F.plie(x, F.dessus(F.sec(x), Math.abs(z)), z);
+          return [X, haut(X, Math.abs(z)), z];
+        },
         boutS = (x, y) => {
-          return [x, y, flan(x, y)];
+          const X = F.plie(x, y, F.cote(F.sec(x), y));
+          return [X, y, flan(X, y)];
         };
       sur.s = -1;
       const ep = Math.max(0.0022, p.lig * 0.8),
@@ -1574,8 +1606,8 @@ const Crea = (() => {
       if (F.x3 - F.xr > 0.3) cadre(F.x3 - 0.06, F.xr + Math.max(0.05, p.vAr * 0.7));
       /* où le pare-chocs rejoint l'aile */
       for (const [x1, x2] of [
-        [F.xA + F.Ra + 0.01, F.xf - 0.1],
-        [F.xB - F.Rb - 0.01, F.xr + 0.1],
+        [F.xA + F.Ra + 0.01, F.xf - p.rAv * 0.3 - 0.02],
+        [F.xB - F.Rb - 0.01, F.xr + p.rAr * 0.3 + 0.02],
       ]) {
         const A = [];
         for (let i = 0; i <= 8; i++) {
@@ -1692,7 +1724,10 @@ const Crea = (() => {
         xa = xs - 0.84,
         pl = b9.pla > 2,
         x1 = F.x0 - 0.05,
-        x2 = p.toit == 3 ? Math.max(F.xr + 0.15, xs - 0.34) : Math.max(F.x3 + 0.04, pl ? xa - 0.3 : xs - 0.32),
+        /* le point de la face arrière qui rentre le plus : l'habitacle s'arrête devant */
+        cr =
+          Math.max(...[0.2, 0.5, 0.8, 1].flatMap((t) => [0, 0.5, 0.9].map((u) => F.plie(F.xr, mix(p.gs, F.haut(F.xr), t), u * F.larg(F.xr))))) + 0.05,
+        x2 = Math.max(cr, p.toit == 3 ? Math.max(F.xr + 0.15, xs - 0.34) : Math.max(F.x3 + 0.04, pl ? xa - 0.3 : xs - 0.32)),
         n = 12,
         fo = p.gs + 0.07,
         L = [];
@@ -1768,7 +1803,7 @@ const Crea = (() => {
           nn = 8,
           X = [],
           /* la plage commence là où la lunette est assez haute pour la couvrir */
-          xd = Math.min(x2 - 0.04, F.x3 + 0.03 + (0.045 * (p.x2 - F.x3)) / Math.max(0.05, p.h2 - haut(F.x3, 0)));
+          xd = Math.min(x2 - 0.04, Math.max(cr, F.x3 + 0.03) + (0.045 * (p.x2 - F.x3)) / Math.max(0.05, p.h2 - haut(F.x3, 0)));
         for (let i = 0; i <= nn; i++) X.push(mix(xd, x2, i / nn));
         if (baie) (X.push(e0, e1), X.sort((a, b) => a - b));
         for (let i = 0; i + 1 < X.length; i++) {
